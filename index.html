@@ -18,7 +18,6 @@
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.15rem; }
     .brand span { background: linear-gradient(90deg, var(--elephant-pink), var(--premier-green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .online-badge { font-size: 0.75rem; background: rgba(0,179,89,0.15); color: #4ade80; padding: 4px 9px; border-radius: 20px; border: 1px solid rgba(0,179,89,0.35); font-weight: 700; }
-    .header-right { display: flex; align-items: center; gap: 8px; }
     .admin-btn { display: none; background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; font-weight: 600; }
     .admin-btn.visible { display: inline-block; }
     .admin-btn.active { background: var(--elephant-pink); border-color: var(--elephant-pink); }
@@ -45,6 +44,8 @@
 
     .toast-banner { display: none; background: rgba(0,179,89,0.2); border: 1px solid var(--premier-green); color: #4ade80; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.88rem; font-weight: 600; text-align: center; }
     .toast-banner.show { display: block; }
+    .error-banner { display: none; background: rgba(239,68,68,0.18); border: 1px solid var(--danger); color: #fca5a5; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.84rem; text-align: center; }
+    .error-banner.show { display: block; }
 
     .filters { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
     .filter-btn { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border); padding: 8px 14px; border-radius: 20px; cursor: pointer; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
@@ -117,7 +118,7 @@
     .day-title { font-size: 0.92rem; font-weight: 800; color: #e2e8f0; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
     .day-count { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
 
-    .chat-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; height: 74vh; max-height: 620px; position: sticky; top: 76px; overflow: hidden; }
+    .chat-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; height: 75vh; max-height: 620px; position: sticky; top: 76px; overflow: hidden; }
     .chat-box.highlight-reg { border-color: var(--gold); box-shadow: 0 0 18px rgba(245,158,11,0.35); }
     .register-view { padding: 24px 18px; display: flex; flex-direction: column; justify-content: center; height: 100%; overflow-y: auto; }
     .register-badge { display: inline-block; align-self: flex-start; background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; margin-bottom: 12px; }
@@ -141,6 +142,24 @@
     .msg-author .tipster-tag { background: var(--elephant-pink); color: white; padding: 1px 5px; border-radius: 4px; font-size: 0.65rem; }
     .msg-del-btn { background: none; border: none; color: #f87171; cursor: pointer; font-size: 0.75rem; margin-left: 6px; }
     .msg-text { font-size: 0.88rem; line-height: 1.35; word-break: break-word; }
+
+    /* Indicador "Está a escrever..." */
+    .typing-bar {
+      min-height: 24px;
+      padding: 4px 14px;
+      font-size: 0.78rem;
+      color: #4ade80;
+      font-style: italic;
+      font-weight: 600;
+      background: rgba(0, 179, 89, 0.06);
+      border-top: 1px solid rgba(38, 49, 74, 0.5);
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .typing-bar.active { display: flex; animation: pulseTyping 1.2s infinite; }
+    @keyframes pulseTyping { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+
     .chat-input-area { padding: 10px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
     .send-btn { background: var(--elephant-blue); color: white; border: none; padding: 0 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
 
@@ -163,9 +182,9 @@
   <header>
     <div class="brand">
       ⚽ <span>AngoTips</span>
-      <div id="onlineBadge" class="online-badge">● Ao Vivo</div>
+      <div id="onlineBadge" class="online-badge">● A ligar...</div>
     </div>
-    <div class="header-right">
+    <div>
       <button id="adminToggleBtn" class="admin-btn">🔒 Admin</button>
     </div>
   </header>
@@ -190,6 +209,7 @@
       <div id="unlockToast" class="toast-banner">
         ✅ Registo concluído! Os códigos dos bilhetes já estão desbloqueados para ti.
       </div>
+      <div id="errorBanner" class="error-banner"></div>
 
       <!-- SECÇÃO 1: APOSTAS -->
       <section id="secBets" class="tab-section active">
@@ -306,6 +326,7 @@
             </div>
           </div>
           <div id="chatMessages" class="chat-messages"></div>
+          <div id="typingBar" class="typing-bar"></div>
           <form id="chatForm" class="chat-input-area">
             <input type="text" id="chatInput" placeholder="Escreve uma mensagem..." required autocomplete="off">
             <button type="submit" class="send-btn">Enviar</button>
@@ -338,15 +359,8 @@
   </div>
 
   <script>
-    // =========================================================================
-    // CONFIGURAÇÃO DO TEU SUPABASE (JÁ PRONTO!)
-    // =========================================================================
     const SUPABASE_URL = 'https://bxkrajtovgsozalaofqg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_PoI0sslRx_VlW2UsjT3Yiw_L5R8Dk5E';
-
-    // =========================================================================
-    // CONFIGURAÇÃO DO DONO
-    // =========================================================================
     const CHAVE_SECRETA_URL = 'dono2026';
     const PIN_ADMIN = '9988';
 
@@ -357,9 +371,46 @@
     }
     const isOwnerDevice = localStorage.getItem('angotips_owner_device') === 'true';
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const sb = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_KEY.trim());
     let roomChannel = null;
     let isChannelSubscribed = false;
+
+    const sessKey = sessionStorage.getItem('angotips_sess') || ('u_' + Math.random().toString(36).slice(2, 10));
+    sessionStorage.setItem('angotips_sess', sessKey);
+
+    let bets = [];
+    let messages = [];
+    let onlineUsers = [];
+    let registeredUsersList = [];
+    const typingUsers = new Map();
+
+    let registeredUser = JSON.parse(localStorage.getItem('angotips_registered_user')) || null;
+    let currentFilter = 'all';
+    let currentResFilter = 'all';
+    let isAdmin = false;
+
+    const betsListEl = document.getElementById('betsList');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const chatMessagesEl = document.getElementById('chatMessages');
+    const typingBar = document.getElementById('typingBar');
+    const adminPanel = document.getElementById('adminPanel');
+    const adminToggleBtn = document.getElementById('adminToggleBtn');
+    const currentUserDisplay = document.getElementById('currentUserDisplay');
+    const heroWrapper = document.getElementById('heroWrapper');
+    const registerView = document.getElementById('registerView');
+    const chatView = document.getElementById('chatView');
+    const chatBox = document.getElementById('chatBox');
+    const logoutUserBtn = document.getElementById('logoutUserBtn');
+    const unlockToast = document.getElementById('unlockToast');
+    const errorBanner = document.getElementById('errorBanner');
+    const onlineBadge = document.getElementById('onlineBadge');
+
+    if (isOwnerDevice) adminToggleBtn.classList.add('visible');
+
+    function showError(msg) {
+      errorBanner.textContent = '⚠️ ' + msg;
+      errorBanner.classList.add('show');
+    }
 
     function getDateKey(offsetDays = 0) {
       const d = new Date();
@@ -378,70 +429,34 @@
       return /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? '📱 Telemóvel' : '💻 PC';
     }
 
-    let bets = [];
-    let messages = [];
-    let onlineUsers = [];
-    let registeredUsersList = [];
-
-    let registeredUser = JSON.parse(localStorage.getItem('angotips_registered_user')) || null;
-    let currentFilter = 'all';
-    let currentResFilter = 'all';
-    let isAdmin = false;
-
-    const betsListEl = document.getElementById('betsList');
-    const resultsContainer = document.getElementById('resultsContainer');
-    const chatMessagesEl = document.getElementById('chatMessages');
-    const adminPanel = document.getElementById('adminPanel');
-    const adminToggleBtn = document.getElementById('adminToggleBtn');
-    const currentUserDisplay = document.getElementById('currentUserDisplay');
-    const heroWrapper = document.getElementById('heroWrapper');
-    const registerView = document.getElementById('registerView');
-    const chatView = document.getElementById('chatView');
-    const chatBox = document.getElementById('chatBox');
-    const logoutUserBtn = document.getElementById('logoutUserBtn');
-    const unlockToast = document.getElementById('unlockToast');
-    const onlineBadge = document.getElementById('onlineBadge');
-
-    if (isOwnerDevice) {
-      adminToggleBtn.classList.add('visible');
-    }
-
     function canSeeContent() {
       return Boolean(registeredUser) || isAdmin;
     }
 
     async function loadBets() {
-      const { data, error } = await sb
-        .from('bets')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(60);
-      if (!error && data) {
-        bets = data;
-        renderBets();
-        renderResults();
+      const { data, error } = await sb.from('bets').select('*').order('created_at', { ascending: false }).limit(60);
+      if (error) {
+        showError('Erro ao carregar apostas: ' + error.message + ' (Confirma se rodaste o SQL no Supabase)');
+        return;
       }
+      bets = data || [];
+      renderBets();
+      renderResults();
     }
 
     async function loadMessages() {
-      const { data, error } = await sb
-        .from('chat_messages')
-        .select('*')
-        .order('created_at', { ascending: true })
-        .limit(60);
-      if (!error && data) {
-        messages = data;
-        renderChat();
+      const { data, error } = await sb.from('chat_messages').select('*').order('created_at', { ascending: true }).limit(80);
+      if (error) {
+        showError('Erro ao carregar chat: ' + error.message + ' (Confirma se rodaste o SQL no Supabase)');
+        return;
       }
+      messages = data || [];
+      renderChat();
     }
 
     async function loadUsers() {
       if (!isAdmin) return;
-      const { data, error } = await sb
-        .from('registered_users')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(200);
+      const { data, error } = await sb.from('registered_users').select('*').order('created_at', { ascending: false }).limit(200);
       if (!error && data) {
         registeredUsersList = data;
         document.getElementById('countUsersAdmin').textContent = registeredUsersList.length;
@@ -461,38 +476,86 @@
       });
     }
 
-    // Iniciar carregamento e Tempo Real
+    // Atualizar barra "Está a escrever..."
+    function renderTypingBar() {
+      const now = Date.now();
+      for (const [k, v] of typingUsers.entries()) {
+        if (v.expiresAt <= now) typingUsers.delete(k);
+      }
+      const names = Array.from(typingUsers.values()).map(v => v.name);
+      if (names.length === 0) {
+        typingBar.classList.remove('active');
+        typingBar.textContent = '';
+      } else if (names.length === 1) {
+        typingBar.textContent = `✍️ ${names[0]} está a escrever...`;
+        typingBar.classList.add('active');
+      } else if (names.length === 2) {
+        typingBar.textContent = `✍️ ${names[0]} e ${names[1]} estão a escrever...`;
+        typingBar.classList.add('active');
+      } else {
+        typingBar.textContent = `✍️ ${names.length} pessoas estão a escrever...`;
+        typingBar.classList.add('active');
+      }
+    }
+    setInterval(renderTypingBar, 800);
+
+    function broadcastEvent(eventName, payload) {
+      if (roomChannel && isChannelSubscribed) {
+        roomChannel.send({ type: 'broadcast', event: eventName, payload });
+      }
+    }
+
+    // Iniciar carregamento e canal Realtime (Presence + Broadcast + Postgres Changes)
     loadBets();
     loadMessages();
 
-    const sessKey = sessionStorage.getItem('angotips_sess') || ('u_' + Math.random().toString(36).slice(2, 10));
-    sessionStorage.setItem('angotips_sess', sessKey);
-
     roomChannel = sb.channel('angotips_live', {
-      config: { presence: { key: sessKey } }
+      config: {
+        broadcast: { self: false },
+        presence: { key: sessKey }
+      }
     });
 
     roomChannel
       .on('presence', { event: 'sync' }, () => {
         const state = roomChannel.presenceState();
         const list = [];
-        Object.keys(state).forEach(k => {
-          if (state[k] && state[k][0]) list.push(state[k][0]);
-        });
+        Object.keys(state).forEach(k => { if (state[k] && state[k][0]) list.push(state[k][0]); });
         onlineUsers = list;
         onlineBadge.textContent = `● ${onlineUsers.length} Online`;
         document.getElementById('countOnlineAdmin').textContent = onlineUsers.length;
         if (isAdmin) renderOnlineAdmin();
       })
+      .on('broadcast', { event: 'typing' }, ({ payload }) => {
+        if (!payload || payload.sessKey === sessKey) return;
+        if (payload.stopped) {
+          typingUsers.delete(payload.sessKey);
+        } else {
+          typingUsers.set(payload.sessKey, { name: payload.name, expiresAt: Date.now() + 3200 });
+        }
+        renderTypingBar();
+      })
+      .on('broadcast', { event: 'new_msg' }, ({ payload }) => {
+        if (!payload) return;
+        typingUsers.delete(payload.sessKey);
+        renderTypingBar();
+        if (!messages.some(m => m.id && payload.id && m.id === payload.id)) {
+          messages.push(payload);
+          renderChat();
+        }
+      })
+      .on('broadcast', { event: 'sync_chat' }, () => loadMessages())
+      .on('broadcast', { event: 'sync_bets' }, () => loadBets())
+      .on('broadcast', { event: 'sync_users' }, () => { if (isAdmin) loadUsers(); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'bets' }, () => loadBets())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, () => loadMessages())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'registered_users' }, () => {
-        if (isAdmin) loadUsers();
-      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'registered_users' }, () => { if (isAdmin) loadUsers(); })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {
           isChannelSubscribed = true;
           trackPresence();
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          onlineBadge.textContent = '● Reconectando...';
         }
       });
 
@@ -514,7 +577,6 @@
         subDiv.className = 'live-item-sub';
         subDiv.textContent = `${u.device} • Entrou às ${u.enteredAt}${u.phone ? ' • 📞 ' + u.phone : ''}`;
         left.append(nameDiv, subDiv);
-
         const dot = document.createElement('span');
         dot.style.color = '#4ade80';
         dot.style.fontSize = '0.78rem';
@@ -539,24 +601,19 @@
         const nameDiv = document.createElement('div');
         nameDiv.style.fontWeight = '700';
         nameDiv.textContent = `👤 ${u.name}`;
-
         const d = u.created_at ? new Date(u.created_at) : new Date();
         const dtStr = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-
         const subDiv = document.createElement('div');
         subDiv.className = 'live-item-sub';
         subDiv.textContent = `📞 ${u.phone} • ${dtStr}`;
         left.append(nameDiv, subDiv);
-
         const digits = String(u.phone || '').replace(/\D/g, '');
-        const waDigits = digits.length === 9 ? '244' + digits : digits;
         const wa = document.createElement('a');
         wa.className = 'wa-link';
-        wa.href = `https://wa.me/${waDigits}`;
+        wa.href = `https://wa.me/${digits.length === 9 ? '244' + digits : digits}`;
         wa.target = '_blank';
         wa.rel = 'noopener noreferrer';
         wa.textContent = 'WhatsApp';
-
         row.append(left, wa);
         el.appendChild(row);
       });
@@ -569,7 +626,6 @@
       }
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
       document.getElementById(targetId).classList.add('active');
-
       if (targetId === 'secChat') {
         heroWrapper.classList.add('hide-mobile');
         chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
@@ -593,27 +649,20 @@
 
       const header = document.createElement('div');
       header.className = 'bet-header';
-
       const houseBadge = document.createElement('span');
       houseBadge.className = `house-badge ${bet.house}`;
       houseBadge.textContent = bet.house === 'elephant' ? 'Elephant Bet' : 'Premier Bet';
 
       const statusBadge = document.createElement('span');
-      const statusMap = {
-        pending: { cls: 'status-pending', label: '🟡 Em Curso' },
-        won: { cls: 'status-won', label: '🟢 Ganho' },
-        lost: { cls: 'status-lost', label: '🔴 Perdido' }
-      };
+      const statusMap = { pending: { cls: 'status-pending', label: '🟡 Em Curso' }, won: { cls: 'status-won', label: '🟢 Ganho' }, lost: { cls: 'status-lost', label: '🔴 Perdido' } };
       const st = statusMap[bet.status] || statusMap.pending;
       statusBadge.className = `status-badge ${st.cls}`;
       statusBadge.textContent = st.label;
-
       header.append(houseBadge, statusBadge);
 
       const title = document.createElement('div');
       title.className = 'bet-title';
       title.textContent = bet.title;
-
       const desc = document.createElement('div');
       desc.className = 'bet-desc';
       desc.textContent = bet.descr;
@@ -631,77 +680,57 @@
       const codeBox = document.createElement('div');
       codeBox.className = 'code-box';
       const codeText = document.createElement('span');
-
       if (unlocked) {
         codeText.className = 'code-text';
         codeText.textContent = bet.code;
-
         const copyBtn = document.createElement('button');
         copyBtn.className = 'copy-btn';
         copyBtn.textContent = 'Copiar Código';
         copyBtn.onclick = () => copyBetCode(bet.code, copyBtn);
-
         codeBox.append(codeText, copyBtn);
       } else {
         codeText.className = 'code-text blurred';
         codeText.textContent = 'XX-849201';
-
         const unlockBtn = document.createElement('button');
         unlockBtn.className = 'unlock-btn';
         unlockBtn.textContent = '🔒 Registar p/ Ver';
         unlockBtn.onclick = goToRegister;
-
         codeBox.append(codeText, unlockBtn);
       }
-
       card.append(header, title, desc, meta, codeBox);
 
       if (isAdmin) {
         const actions = document.createElement('div');
         actions.className = 'admin-actions';
-
-        const btnWon = document.createElement('button');
-        btnWon.className = 'mini-btn';
-        btnWon.textContent = '🟢 Ganho';
-        btnWon.onclick = () => updateStatus(bet.id, 'won');
-
-        const btnLost = document.createElement('button');
-        btnLost.className = 'mini-btn';
-        btnLost.textContent = '🔴 Perdido';
-        btnLost.onclick = () => updateStatus(bet.id, 'lost');
-
-        const btnPending = document.createElement('button');
-        btnPending.className = 'mini-btn';
-        btnPending.textContent = '🟡 Em Curso';
-        btnPending.onclick = () => updateStatus(bet.id, 'pending');
-
-        const btnDel = document.createElement('button');
-        btnDel.className = 'mini-btn';
-        btnDel.style.color = '#f87171';
-        btnDel.textContent = '🗑️ Apagar';
-        btnDel.onclick = () => deleteBet(bet.id);
-
-        actions.append(btnWon, btnLost, btnPending, btnDel);
+        const mk = (txt, fn, col) => {
+          const b = document.createElement('button');
+          b.className = 'mini-btn';
+          if (col) b.style.color = col;
+          b.textContent = txt;
+          b.onclick = fn;
+          return b;
+        };
+        actions.append(
+          mk('🟢 Ganho', () => updateStatus(bet.id, 'won')),
+          mk('🔴 Perdido', () => updateStatus(bet.id, 'lost')),
+          mk('🟡 Em Curso', () => updateStatus(bet.id, 'pending')),
+          mk('🗑️ Apagar', () => deleteBet(bet.id), '#f87171')
+        );
         card.appendChild(actions);
       }
-
       return card;
     }
 
     function renderBets() {
       betsListEl.innerHTML = '';
       const filtered = currentFilter === 'all' ? bets : bets.filter(b => b.house === currentFilter);
-
       if (filtered.length === 0) {
         const empty = document.createElement('p');
-        empty.style.color = 'var(--text-muted)';
-        empty.style.textAlign = 'center';
-        empty.style.padding = '30px 0';
+        empty.style.cssText = 'color:var(--text-muted);text-align:center;padding:30px 0;';
         empty.textContent = 'Ainda não há apostas publicadas.';
         betsListEl.appendChild(empty);
         return;
       }
-
       filtered.forEach(bet => betsListEl.appendChild(createBetCard(bet)));
     }
 
@@ -717,14 +746,9 @@
       const filtered = currentResFilter === 'all' ? finishedBets : finishedBets.filter(b => b.status === currentResFilter);
       resultsContainer.innerHTML = '';
 
-      const todayItems = filtered.filter(b => b.date_key === todayKey);
-      const yesterdayItems = filtered.filter(b => b.date_key === yesterdayKey);
-      const olderItems = filtered.filter(b => b.date_key !== todayKey && b.date_key !== yesterdayKey);
-
       function renderGroup(label, items) {
         const group = document.createElement('div');
         group.className = 'day-group';
-
         const titleEl = document.createElement('div');
         titleEl.className = 'day-title';
         const spanText = document.createElement('span');
@@ -734,12 +758,9 @@
         spanCount.textContent = `${items.filter(i => i.status === 'won').length} Vitória(s) • ${items.filter(i => i.status === 'lost').length} Perda(s)`;
         titleEl.append(spanText, spanCount);
         group.appendChild(titleEl);
-
         if (items.length === 0) {
           const p = document.createElement('p');
-          p.style.color = 'var(--text-muted)';
-          p.style.fontSize = '0.85rem';
-          p.style.padding = '10px 0';
+          p.style.cssText = 'color:var(--text-muted);font-size:0.85rem;padding:10px 0;';
           p.textContent = 'Nenhum registo neste filtro.';
           group.appendChild(p);
         } else {
@@ -751,14 +772,14 @@
         resultsContainer.appendChild(group);
       }
 
-      renderGroup('📅 Resultados de Hoje', todayItems);
-      renderGroup('📅 Resultados de Ontem', yesterdayItems);
-      if (olderItems.length > 0) renderGroup('📁 Dias Anteriores', olderItems);
+      renderGroup('📅 Resultados de Hoje', filtered.filter(b => b.date_key === todayKey));
+      renderGroup('📅 Resultados de Ontem', filtered.filter(b => b.date_key === yesterdayKey));
+      const older = filtered.filter(b => b.date_key !== todayKey && b.date_key !== yesterdayKey);
+      if (older.length > 0) renderGroup('📁 Dias Anteriores', older);
     }
 
     function updateAuthUI() {
-      const unlocked = canSeeContent();
-      if (unlocked) {
+      if (canSeeContent()) {
         registerView.classList.add('hidden');
         chatView.classList.add('visible');
         if (isAdmin) {
@@ -799,12 +820,16 @@
     }
 
     async function updateStatus(id, status) {
-      await sb.from('bets').update({ status }).eq('id', id);
+      const { error } = await sb.from('bets').update({ status }).eq('id', id);
+      if (error) return alert('Erro ao atualizar: ' + error.message);
+      broadcastEvent('sync_bets', {});
       loadBets();
     }
 
     async function deleteBet(id) {
-      await sb.from('bets').delete().eq('id', id);
+      const { error } = await sb.from('bets').delete().eq('id', id);
+      if (error) return alert('Erro ao apagar: ' + error.message);
+      broadcastEvent('sync_bets', {});
       loadBets();
     }
 
@@ -814,10 +839,15 @@
       const phone = document.getElementById('regPhone').value.trim();
       if (!name || !phone) return;
 
+      const { error } = await sb.from('registered_users').upsert({ name, phone }, { onConflict: 'phone' });
+      if (error) {
+        alert('Erro no registo: ' + error.message);
+        return;
+      }
+
       registeredUser = { name, phone };
       localStorage.setItem('angotips_registered_user', JSON.stringify(registeredUser));
-
-      await sb.from('registered_users').upsert({ name, phone }, { onConflict: 'phone' });
+      broadcastEvent('sync_users', {});
 
       unlockToast.classList.add('show');
       setTimeout(() => unlockToast.classList.remove('show'), 5000);
@@ -849,9 +879,10 @@
 
       const { error } = await sb.from('bets').insert(newBet);
       if (error) {
-        alert('Erro ao publicar! Confirma se correste o código SQL no Supabase.');
+        alert('Erro ao publicar: ' + error.message);
       } else {
         e.target.reset();
+        broadcastEvent('sync_bets', {});
         loadBets();
       }
     });
@@ -931,6 +962,14 @@
 
     function renderChat() {
       chatMessagesEl.innerHTML = '';
+      if (messages.length === 0) {
+        const p = document.createElement('p');
+        p.style.cssText = 'color:var(--text-muted);font-size:0.85rem;text-align:center;margin-top:20px;';
+        p.textContent = 'Ainda não há mensagens. Seja o primeiro a falar!';
+        chatMessagesEl.appendChild(p);
+        return;
+      }
+
       messages.forEach(m => {
         const div = document.createElement('div');
         const currentName = registeredUser ? registeredUser.name : '';
@@ -939,11 +978,8 @@
 
         const authorRow = document.createElement('div');
         authorRow.className = 'msg-author';
-
         const authorLeft = document.createElement('span');
-        authorLeft.style.display = 'flex';
-        authorLeft.style.alignItems = 'center';
-        authorLeft.style.gap = '6px';
+        authorLeft.style.cssText = 'display:flex;align-items:center;gap:6px;';
         authorLeft.textContent = m.author;
 
         if (m.is_admin) {
@@ -961,6 +997,7 @@
           delBtn.title = 'Apagar mensagem';
           delBtn.onclick = async () => {
             await sb.from('chat_messages').delete().eq('id', m.id);
+            broadcastEvent('sync_chat', {});
             loadMessages();
           };
           authorRow.appendChild(delBtn);
@@ -969,30 +1006,63 @@
         const text = document.createElement('div');
         text.className = 'msg-text';
         text.textContent = m.text;
-
         div.append(authorRow, text);
         chatMessagesEl.appendChild(div);
       });
       chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
     }
 
+    // Enviar sinal "está a escrever..." ao digitar
+    const chatInputEl = document.getElementById('chatInput');
+    let lastTypingSent = 0;
+    let stopTypingTimer = null;
+
+    chatInputEl.addEventListener('input', () => {
+      if (!canSeeContent()) return;
+      const myName = isAdmin ? 'Tipster Oficial' : registeredUser.name;
+      const now = Date.now();
+      if (now - lastTypingSent > 1200) {
+        lastTypingSent = now;
+        broadcastEvent('typing', { sessKey, name: myName, stopped: false });
+      }
+      clearTimeout(stopTypingTimer);
+      stopTypingTimer = setTimeout(() => {
+        broadcastEvent('typing', { sessKey, name: myName, stopped: true });
+      }, 2200);
+    });
+
     document.getElementById('chatForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!canSeeContent()) return;
 
-      const input = document.getElementById('chatInput');
-      const txt = input.value.trim();
+      const txt = chatInputEl.value.trim();
       if (!txt) return;
 
+      const myName = isAdmin ? 'Tipster Oficial' : registeredUser.name;
+      clearTimeout(stopTypingTimer);
+      broadcastEvent('typing', { sessKey, name: myName, stopped: true });
+
       const msgObj = {
-        author: isAdmin ? 'Tipster Oficial' : registeredUser.name,
+        author: myName,
         is_admin: isAdmin,
         text: txt
       };
 
-      input.value = '';
-      await sb.from('chat_messages').insert(msgObj);
-      loadMessages();
+      chatInputEl.value = '';
+      const { data, error } = await sb.from('chat_messages').insert(msgObj).select().single();
+      if (error) {
+        alert('Erro ao enviar mensagem: ' + error.message);
+        return;
+      }
+
+      if (data) {
+        messages.push(data);
+        renderChat();
+        broadcastEvent('new_msg', { ...data, sessKey });
+      } else {
+        loadMessages();
+        broadcastEvent('sync_chat', {});
+      }
     });
 
     updateAuthUI();
