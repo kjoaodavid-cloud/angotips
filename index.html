@@ -15,6 +15,7 @@
       --elephant-pink: #e6007a;
       --premier-green: #00b359;
       --gold: #f59e0b;
+      --danger: #ef4444;
       --border: #26314a;
     }
 
@@ -26,7 +27,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding-bottom: 70px;
+      padding-bottom: 72px;
     }
 
     /* Cabeçalho */
@@ -104,12 +105,31 @@
       flex: 1;
     }
 
+    .desktop-tabs { display: none; gap: 10px; margin-bottom: 16px; }
+    .desktop-tab-btn {
+      flex: 1;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .desktop-tab-btn.active {
+      background: linear-gradient(90deg, rgba(0,87,255,0.25), rgba(0,179,89,0.25));
+      color: #fff;
+      border-color: var(--premier-green);
+    }
+
     @media (min-width: 850px) {
       body { padding-bottom: 0; }
       .hero-wrapper.hide-mobile { display: block !important; }
       .container { grid-template-columns: 1.6fr 1fr; align-items: start; }
       .mobile-nav { display: none !important; }
-      .tab-section { display: block !important; }
+      .desktop-tabs { display: flex; }
+      #secChat { display: block !important; }
     }
 
     /* Aviso de desbloqueio */
@@ -143,6 +163,8 @@
     .filter-btn.active { background: var(--text-main); color: var(--bg-main); border-color: var(--text-main); }
     .filter-btn.ele.active { background: var(--elephant-blue); color: white; border-color: var(--elephant-blue); }
     .filter-btn.pre.active { background: var(--premier-green); color: white; border-color: var(--premier-green); }
+    .filter-btn.win.active { background: var(--premier-green); color: white; border-color: var(--premier-green); }
+    .filter-btn.loss.active { background: var(--danger); color: white; border-color: var(--danger); }
 
     /* Painel Admin */
     .admin-panel {
@@ -223,7 +245,7 @@
     .odd-box { background: var(--bg-input); padding: 4px 10px; border-radius: 6px; font-weight: 700; color: #fbbf24; }
     .time-text { color: var(--text-muted); font-size: 0.78rem; }
 
-    /* Caixa de Código (Desfocada/Fusca ou Liberada) */
+    /* Caixa de Código (Fusco ou Liberado) */
     .code-box {
       background: var(--bg-main);
       border: 1px dashed var(--border);
@@ -241,7 +263,6 @@
       letter-spacing: 1px;
       color: #fff;
     }
-    /* Efeito FUSCO para quem ainda não se registou */
     .code-text.blurred {
       filter: blur(6px);
       -webkit-filter: blur(6px);
@@ -296,6 +317,43 @@
       cursor: pointer;
     }
 
+    /* SECÇÃO VITÓRIAS E PERDAS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .stat-card.green { border-color: rgba(0, 179, 89, 0.45); background: rgba(0, 179, 89, 0.08); }
+    .stat-card.gold { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.08); }
+    .stat-card.red { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.08); }
+    .stat-num { font-size: 1.4rem; font-weight: 800; }
+    .stat-card.green .stat-num { color: #4ade80; }
+    .stat-card.gold .stat-num { color: #fbbf24; }
+    .stat-card.red .stat-num { color: #f87171; }
+    .stat-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; font-weight: 600; }
+
+    .day-group { margin-bottom: 20px; }
+    .day-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .day-count { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+
     /* Caixa do Chat e Registo */
     .chat-box {
       background: var(--bg-card);
@@ -314,7 +372,6 @@
       box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
     }
 
-    /* Tela de Registo dentro da aba Conversar */
     .register-view {
       padding: 24px 18px;
       display: flex;
@@ -351,7 +408,6 @@
       margin-top: 4px;
     }
 
-    /* Área do Chat (aparece depois de registar) */
     .chat-view {
       display: none;
       flex-direction: column;
@@ -436,11 +492,11 @@
     }
     .nav-item {
       flex: 1;
-      padding: 12px;
+      padding: 12px 6px;
       text-align: center;
       color: var(--text-muted);
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       background: none;
       border: none;
       cursor: pointer;
@@ -497,44 +553,89 @@
   </div>
 
   <main class="container">
-    <!-- SECÇÃO DE APOSTAS -->
-    <section id="secBets" class="tab-section active">
+    <!-- COLUNA ESQUERDA (APOSTAS + VITÓRIAS/PERDAS) -->
+    <div>
+      <!-- Abas para Computador -->
+      <div class="desktop-tabs">
+        <button class="desktop-tab-btn active" data-target="secBets">🎫 Apostas</button>
+        <button class="desktop-tab-btn" data-target="secResults">🏆 Vitórias e Perdas</button>
+      </div>
+
       <div id="unlockToast" class="toast-banner">
         ✅ Registo concluído! Os códigos dos bilhetes já estão desbloqueados para ti.
       </div>
 
-      <div id="adminPanel" class="admin-panel">
-        <div class="admin-top-bar">
-          <h3>📢 Publicar Nova Aposta</h3>
-          <button type="button" id="hideDeviceBtn" class="hide-device-btn">Esconder Admin deste aparelho</button>
-        </div>
-        <form id="betForm" class="form-grid">
-          <div class="form-row">
-            <select id="betHouse" required>
-              <option value="elephant">Elephant Bet</option>
-              <option value="premier">Premier Bet</option>
-            </select>
-            <input type="text" id="betOdd" placeholder="Odd Total (ex: 4.50)" required>
+      <!-- SECÇÃO 1: APOSTAS -->
+      <section id="secBets" class="tab-section active">
+        <div id="adminPanel" class="admin-panel">
+          <div class="admin-top-bar">
+            <h3>📢 Publicar Nova Aposta</h3>
+            <button type="button" id="hideDeviceBtn" class="hide-device-btn">Esconder Admin deste aparelho</button>
           </div>
-          <input type="text" id="betTitle" placeholder="Título (ex: Múltipla da Champions)" required>
-          <textarea id="betDesc" rows="2" placeholder="Jogos / Dica (ex: Arsenal vence + Over 1.5 no Real Madrid)" required></textarea>
-          <input type="text" id="betCode" placeholder="Código do Bilhete (ex: EB849201)" required>
-          <button type="submit" class="btn-submit">Publicar Bilhete Agora</button>
-        </form>
-      </div>
+          <form id="betForm" class="form-grid">
+            <div class="form-row">
+              <select id="betHouse" required>
+                <option value="elephant">Elephant Bet</option>
+                <option value="premier">Premier Bet</option>
+              </select>
+              <input type="text" id="betOdd" placeholder="Odd Total (ex: 4.50)" required>
+            </div>
+            <div class="form-row">
+              <select id="betDay">
+                <option value="today">📅 Dia: Hoje</option>
+                <option value="yesterday">📅 Dia: Ontem</option>
+              </select>
+              <select id="betStatusInit">
+                <option value="pending">🟡 Em Curso</option>
+                <option value="won">🟢 Ganho (Vitória)</option>
+                <option value="lost">🔴 Perdido (Perda)</option>
+              </select>
+            </div>
+            <input type="text" id="betTitle" placeholder="Título (ex: Múltipla da Champions)" required>
+            <textarea id="betDesc" rows="2" placeholder="Jogos / Dica (ex: Arsenal vence + Over 1.5 no Real Madrid)" required></textarea>
+            <input type="text" id="betCode" placeholder="Código do Bilhete (ex: EB849201)" required>
+            <button type="submit" class="btn-submit">Publicar Bilhete Agora</button>
+          </form>
+        </div>
 
-      <!-- Filtros -->
-      <div class="filters">
-        <button class="filter-btn active" data-filter="all">Todas</button>
-        <button class="filter-btn ele" data-filter="elephant">Elephant Bet</button>
-        <button class="filter-btn pre" data-filter="premier">Premier Bet</button>
-      </div>
+        <!-- Filtros de Casa -->
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">Todas</button>
+          <button class="filter-btn ele" data-filter="elephant">Elephant Bet</button>
+          <button class="filter-btn pre" data-filter="premier">Premier Bet</button>
+        </div>
 
-      <!-- Lista de Bilhetes -->
-      <div id="betsList" class="bets-list"></div>
-    </section>
+        <div id="betsList" class="bets-list"></div>
+      </section>
 
-    <!-- SECÇÃO DE CONVERSAR / REGISTO -->
+      <!-- SECÇÃO 2: VITÓRIAS E PERDAS (HOJE E ONTEM) -->
+      <section id="secResults" class="tab-section">
+        <div class="stats-grid">
+          <div class="stat-card green">
+            <div id="statWinsToday" class="stat-num">0</div>
+            <div class="stat-label">🟢 Vitórias Hoje</div>
+          </div>
+          <div class="stat-card gold">
+            <div id="statWinsYesterday" class="stat-num">0</div>
+            <div class="stat-label">🏆 Vitórias Ontem</div>
+          </div>
+          <div class="stat-card red">
+            <div id="statTotalLosses" class="stat-num">0</div>
+            <div class="stat-label">🔴 Total Perdas</div>
+          </div>
+        </div>
+
+        <div class="filters">
+          <button class="filter-btn res-filter active" data-resfilter="all">Todos</button>
+          <button class="filter-btn res-filter win" data-resfilter="won">🟢 Só Vitórias</button>
+          <button class="filter-btn res-filter loss" data-resfilter="lost">🔴 Só Perdas</button>
+        </div>
+
+        <div id="resultsContainer"></div>
+      </section>
+    </div>
+
+    <!-- COLUNA DIREITA / ABA 3: CONVERSAR & REGISTO -->
     <section id="secChat" class="tab-section">
       <div id="chatBox" class="chat-box">
 
@@ -556,7 +657,7 @@
           </form>
         </div>
 
-        <!-- CHAT AO VIVO (SÓ APARECE DEPOIS DO REGISTO) -->
+        <!-- CHAT AO VIVO -->
         <div id="chatView" class="chat-view">
           <div class="chat-header">
             <span>💬 Chat ao Vivo</span>
@@ -580,13 +681,14 @@
     +18 | Jogue com responsabilidade. Os prognósticos são análises desportivas e não garantem ganhos.
   </footer>
 
-  <!-- Menu Mobile -->
+  <!-- Menu Mobile Inferior -->
   <nav class="mobile-nav">
     <button class="nav-item active" data-target="secBets">🎫 Apostas</button>
+    <button class="nav-item" data-target="secResults">🏆 Vitórias/Perdas</button>
     <button class="nav-item" data-target="secChat">💬 Conversar</button>
   </nav>
 
-  <!-- Modal de PIN Admin -->
+  <!-- Modal PIN Admin -->
   <div id="pinModal" class="modal-backdrop">
     <div class="modal-card">
       <h3>Acesso do Dono</h3>
@@ -606,7 +708,6 @@
     const CHAVE_SECRETA_URL = 'dono2026';
     const PIN_ADMIN = '9988';
 
-    // Verifica se o dono abriu o link secreto (?acesso=dono2026)
     const params = new URLSearchParams(window.location.search);
     if (params.get('acesso') === CHAVE_SECRETA_URL) {
       localStorage.setItem('angotips_owner_device', 'true');
@@ -615,6 +716,26 @@
 
     const isOwnerDevice = localStorage.getItem('angotips_owner_device') === 'true';
 
+    // Datas auxiliares (Hoje e Ontem)
+    function getDateKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(dateKey, hourText) {
+      const todayKey = getDateKey(0);
+      const yesterdayKey = getDateKey(-1);
+      if (dateKey === todayKey) return `Hoje, ${hourText}`;
+      if (dateKey === yesterdayKey) return `Ontem, ${hourText}`;
+      const parts = dateKey.split('-');
+      return `${parts[2]}/${parts[1]}, ${hourText}`;
+    }
+
+    // Dados iniciais de exemplo (com vitórias de hoje e de ontem)
     const defaultBets = [
       {
         id: 1,
@@ -624,32 +745,58 @@
         odd: '2.85',
         code: 'EB-948271',
         status: 'pending',
-        time: 'Hoje, 14:30'
+        dateKey: getDateKey(0),
+        hour: '14:30'
       },
       {
         id: 2,
         house: 'premier',
-        title: 'Bilhete Odd Alta (Fim de Semana)',
-        desc: '1. Arsenal vence\n2. Barcelona - Ambas Marcam\n3. Inter Milão vence',
-        odd: '5.40',
-        code: 'PB-773104',
+        title: 'Bilhete Rápido da Manhã',
+        desc: '1. Real Madrid - Mais de 1.5 Golos\n2. Inter Milão para vencer',
+        odd: '3.10',
+        code: 'PB-410293',
         status: 'won',
-        time: 'Ontem, 18:00'
+        dateKey: getDateKey(0),
+        hour: '10:15'
+      },
+      {
+        id: 3,
+        house: 'elephant',
+        title: 'Múltipla de Ontem (Green!)',
+        desc: '1. Arsenal vence\n2. Barcelona - Ambas Marcam\n3. Bayern vence',
+        odd: '5.40',
+        code: 'EB-773104',
+        status: 'won',
+        dateKey: getDateKey(-1),
+        hour: '18:00'
+      },
+      {
+        id: 4,
+        house: 'premier',
+        title: 'Arriscada de Ontem',
+        desc: '1. Chelsea vence ao intervalo\n2. Empate no clássico italiano',
+        odd: '7.20',
+        code: 'PB-119042',
+        status: 'lost',
+        dateKey: getDateKey(-1),
+        hour: '20:45'
       }
     ];
 
     const defaultMessages = [
-      { author: 'Tipster Oficial', isAdmin: true, text: 'Bem-vindos pessoal! Já deixei o bilhete da Elephant Bet para os jogos de hoje. Boa sorte a todos! 🔥' },
-      { author: 'Mateus_LDA', isAdmin: false, text: 'Já copiei o código na Elephant Bet! Vamos buscar esse green 💪' }
+      { author: 'Tipster Oficial', isAdmin: true, text: 'Bem-vindos pessoal! Já deixei o bilhete da Elephant Bet para hoje. Confiram também as nossas vitórias na aba Vitórias/Perdas! 🔥' },
+      { author: 'Mateus_LDA', isAdmin: false, text: 'Ontem bateu bonito aquela odd 5.40! Vamos buscar outro green hoje 💪' }
     ];
 
-    let bets = JSON.parse(localStorage.getItem('angotips_bets')) || defaultBets;
+    let bets = JSON.parse(localStorage.getItem('angotips_bets_v2')) || defaultBets;
     let messages = JSON.parse(localStorage.getItem('angotips_msgs')) || defaultMessages;
     let registeredUser = JSON.parse(localStorage.getItem('angotips_registered_user')) || null;
     let currentFilter = 'all';
+    let currentResFilter = 'all';
     let isAdmin = false;
 
     const betsListEl = document.getElementById('betsList');
+    const resultsContainer = document.getElementById('resultsContainer');
     const chatMessagesEl = document.getElementById('chatMessages');
     const adminPanel = document.getElementById('adminPanel');
     const adminToggleBtn = document.getElementById('adminToggleBtn');
@@ -669,26 +816,142 @@
       return Boolean(registeredUser) || isAdmin;
     }
 
-    // Abre a aba de registo/chat (chamado quando clica em "Registar p/ Ver")
-    function goToRegister() {
-      // No mobile muda para a aba Conversar
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    function switchLeftOrMobileTab(targetId) {
+      // Atualiza botões mobile
+      document.querySelectorAll('.nav-item').forEach(n => {
+        n.classList.toggle('active', n.dataset.target === targetId);
+      });
+      // Atualiza botões desktop (se for secBets ou secResults)
+      if (targetId === 'secBets' || targetId === 'secResults') {
+        document.querySelectorAll('.desktop-tab-btn').forEach(d => {
+          d.classList.toggle('active', d.dataset.target === targetId);
+        });
+      }
+      // Atualiza secções visíveis
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
-      document.querySelector('[data-target="secChat"]').classList.add('active');
-      document.getElementById('secChat').classList.add('active');
-      heroWrapper.classList.add('hide-mobile');
+      document.getElementById(targetId).classList.add('active');
 
-      // Destaca a caixa de registo e foca no campo do nome
+      if (targetId === 'secChat') {
+        heroWrapper.classList.add('hide-mobile');
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      } else {
+        heroWrapper.classList.remove('hide-mobile');
+      }
+    }
+
+    function goToRegister() {
+      switchLeftOrMobileTab('secChat');
       chatBox.classList.add('highlight-reg');
       setTimeout(() => chatBox.classList.remove('highlight-reg'), 2000);
       const regName = document.getElementById('regName');
       if (regName) regName.focus();
     }
 
+    function createBetCard(bet) {
+      const unlocked = canSeeContent();
+      const card = document.createElement('div');
+      card.className = `bet-card ${bet.house}`;
+
+      const header = document.createElement('div');
+      header.className = 'bet-header';
+
+      const houseBadge = document.createElement('span');
+      houseBadge.className = `house-badge ${bet.house}`;
+      houseBadge.textContent = bet.house === 'elephant' ? 'Elephant Bet' : 'Premier Bet';
+
+      const statusBadge = document.createElement('span');
+      const statusMap = {
+        pending: { cls: 'status-pending', label: '🟡 Em Curso' },
+        won: { cls: 'status-won', label: '🟢 Ganho' },
+        lost: { cls: 'status-lost', label: '🔴 Perdido' }
+      };
+      const st = statusMap[bet.status] || statusMap.pending;
+      statusBadge.className = `status-badge ${st.cls}`;
+      statusBadge.textContent = st.label;
+
+      header.append(houseBadge, statusBadge);
+
+      const title = document.createElement('div');
+      title.className = 'bet-title';
+      title.textContent = bet.title;
+
+      const desc = document.createElement('div');
+      desc.className = 'bet-desc';
+      desc.textContent = bet.desc;
+
+      const meta = document.createElement('div');
+      meta.className = 'bet-meta';
+      const odd = document.createElement('span');
+      odd.className = 'odd-box';
+      odd.textContent = `Odd: ${bet.odd}`;
+      const time = document.createElement('span');
+      time.className = 'time-text';
+      time.textContent = formatDisplayDate(bet.dateKey || getDateKey(0), bet.hour || '12:00');
+      meta.append(odd, time);
+
+      const codeBox = document.createElement('div');
+      codeBox.className = 'code-box';
+      const codeText = document.createElement('span');
+
+      if (unlocked) {
+        codeText.className = 'code-text';
+        codeText.textContent = bet.code;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = 'Copiar Código';
+        copyBtn.onclick = () => copyBetCode(bet.code, copyBtn);
+
+        codeBox.append(codeText, copyBtn);
+      } else {
+        codeText.className = 'code-text blurred';
+        codeText.textContent = 'XX-849201';
+
+        const unlockBtn = document.createElement('button');
+        unlockBtn.className = 'unlock-btn';
+        unlockBtn.textContent = '🔒 Registar p/ Ver';
+        unlockBtn.onclick = goToRegister;
+
+        codeBox.append(codeText, unlockBtn);
+      }
+
+      card.append(header, title, desc, meta, codeBox);
+
+      if (isAdmin) {
+        const actions = document.createElement('div');
+        actions.className = 'admin-actions';
+
+        const btnWon = document.createElement('button');
+        btnWon.className = 'mini-btn';
+        btnWon.textContent = '🟢 Ganho';
+        btnWon.onclick = () => updateStatus(bet.id, 'won');
+
+        const btnLost = document.createElement('button');
+        btnLost.className = 'mini-btn';
+        btnLost.textContent = '🔴 Perdido';
+        btnLost.onclick = () => updateStatus(bet.id, 'lost');
+
+        const btnPending = document.createElement('button');
+        btnPending.className = 'mini-btn';
+        btnPending.textContent = '🟡 Em Curso';
+        btnPending.onclick = () => updateStatus(bet.id, 'pending');
+
+        const btnDel = document.createElement('button');
+        btnDel.className = 'mini-btn';
+        btnDel.style.color = '#f87171';
+        btnDel.textContent = '🗑️ Apagar';
+        btnDel.onclick = () => deleteBet(bet.id);
+
+        actions.append(btnWon, btnLost, btnPending, btnDel);
+        card.appendChild(actions);
+      }
+
+      return card;
+    }
+
     function renderBets() {
       betsListEl.innerHTML = '';
       const filtered = currentFilter === 'all' ? bets : bets.filter(b => b.house === currentFilter);
-      const unlocked = canSeeContent();
 
       if (filtered.length === 0) {
         const empty = document.createElement('p');
@@ -701,103 +964,74 @@
       }
 
       filtered.forEach(bet => {
-        const card = document.createElement('div');
-        card.className = `bet-card ${bet.house}`;
-
-        const header = document.createElement('div');
-        header.className = 'bet-header';
-
-        const houseBadge = document.createElement('span');
-        houseBadge.className = `house-badge ${bet.house}`;
-        houseBadge.textContent = bet.house === 'elephant' ? 'Elephant Bet' : 'Premier Bet';
-
-        const statusBadge = document.createElement('span');
-        const statusMap = {
-          pending: { cls: 'status-pending', label: '🟡 Em Curso' },
-          won: { cls: 'status-won', label: '🟢 Ganho' },
-          lost: { cls: 'status-lost', label: '🔴 Perdido' }
-        };
-        const st = statusMap[bet.status] || statusMap.pending;
-        statusBadge.className = `status-badge ${st.cls}`;
-        statusBadge.textContent = st.label;
-
-        header.append(houseBadge, statusBadge);
-
-        const title = document.createElement('div');
-        title.className = 'bet-title';
-        title.textContent = bet.title;
-
-        const desc = document.createElement('div');
-        desc.className = 'bet-desc';
-        desc.textContent = bet.desc;
-
-        const meta = document.createElement('div');
-        meta.className = 'bet-meta';
-        const odd = document.createElement('span');
-        odd.className = 'odd-box';
-        odd.textContent = `Odd: ${bet.odd}`;
-        const time = document.createElement('span');
-        time.className = 'time-text';
-        time.textContent = bet.time;
-        meta.append(odd, time);
-
-        // Caixa do Código (Fusco se não registado | Visível se registado)
-        const codeBox = document.createElement('div');
-        codeBox.className = 'code-box';
-
-        const codeText = document.createElement('span');
-
-        if (unlocked) {
-          codeText.className = 'code-text';
-          codeText.textContent = bet.code;
-
-          const copyBtn = document.createElement('button');
-          copyBtn.className = 'copy-btn';
-          copyBtn.textContent = 'Copiar Código';
-          copyBtn.onclick = () => copyBetCode(bet.code, copyBtn);
-
-          codeBox.append(codeText, copyBtn);
-        } else {
-          // Mascara o código e aplica o efeito fusco (blur)
-          codeText.className = 'code-text blurred';
-          codeText.textContent = 'XX-849201';
-
-          const unlockBtn = document.createElement('button');
-          unlockBtn.className = 'unlock-btn';
-          unlockBtn.textContent = '🔒 Registar p/ Ver';
-          unlockBtn.onclick = goToRegister;
-
-          codeBox.append(codeText, unlockBtn);
-        }
-
-        card.append(header, title, desc, meta, codeBox);
-
-        if (isAdmin) {
-          const actions = document.createElement('div');
-          actions.className = 'admin-actions';
-
-          const btnWon = document.createElement('button');
-          btnWon.className = 'mini-btn';
-          btnWon.textContent = '🟢 Ganho';
-          btnWon.onclick = () => updateStatus(bet.id, 'won');
-
-          const btnLost = document.createElement('button');
-          btnLost.className = 'mini-btn';
-          btnLost.textContent = '🔴 Perdido';
-          btnLost.onclick = () => updateStatus(bet.id, 'lost');
-
-          const btnDel = document.createElement('button');
-          btnDel.className = 'mini-btn';
-          btnDel.style.color = '#f87171';
-          btnDel.textContent = '🗑️ Apagar';
-          btnDel.onclick = () => deleteBet(bet.id);
-
-          actions.append(btnWon, btnLost, btnDel);
-          card.appendChild(actions);
-        }
-
-        betsListEl.appendChild(card);
+        betsListEl.appendChild(createBetCard(bet));
       });
+    }
+
+    // Renderizar Aba Vitórias e Perdas (Hoje e Ontem)
+    function renderResults() {
+      const todayKey = getDateKey(0);
+      const yesterdayKey = getDateKey(-1);
+
+      const finishedBets = bets.filter(b => b.status === 'won' || b.status === 'lost');
+
+      // Estatísticas do topo
+      const winsToday = finishedBets.filter(b => b.status === 'won' && b.dateKey === todayKey).length;
+      const winsYesterday = finishedBets.filter(b => b.status === 'won' && b.dateKey === yesterdayKey).length;
+      const totalLosses = finishedBets.filter(b => b.status === 'lost').length;
+
+      document.getElementById('statWinsToday').textContent = winsToday;
+      document.getElementById('statWinsYesterday').textContent = winsYesterday;
+      document.getElementById('statTotalLosses').textContent = totalLosses;
+
+      // Aplicar filtro (Todos / Só Vitórias / Só Perdas)
+      const filtered = currentResFilter === 'all'
+        ? finishedBets
+        : finishedBets.filter(b => b.status === currentResFilter);
+
+      resultsContainer.innerHTML = '';
+
+      const todayItems = filtered.filter(b => b.dateKey === todayKey);
+      const yesterdayItems = filtered.filter(b => b.dateKey === yesterdayKey);
+      const olderItems = filtered.filter(b => b.dateKey !== todayKey && b.dateKey !== yesterdayKey);
+
+      function renderGroup(label, items) {
+        const group = document.createElement('div');
+        group.className = 'day-group';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'day-title';
+        const spanText = document.createElement('span');
+        spanText.textContent = label;
+        const spanCount = document.createElement('span');
+        spanCount.className = 'day-count';
+        const gWins = items.filter(i => i.status === 'won').length;
+        const gLosses = items.filter(i => i.status === 'lost').length;
+        spanCount.textContent = `${gWins} Vitória(s) • ${gLosses} Perda(s)`;
+        titleEl.append(spanText, spanCount);
+        group.appendChild(titleEl);
+
+        if (items.length === 0) {
+          const p = document.createElement('p');
+          p.style.color = 'var(--text-muted)';
+          p.style.fontSize = '0.85rem';
+          p.style.padding = '10px 0';
+          p.textContent = 'Nenhum registo neste filtro.';
+          group.appendChild(p);
+        } else {
+          const list = document.createElement('div');
+          list.className = 'bets-list';
+          items.forEach(item => list.appendChild(createBetCard(item)));
+          group.appendChild(list);
+        }
+        resultsContainer.appendChild(group);
+      }
+
+      renderGroup('📅 Resultados de Hoje', todayItems);
+      renderGroup('📅 Resultados de Ontem', yesterdayItems);
+      if (olderItems.length > 0) {
+        renderGroup('📁 Dias Anteriores', olderItems);
+      }
     }
 
     function updateAuthUI() {
@@ -817,6 +1051,7 @@
         chatView.classList.remove('visible');
       }
       renderBets();
+      renderResults();
       renderChat();
     }
 
@@ -844,8 +1079,9 @@
     }
 
     function saveBets() {
-      localStorage.setItem('angotips_bets', JSON.stringify(bets));
+      localStorage.setItem('angotips_bets_v2', JSON.stringify(bets));
       renderBets();
+      renderResults();
     }
 
     function updateStatus(id, status) {
@@ -874,7 +1110,6 @@
       updateAuthUI();
     });
 
-    // Sair da conta (útil também para o dono testar)
     logoutUserBtn.onclick = () => {
       localStorage.removeItem('angotips_registered_user');
       registeredUser = null;
@@ -885,7 +1120,8 @@
     document.getElementById('betForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const now = new Date();
-      const timeStr = `Hoje, ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      const hourStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      const dayChoice = document.getElementById('betDay').value;
 
       const newBet = {
         id: Date.now(),
@@ -894,8 +1130,9 @@
         title: document.getElementById('betTitle').value.trim(),
         desc: document.getElementById('betDesc').value.trim(),
         code: document.getElementById('betCode').value.trim().toUpperCase(),
-        status: 'pending',
-        time: timeStr
+        status: document.getElementById('betStatusInit').value,
+        dateKey: dayChoice === 'yesterday' ? getDateKey(-1) : getDateKey(0),
+        hour: hourStr
       };
 
       bets.unshift(newBet);
@@ -943,29 +1180,29 @@
       alert('Modo Admin removido deste aparelho!');
     };
 
-    document.querySelectorAll('.filter-btn').forEach(btn => {
+    // Filtros da aba Apostas
+    document.querySelectorAll('.filter-btn:not(.res-filter)').forEach(btn => {
       btn.onclick = () => {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.filter-btn:not(.res-filter)').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentFilter = btn.dataset.filter;
         renderBets();
       };
     });
 
-    document.querySelectorAll('.nav-item').forEach(nav => {
-      nav.onclick = () => {
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
-        nav.classList.add('active');
-        document.getElementById(nav.dataset.target).classList.add('active');
-
-        if (nav.dataset.target === 'secChat') {
-          heroWrapper.classList.add('hide-mobile');
-          chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-        } else {
-          heroWrapper.classList.remove('hide-mobile');
-        }
+    // Filtros da aba Vitórias e Perdas
+    document.querySelectorAll('.res-filter').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.res-filter').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentResFilter = btn.dataset.resfilter;
+        renderResults();
       };
+    });
+
+    // Navegação Mobile e Desktop
+    document.querySelectorAll('.nav-item, .desktop-tab-btn').forEach(btn => {
+      btn.onclick = () => switchLeftOrMobileTab(btn.dataset.target);
     });
 
     function renderChat() {
