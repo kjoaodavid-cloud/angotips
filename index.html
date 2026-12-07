@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AngoTips - Elephant Bet & Premier Bet</title>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #151c2c;
+      --bg-input: #1e273d;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --elephant-blue: #0057ff;
+      --elephant-pink: #e6007a;
+      --premier-green: #00b359;
+      --border: #26314a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 70px;
+    }
+
+    /* Cabeçalho */
+    header {
+      background: #101624;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; }
+    .brand span { background: linear-gradient(90deg, var(--elephant-pink), var(--premier-green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .online-badge { font-size: 0.75rem; background: rgba(0, 179, 89, 0.15); color: #4ade80; padding: 4px 8px; border-radius: 20px; border: 1px solid rgba(0, 179, 89, 0.3); }
+
+    .admin-btn {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .admin-btn.active { background: var(--elephant-pink); border-color: var(--elephant-pink); }
+
+    /* Banner Principal (A TUA IMAGEM) */
+    .hero-wrapper {
+      width: 100%;
+      max-width: 1200px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+    .hero-wrapper.hide-mobile { display: none; }
+
+    .hero-banner {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+                  linear-gradient(90deg, var(--elephant-blue), var(--elephant-pink), var(--premier-green)) border-box;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-banner img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Aviso caso a imagem banner.jpg ainda não esteja na pasta */
+    .banner-fallback {
+      display: none;
+      padding: 28px 16px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(0,87,255,0.2), rgba(0,179,89,0.2));
+      color: var(--text-main);
+      font-size: 0.9rem;
+    }
+
+    /* Layout Principal */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      flex: 1;
+    }
+
+    @media (min-width: 850px) {
+      body { padding-bottom: 0; }
+      .hero-wrapper.hide-mobile { display: block !important; }
+      .container { grid-template-columns: 1.6fr 1fr; align-items: start; }
+      .mobile-nav { display: none !important; }
+      .tab-section { display: block !important; }
+    }
+
+    /* Filtros */
+    .filters { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
+    .filter-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .filter-btn.active { background: var(--text-main); color: var(--bg-main); border-color: var(--text-main); }
+    .filter-btn.ele.active { background: var(--elephant-blue); color: white; border-color: var(--elephant-blue); }
+    .filter-btn.pre.active { background: var(--premier-green); color: white; border-color: var(--premier-green); }
+
+    /* Painel Admin */
+    .admin-panel {
+      background: #192136;
+      border: 1px solid var(--elephant-pink);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: none;
+    }
+    .admin-panel.visible { display: block; }
+    .admin-panel h3 { font-size: 1rem; margin-bottom: 12px; color: #f472b6; }
+    .form-grid { display: grid; gap: 10px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .btn-submit {
+      background: linear-gradient(90deg, var(--elephant-blue), var(--elephant-pink));
+      color: white;
+      border: none;
+      padding: 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    /* Cartão de Aposta */
+    .bets-list { display: flex; flex-direction: column; gap: 14px; }
+    .bet-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .bet-card.elephant { border-left: 4px solid var(--elephant-pink); }
+    .bet-card.premier { border-left: 4px solid var(--premier-green); }
+
+    .bet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .house-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .house-badge.elephant { background: rgba(0, 87, 255, 0.2); color: #60a5fa; border: 1px solid rgba(0, 87, 255, 0.4); }
+    .house-badge.premier { background: rgba(0, 179, 89, 0.2); color: #4ade80; border: 1px solid rgba(0, 179, 89, 0.4); }
+
+    .status-badge { font-size: 0.75rem; font-weight: 700; padding: 4px 9px; border-radius: 6px; }
+    .status-pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .status-won { background: rgba(0, 179, 89, 0.2); color: #4ade80; }
+    .status-lost { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .bet-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .bet-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px; white-space: pre-line; line-height: 1.4; }
+
+    .bet-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.85rem; }
+    .odd-box { background: var(--bg-input); padding: 4px 10px; border-radius: 6px; font-weight: 700; color: #fbbf24; }
+    .time-text { color: var(--text-muted); font-size: 0.78rem; }
+
+    /* Caixa de Copiar Código */
+    .code-box {
+      background: var(--bg-main);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .code-text { font-family: monospace; font-size: 1.05rem; font-weight: 700; letter-spacing: 1px; color: #fff; }
+    .copy-btn {
+      background: var(--premier-green);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .copy-btn:active { transform: scale(0.96); }
+    .copy-btn.copied { background: #2563eb; }
+
+    .admin-actions {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      font-size: 0.75rem;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    /* Chat */
+    .chat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      height: 72vh;
+      max-height: 620px;
+      position: sticky;
+      top: 76px;
+    }
+    .chat-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      background: var(--bg-input);
+      padding: 9px 12px;
+      border-radius: 10px;
+      max-width: 88%;
+      align-self: flex-start;
+    }
+    .msg.mine { background: #1e3a8a; align-self: flex-end; }
+    .msg.admin-msg { border: 1px solid var(--elephant-pink); }
+    .msg-author { font-size: 0.72rem; font-weight: 700; color: #93c5fd; margin-bottom: 3px; display: flex; gap: 6px; align-items: center; }
+    .msg-author .tipster-tag { background: var(--elephant-pink); color: white; padding: 1px 5px; border-radius: 4px; font-size: 0.65rem; }
+    .msg-text { font-size: 0.88rem; line-height: 1.35; word-break: break-word; }
+
+    .chat-input-area {
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+    .send-btn {
+      background: var(--elephant-blue);
+      color: white;
+      border: none;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Menu Mobile Inferior */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #101624;
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 60;
+    }
+    .nav-item {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    .nav-item.active { color: #fff; border-top: 2px solid var(--premier-green); background: rgba(255,255,255,0.03); }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* Modais */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; justify-content: center; align-items: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; width: 100%; max-width: 340px;
+    }
+    .modal-card h3 { margin-bottom: 10px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      ⚽ <span>AngoTips</span>
+      <div class="online-badge">● Ao Vivo</div>
+    </div>
+    <button id="adminToggleBtn" class="admin-btn">🔒 Admin</button>
+  </header>
+
+  <!-- BANNER COM A TUA IMAGEM -->
+  <div id="heroWrapper" class="hero-wrapper">
+    <div class="hero-banner">
+      <img src="banner.jpg" alt="Elephant Bet & Premier Bet Angola"
+           onerror="this.style.display='none'; document.getElementById('bannerFallback').style.display='block';">
+      <div id="bannerFallback" class="banner-fallback">
+        🖼️ Para a tua imagem aparecer aqui, guarda-a com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <strong>index.html</strong>.
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- SECÇÃO DE APOSTAS -->
+    <section id="secBets" class="tab-section active">
+      <div id="adminPanel" class="admin-panel">
+        <h3>📢 Publicar Nova Aposta</h3>
+        <form id="betForm" class="form-grid">
+          <div class="form-row">
+            <select id="betHouse" required>
+              <option value="elephant">Elephant Bet</option>
+              <option value="premier">Premier Bet</option>
+            </select>
+            <input type="text" id="betOdd" placeholder="Odd Total (ex: 4.50)" required>
+          </div>
+          <input type="text" id="betTitle" placeholder="Título (ex: Múltipla da Champions)" required>
+          <textarea id="betDesc" rows="2" placeholder="Jogos / Dica (ex: Arsenal vence + Over 1.5 no Real Madrid)" required></textarea>
+          <input type="text" id="betCode" placeholder="Código do Bilhete (ex: EB849201)" required>
+          <button type="submit" class="btn-submit">Publicar Bilhete Agora</button>
+        </form>
+      </div>
+
+      <!-- Filtros -->
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">Todas</button>
+        <button class="filter-btn ele" data-filter="elephant">Elephant Bet</button>
+        <button class="filter-btn pre" data-filter="premier">Premier Bet</button>
+      </div>
+
+      <!-- Lista de Bilhetes -->
+      <div id="betsList" class="bets-list"></div>
+    </section>
+
+    <!-- SECÇÃO DE CHAT -->
+    <section id="secChat" class="tab-section">
+      <div class="chat-box">
+        <div class="chat-header">
+          <span>💬 Chat dos Apostadores</span>
+          <span id="currentUserDisplay" style="font-size:0.78rem; color:var(--text-muted); cursor:pointer;" title="Clique para mudar o nome"></span>
+        </div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <form id="chatForm" class="chat-input-area">
+          <input type="text" id="chatInput" placeholder="Escreve uma mensagem..." required autocomplete="off">
+          <button type="submit" class="send-btn">Enviar</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    +18 | Jogue com responsabilidade. Os prognósticos são análises desportivas e não garantem ganhos.
+  </footer>
+
+  <!-- Menu Mobile -->
+  <nav class="mobile-nav">
+    <button class="nav-item active" data-target="secBets">🎫 Apostas</button>
+    <button class="nav-item" data-target="secChat">💬 Chat ao Vivo</button>
+  </nav>
+
+  <!-- Modal de PIN Admin -->
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Acesso Tipster (Admin)</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">Insere o PIN de teste (<strong>1234</strong>) para publicar apostas.</p>
+      <input type="password" id="pinInput" placeholder="PIN (1234)">
+      <div class="modal-actions">
+        <button type="button" id="cancelPinBtn" class="mini-btn">Cancelar</button>
+        <button type="button" id="confirmPinBtn" class="copy-btn">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Nome para o Chat -->
+  <div id="nameModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Como queres ser chamado no Chat?</h3>
+      <input type="text" id="usernameInput" placeholder="Ex: Carlos_Luanda" maxlength="20">
+      <div class="modal-actions">
+        <button type="button" id="confirmNameBtn" class="copy-btn">Guardar Nome</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const defaultBets = [
+      {
+        id: 1,
+        house: 'elephant',
+        title: 'Dupla Segura de Hoje',
+        desc: '1. Petro de Luanda para vencer\n2. Benfica vs Porto - Mais de 1.5 Golos',
+        odd: '2.85',
+        code: 'EB-948271',
+        status: 'pending',
+        time: 'Hoje, 14:30'
+      },
+      {
+        id: 2,
+        house: 'premier',
+        title: 'Bilhete Odd Alta (Fim de Semana)',
+        desc: '1. Arsenal vence\n2. Barcelona - Ambas Marcam\n3. Inter Milão vence',
+        odd: '5.40',
+        code: 'PB-773104',
+        status: 'won',
+        time: 'Ontem, 18:00'
+      }
+    ];
+
+    const defaultMessages = [
+      { author: 'Tipster Oficial', isAdmin: true, text: 'Bem-vindos pessoal! Já deixei o bilhete da Elephant Bet para os jogos de hoje. Boa sorte a todos! 🔥' },
+      { author: 'Mateus_LDA', isAdmin: false, text: 'Já copiei o código na Elephant Bet! Vamos buscar esse green 💪' }
+    ];
+
+    let bets = JSON.parse(localStorage.getItem('angotips_bets')) || defaultBets;
+    let messages = JSON.parse(localStorage.getItem('angotips_msgs')) || defaultMessages;
+    let username = localStorage.getItem('angotips_user') || '';
+    let currentFilter = 'all';
+    let isAdmin = false;
+
+    const betsListEl = document.getElementById('betsList');
+    const chatMessagesEl = document.getElementById('chatMessages');
+    const adminPanel = document.getElementById('adminPanel');
+    const adminToggleBtn = document.getElementById('adminToggleBtn');
+    const currentUserDisplay = document.getElementById('currentUserDisplay');
+    const heroWrapper = document.getElementById('heroWrapper');
+
+    function renderBets() {
+      betsListEl.innerHTML = '';
+      const filtered = currentFilter === 'all' ? bets : bets.filter(b => b.house === currentFilter);
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('p');
+        empty.style.color = 'var(--text-muted)';
+        empty.style.textAlign = 'center';
+        empty.style.padding = '30px 0';
+        empty.textContent = 'Ainda não há apostas nesta categoria.';
+        betsListEl.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(bet => {
+        const card = document.createElement('div');
+        card.className = `bet-card ${bet.house}`;
+
+        const header = document.createElement('div');
+        header.className = 'bet-header';
+
+        const houseBadge = document.createElement('span');
+        houseBadge.className = `house-badge ${bet.house}`;
+        houseBadge.textContent = bet.house === 'elephant' ? 'Elephant Bet' : 'Premier Bet';
+
+        const statusBadge = document.createElement('span');
+        const statusMap = {
+          pending: { cls: 'status-pending', label: '🟡 Em Curso' },
+          won: { cls: 'status-won', label: '🟢 Ganho' },
+          lost: { cls: 'status-lost', label: '🔴 Perdido' }
+        };
+        const st = statusMap[bet.status] || statusMap.pending;
+        statusBadge.className = `status-badge ${st.cls}`;
+        statusBadge.textContent = st.label;
+
+        header.append(houseBadge, statusBadge);
+
+        const title = document.createElement('div');
+        title.className = 'bet-title';
+        title.textContent = bet.title;
+
+        const desc = document.createElement('div');
+        desc.className = 'bet-desc';
+        desc.textContent = bet.desc;
+
+        const meta = document.createElement('div');
+        meta.className = 'bet-meta';
+        const odd = document.createElement('span');
+        odd.className = 'odd-box';
+        odd.textContent = `Odd: ${bet.odd}`;
+        const time = document.createElement('span');
+        time.className = 'time-text';
+        time.textContent = bet.time;
+        meta.append(odd, time);
+
+        const codeBox = document.createElement('div');
+        codeBox.className = 'code-box';
+        const codeText = document.createElement('span');
+        codeText.className = 'code-text';
+        codeText.textContent = bet.code;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = 'Copiar Código';
+        copyBtn.onclick = () => copyBetCode(bet.code, copyBtn);
+
+        codeBox.append(codeText, copyBtn);
+        card.append(header, title, desc, meta, codeBox);
+
+        if (isAdmin) {
+          const actions = document.createElement('div');
+          actions.className = 'admin-actions';
+
+          const btnWon = document.createElement('button');
+          btnWon.className = 'mini-btn';
+          btnWon.textContent = '🟢 Ganho';
+          btnWon.onclick = () => updateStatus(bet.id, 'won');
+
+          const btnLost = document.createElement('button');
+          btnLost.className = 'mini-btn';
+          btnLost.textContent = '🔴 Perdido';
+          btnLost.onclick = () => updateStatus(bet.id, 'lost');
+
+          const btnDel = document.createElement('button');
+          btnDel.className = 'mini-btn';
+          btnDel.style.color = '#f87171';
+          btnDel.textContent = '🗑️ Apagar';
+          btnDel.onclick = () => deleteBet(bet.id);
+
+          actions.append(btnWon, btnLost, btnDel);
+          card.appendChild(actions);
+        }
+
+        betsListEl.appendChild(card);
+      });
+    }
+
+    function copyBetCode(code, btn) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => fallbackCopy(code));
+      } else {
+        fallbackCopy(code);
+      }
+      btn.textContent = '✔ Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copiar Código';
+        btn.classList.remove('copied');
+      }, 2000);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    function saveBets() {
+      localStorage.setItem('angotips_bets', JSON.stringify(bets));
+      renderBets();
+    }
+
+    function updateStatus(id, status) {
+      bets = bets.map(b => b.id === id ? { ...b, status } : b);
+      saveBets();
+    }
+
+    function deleteBet(id) {
+      bets = bets.filter(b => b.id !== id);
+      saveBets();
+    }
+
+    document.getElementById('betForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const now = new Date();
+      const timeStr = `Hoje, ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+      const newBet = {
+        id: Date.now(),
+        house: document.getElementById('betHouse').value,
+        odd: document.getElementById('betOdd').value.trim(),
+        title: document.getElementById('betTitle').value.trim(),
+        desc: document.getElementById('betDesc').value.trim(),
+        code: document.getElementById('betCode').value.trim().toUpperCase(),
+        status: 'pending',
+        time: timeStr
+      };
+
+      bets.unshift(newBet);
+      saveBets();
+      e.target.reset();
+    });
+
+    const pinModal = document.getElementById('pinModal');
+    const pinInput = document.getElementById('pinInput');
+
+    adminToggleBtn.onclick = () => {
+      if (isAdmin) {
+        isAdmin = false;
+        adminPanel.classList.remove('visible');
+        adminToggleBtn.classList.remove('active');
+        adminToggleBtn.textContent = '🔒 Admin';
+        renderBets();
+      } else {
+        pinInput.value = '';
+        pinModal.classList.add('open');
+        pinInput.focus();
+      }
+    };
+
+    document.getElementById('cancelPinBtn').onclick = () => pinModal.classList.remove('open');
+    document.getElementById('confirmPinBtn').onclick = () => {
+      if (pinInput.value === '1234') {
+        isAdmin = true;
+        pinModal.classList.remove('open');
+        adminPanel.classList.add('visible');
+        adminToggleBtn.classList.add('active');
+        adminToggleBtn.textContent = '🔓 Sair Admin';
+        renderBets();
+      } else {
+        alert('PIN incorreto! Usa 1234 para testar.');
+      }
+    };
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderBets();
+      };
+    });
+
+    document.querySelectorAll('.nav-item').forEach(nav => {
+      nav.onclick = () => {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+        nav.classList.add('active');
+        document.getElementById(nav.dataset.target).classList.add('active');
+
+        if (nav.dataset.target === 'secChat') {
+          heroWrapper.classList.add('hide-mobile');
+          chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+        } else {
+          heroWrapper.classList.remove('hide-mobile');
+        }
+      };
+    });
+
+    function renderChat() {
+      chatMessagesEl.innerHTML = '';
+      messages.forEach(m => {
+        const div = document.createElement('div');
+        const isMine = (isAdmin && m.isAdmin) || (!isAdmin && m.author === username && !m.isAdmin);
+        div.className = `msg ${isMine ? 'mine' : ''} ${m.isAdmin ? 'admin-msg' : ''}`;
+
+        const author = document.createElement('div');
+        author.className = 'msg-author';
+        author.textContent = m.author;
+
+        if (m.isAdmin) {
+          const tag = document.createElement('span');
+          tag.className = 'tipster-tag';
+          tag.textContent = 'TIPSTER';
+          author.appendChild(tag);
+        }
+
+        const text = document.createElement('div');
+        text.className = 'msg-text';
+        text.textContent = m.text;
+
+        div.append(author, text);
+        chatMessagesEl.appendChild(div);
+      });
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    function updateUserDisplay() {
+      currentUserDisplay.textContent = username ? `👤 ${username}` : 'Definir Nome';
+    }
+
+    const nameModal = document.getElementById('nameModal');
+    const usernameInput = document.getElementById('usernameInput');
+
+    currentUserDisplay.onclick = () => {
+      usernameInput.value = username;
+      nameModal.classList.add('open');
+    };
+
+    document.getElementById('confirmNameBtn').onclick = () => {
+      const val = usernameInput.value.trim();
+      if (val) {
+        username = val;
+        localStorage.setItem('angotips_user', username);
+        nameModal.classList.remove('open');
+        updateUserDisplay();
+        renderChat();
+      }
+    };
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const txt = input.value.trim();
+      if (!txt) return;
+
+      if (!isAdmin && !username) {
+        nameModal.classList.add('open');
+        return;
+      }
+
+      messages.push({
+        author: isAdmin ? 'Tipster Oficial' : username,
+        isAdmin: isAdmin,
+        text: txt
+      });
+
+      localStorage.setItem('angotips_msgs', JSON.stringify(messages));
+      input.value = '';
+      renderChat();
+    });
+
+    updateUserDisplay();
+    renderBets();
+    renderChat();
+  </script>
+</body>
+</html>
