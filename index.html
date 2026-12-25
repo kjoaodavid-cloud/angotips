@@ -213,4 +213,1100 @@
       <img src="banner.jpg" alt="Elephant Bet & Premier Bet Angola"
            onerror="this.style.display='none'; document.getElementById('bannerFallback').style.display='block';">
       <div id="bannerFallback" class="banner-fallback">
-        🖼️ Guarda a
+tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <strong>index.html</strong>.
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div>
+      <div class="desktop-tabs">
+        <button class="desktop-tab-btn active" data-target="secBets">🎫 Apostas</button>
+        <button class="desktop-tab-btn" data-target="secResults">🏆 Vitórias e Perdas</button>
+      </div>
+
+      <div id="unlockToast" class="toast-banner">
+        ✅ Registo concluído! Os códigos dos bilhetes já estão desbloqueados para ti.
+      </div>
+      <div id="errorBanner" class="error-banner"></div>
+
+      <section id="secBets" class="tab-section active">
+        <div id="adminPanel" class="admin-panel">
+          <div class="admin-top-bar">
+            <h3>👑 Painel do Dono</h3>
+            <button type="button" id="hideDeviceBtn" class="hide-device-btn">Esconder Admin deste aparelho</button>
+          </div>
+
+          <div class="admin-subtabs">
+            <button type="button" class="admin-subtab active" data-pane="panePost">📢 Postar Aposta</button>
+            <button type="button" class="admin-subtab" data-pane="paneOnline">👀 Online (<span id="countOnlineAdmin">0</span>)</button>
+            <button type="button" class="admin-subtab" data-pane="paneUsers">👥 Registados (<span id="countUsersAdmin">0</span>)</button>
+          </div>
+
+          <div id="panePost" class="admin-subpane active">
+            <form id="betForm" class="form-grid">
+              <div class="form-row">
+                <select id="betHouse" required>
+                  <option value="elephant">Elephant Bet</option>
+                  <option value="premier">Premier Bet</option>
+                </select>
+                <input type="text" id="betOdd" placeholder="Odd Total (ex: 4.50)" required>
+              </div>
+              <div class="form-row">
+                <select id="betDay">
+                  <option value="today">📅 Dia: Hoje</option>
+                  <option value="yesterday">📅 Dia: Ontem</option>
+                </select>
+                <select id="betStatusInit">
+                  <option value="pending">🟡 Em Curso</option>
+                  <option value="won">🟢 Ganho (Vitória)</option>
+                  <option value="lost">🔴 Perdido (Perda)</option>
+                </select>
+              </div>
+              <input type="text" id="betTitle" placeholder="Título (ex: Múltipla da Champions)" required>
+              <textarea id="betDesc" rows="2" placeholder="Jogos / Dica (ex: Arsenal vence + Over 1.5 no Real Madrid)" required></textarea>
+              <input type="text" id="betCode" placeholder="Código do Bilhete (ex: EB849201)" required>
+              <button type="submit" class="btn-submit">Publicar para Todos Agora</button>
+            </form>
+          </div>
+
+          <div id="paneOnline" class="admin-subpane">
+            <div id="onlineListAdmin" class="live-list"></div>
+          </div>
+
+          <div id="paneUsers" class="admin-subpane">
+            <div id="usersListAdmin" class="live-list"></div>
+          </div>
+        </div>
+
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">Todas</button>
+          <button class="filter-btn ele" data-filter="elephant">Elephant Bet</button>
+          <button class="filter-btn pre" data-filter="premier">Premier Bet</button>
+        </div>
+
+        <div id="betsList" class="bets-list"></div>
+      </section>
+
+      <section id="secResults" class="tab-section">
+        <div class="stats-grid">
+          <div class="stat-card green">
+            <div id="statWinsToday" class="stat-num">0</div>
+            <div class="stat-label">🟢 Vitórias Hoje</div>
+          </div>
+          <div class="stat-card gold">
+            <div id="statWinsYesterday" class="stat-num">0</div>
+            <div class="stat-label">🏆 Vitórias Ontem</div>
+          </div>
+          <div class="stat-card red">
+            <div id="statTotalLosses" class="stat-num">0</div>
+            <div class="stat-label">🔴 Total Perdas</div>
+          </div>
+        </div>
+
+        <div class="filters">
+          <button class="filter-btn res-filter active" data-resfilter="all">Todos</button>
+          <button class="filter-btn res-filter win" data-resfilter="won">🟢 Só Vitórias</button>
+          <button class="filter-btn res-filter loss" data-resfilter="lost">🔴 Só Perdas</button>
+        </div>
+
+        <div id="resultsContainer"></div>
+      </section>
+    </div>
+
+    <section id="secChat" class="tab-section">
+      <div id="chatBox" class="chat-box">
+        <div id="registerView" class="register-view">
+          <span class="register-badge">🔒 Acesso Gratuito</span>
+          <h2>Regista-te para Conversar e Ver os Códigos</h2>
+          <p>Cria a tua conta rápida em 10 segundos para entrar no chat ao vivo e desbloquear todos os IDs dos bilhetes.</p>
+          <form id="registerForm" class="reg-form">
+            <div>
+              <label class="reg-label" for="regName">Teu Nome ou Apelido</label>
+              <input type="text" id="regName" placeholder="Ex: Carlos_Luanda" maxlength="22" required>
+            </div>
+            <div>
+              <label class="reg-label" for="regPhone">Nº de Telemóvel / WhatsApp</label>
+              <input type="tel" id="regPhone" placeholder="Ex: 923 456 789" minlength="6" maxlength="18" required>
+            </div>
+            <button type="submit" class="reg-submit-btn">🔓 Registar e Desbloquear Tudo</button>
+          </form>
+        </div>
+
+        <div id="chatView" class="chat-view">
+          <div class="chat-header">
+            <span>💬 Chat ao Vivo</span>
+            <div class="user-pill">
+              <span id="currentUserDisplay"></span>
+              <button type="button" id="logoutUserBtn" class="logout-mini" title="Sair da conta">Sair</button>
+            </div>
+          </div>
+          <div id="chatMessages" class="chat-messages"></div>
+          <div id="typingBar" class="typing-bar"></div>
+          <div id="replyPreview" class="reply-preview-bar">
+            <span id="replyPreviewText"></span>
+            <button type="button" id="cancelReplyBtn" class="reply-cancel-btn" title="Cancelar">✕</button>
+          </div>
+          <div id="mentionMenu" class="mention-menu"></div>
+          <form id="chatForm" class="chat-input-area">
+            <button type="button" id="atBtn" class="at-btn" title="Mencionar alguém">@</button>
+            <input type="text" id="chatInput" placeholder="Escreve ou usa @ para mencionar..." required autocomplete="off">
+            <button type="submit" class="send-btn">Enviar</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    +18 | Jogue com responsabilidade. Os prognósticos são análises desportivas e não garantem ganhos.
+  </footer>
+
+  <nav class="mobile-nav">
+    <button class="nav-item active" data-target="secBets">🎫 Apostas</button>
+    <button class="nav-item" data-target="secResults">🏆 Vitórias/Perdas</button>
+    <button class="nav-item" data-target="secChat">💬 Conversar</button>
+  </nav>
+
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Acesso do Dono</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">Insere o teu PIN secreto de administrador.</p>
+      <input type="password" id="pinInput" placeholder="PIN secreto">
+      <div class="modal-actions">
+        <button type="button" id="cancelPinBtn" class="mini-btn">Cancelar</button>
+        <button type="button" id="confirmPinBtn" class="copy-btn">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showError(msg) {
+      var b = document.getElementById('errorBanner');
+      if (b) { b.textContent = '⚠️ ' + msg; b.classList.add('show'); }
+    }
+
+    window.onerror = function(msg) {
+      showError('Erro na página: ' + msg);
+    };
+
+    function bootWithFallback() {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        try { startAngoTips(); } catch (e) { showError(e.message); }
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = 'https://unpkg.com/@supabase/supabase-js@2';
+      s.onload = function() {
+        try { startAngoTips(); } catch (e) { showError(e.message); }
+      };
+      s.onerror = function() {
+        document.getElementById('onlineBadge').textContent = '● Sem ligação';
+        showError('Não foi possível ligar ao Supabase. Verifica a tua internet e atualiza a página.');
+      };
+      document.head.appendChild(s);
+    }
+
+    function startAngoTips() {
+      const SUPABASE_URL = 'https://bxkrajtovgsozalaofqg.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_PoI0sslRx_VlW2UsjT3Yiw_L5R8Dk5E';
+      const CHAVE_SECRETA_URL = 'dono2026';
+      const PIN_ADMIN = '9988';
+      const REACTION_EMOJIS = ['🔥', '👍', '💰', '❤️', '😂'];
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('acesso') === CHAVE_SECRETA_URL) {
+        localStorage.setItem('angotips_owner_device', 'true');
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      const isOwnerDevice = localStorage.getItem('angotips_owner_device') === 'true';
+
+      const sb = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_KEY.trim());
+      let roomChannel = null;
+      let isChannelSubscribed = false;
+      let pollingTimer = null;
+
+      const sessKey = sessionStorage.getItem('angotips_sess') || ('u_' + Math.random().toString(36).slice(2, 10));
+      sessionStorage.setItem('angotips_sess', sessKey);
+
+      let bets = [];
+      let messages = [];
+      let onlineUsers = [];
+      let registeredUsersList = [];
+      const typingUsers = new Map();
+      let replyTarget = null;
+      let openPickerMsgId = null;
+
+      let registeredUser = null;
+      try { registeredUser = JSON.parse(localStorage.getItem('angotips_registered_user')) || null; } catch (_) {}
+      let currentFilter = 'all';
+      let currentResFilter = 'all';
+      let isAdmin = false;
+
+      const betsListEl = document.getElementById('betsList');
+      const resultsContainer = document.getElementById('resultsContainer');
+      const chatMessagesEl = document.getElementById('chatMessages');
+      const typingBar = document.getElementById('typingBar');
+      const adminPanel = document.getElementById('adminPanel');
+      const adminToggleBtn = document.getElementById('adminToggleBtn');
+      const currentUserDisplay = document.getElementById('currentUserDisplay');
+      const heroWrapper = document.getElementById('heroWrapper');
+      const registerView = document.getElementById('registerView');
+      const chatView = document.getElementById('chatView');
+      const chatBox = document.getElementById('chatBox');
+      const logoutUserBtn = document.getElementById('logoutUserBtn');
+      const unlockToast = document.getElementById('unlockToast');
+      const onlineBadge = document.getElementById('onlineBadge');
+      const replyPreview = document.getElementById('replyPreview');
+      const replyPreviewText = document.getElementById('replyPreviewText');
+      const mentionMenu = document.getElementById('mentionMenu');
+      const chatInputEl = document.getElementById('chatInput');
+
+      if (isOwnerDevice) adminToggleBtn.classList.add('visible');
+
+      function getMyDisplayName() {
+        if (isAdmin) return 'Tipster Oficial';
+        return registeredUser ? registeredUser.name : '';
+      }
+
+      function getDateKey(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatDisplayDate(dateKey, hourText) {
+        if (dateKey === getDateKey(0)) return `Hoje, ${hourText}`;
+        if (dateKey === getDateKey(-1)) return `Ontem, ${hourText}`;
+        const p = dateKey.split('-');
+        return `${p[2]}/${p[1]}, ${hourText}`;
+      }
+
+      function getDeviceType() {
+        return /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? '📱 Telemóvel' : '💻 PC';
+      }
+
+      function canSeeContent() {
+        return Boolean(registeredUser) || isAdmin;
+      }
+
+      function startPollingFallback() {
+        if (pollingTimer) return;
+        if (onlineBadge.textContent.includes('A ligar')) {
+          onlineBadge.textContent = '● Online';
+        }
+        pollingTimer = setInterval(() => {
+          loadBets();
+          loadMessages();
+          if (isAdmin) loadUsers();
+        }, 4000);
+      }
+
+      async function loadBets() {
+        const { data, error } = await sb.from('bets').select('*').order('created_at', { ascending: false }).limit(60);
+        if (error) { showError('Erro apostas: ' + error.message); return; }
+        bets = data || [];
+        if (onlineBadge.textContent.includes('A ligar')) onlineBadge.textContent = '● Online';
+        renderBets();
+        renderResults();
+      }
+
+      async function loadMessages() {
+        const { data, error } = await sb.from('chat_messages').select('*').order('created_at', { ascending: true }).limit(80);
+        if (error) { showError('Erro chat: ' + error.message); return; }
+        messages = data || [];
+        renderChat();
+      }
+
+      async function loadUsers() {
+        if (!isAdmin) return;
+        const { data, error } = await sb.from('registered_users').select('*').order('created_at', { ascending: false }).limit(200);
+        if (!error && data) {
+          registeredUsersList = data;
+          document.getElementById('countUsersAdmin').textContent = registeredUsersList.length;
+          renderUsersAdmin();
+        }
+      }
+
+      async function trackPresence() {
+        if (!roomChannel || !isChannelSubscribed) return;
+        const now = new Date();
+        const hour = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        await roomChannel.track({
+          name: isAdmin ? '👑 Tipster Oficial' : (registeredUser ? registeredUser.name : 'Visitante (Ainda não registado)'),
+          phone: registeredUser ? registeredUser.phone : '',
+          device: getDeviceType(),
+          enteredAt: hour
+        });
+      }
+
+      function renderTypingBar() {
+        const now = Date.now();
+        for (const [k, v] of typingUsers.entries()) {
+          if (v.expiresAt <= now) typingUsers.delete(k);
+        }
+        const names = Array.from(typingUsers.values()).map(v => v.name);
+        if (names.length === 0) {
+          typingBar.classList.remove('active');
+          typingBar.textContent = '';
+        } else if (names.length === 1) {
+          typingBar.textContent = `✍️ ${names[0]} está a escrever...`;
+          typingBar.classList.add('active');
+        } else if (names.length === 2) {
+          typingBar.textContent = `✍️ ${names[0]} e ${names[1]} estão a escrever...`;
+          typingBar.classList.add('active');
+        } else {
+          typingBar.textContent = `✍️ ${names.length} pessoas estão a escrever...`;
+          typingBar.classList.add('active');
+        }
+      }
+      setInterval(renderTypingBar, 800);
+
+      function broadcastEvent(eventName, payload) {
+        if (roomChannel && isChannelSubscribed) {
+          roomChannel.send({ type: 'broadcast', event: eventName, payload });
+        }
+      }
+
+      updateAuthUI();
+      loadBets();
+      loadMessages();
+
+      setTimeout(() => {
+        if (!isChannelSubscribed) startPollingFallback();
+      }, 5000);
+
+      roomChannel = sb.channel('angotips_live', {
+        config: { broadcast: { self: false }, presence: { key: sessKey } }
+      });
+
+      roomChannel
+        .on('presence', { event: 'sync' }, () => {
+          const state = roomChannel.presenceState();
+          const list = [];
+          Object.keys(state).forEach(k => { if (state[k] && state[k][0]) list.push(state[k][0]); });
+          onlineUsers = list;
+          onlineBadge.textContent = `● ${onlineUsers.length} Online`;
+          document.getElementById('countOnlineAdmin').textContent = onlineUsers.length;
+          if (isAdmin) renderOnlineAdmin();
+        })
+        .on('broadcast', { event: 'typing' }, ({ payload }) => {
+          if (!payload || payload.sessKey === sessKey) return;
+          if (payload.stopped) typingUsers.delete(payload.sessKey);
+          else typingUsers.set(payload.sessKey, { name: payload.name, expiresAt: Date.now() + 3200 });
+          renderTypingBar();
+        })
+        .on('broadcast', { event: 'new_msg' }, ({ payload }) => {
+          if (!payload) return;
+          typingUsers.delete(payload.sessKey);
+          renderTypingBar();
+          if (!messages.some(m => m.id && payload.id && m.id === payload.id)) {
+            messages.push(payload);
+            renderChat();
+          }
+        })
+        .on('broadcast', { event: 'reaction_update' }, ({ payload }) => {
+          if (!payload) return;
+          messages = messages.map(m => m.id === payload.id ? { ...m, reactions: payload.reactions } : m);
+          renderChat();
+        })
+        .on('broadcast', { event: 'sync_chat' }, () => loadMessages())
+        .on('broadcast', { event: 'sync_bets' }, () => loadBets())
+        .on('broadcast', { event: 'sync_users' }, () => { if (isAdmin) loadUsers(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'bets' }, () => loadBets())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, () => loadMessages())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'registered_users' }, () => { if (isAdmin) loadUsers(); })
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            isChannelSubscribed = true;
+            onlineBadge.textContent = '● 1 Online';
+            trackPresence();
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+            startPollingFallback();
+          }
+        });
+      function renderOnlineAdmin() {
+        const el = document.getElementById('onlineListAdmin');
+        el.innerHTML = '';
+        if (onlineUsers.length === 0) {
+          el.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">Ninguém online neste segundo.</p>';
+          return;
+        }
+        onlineUsers.forEach(u => {
+          const row = document.createElement('div');
+          row.className = 'live-item';
+          const left = document.createElement('div');
+          const nameDiv = document.createElement('div');
+          nameDiv.style.fontWeight = '700';
+          nameDiv.textContent = u.name;
+          const subDiv = document.createElement('div');
+          subDiv.className = 'live-item-sub';
+          subDiv.textContent = `${u.device} • Entrou às ${u.enteredAt}${u.phone ? ' • 📞 ' + u.phone : ''}`;
+          left.append(nameDiv, subDiv);
+          const dot = document.createElement('span');
+          dot.style.cssText = 'color:#4ade80;font-size:0.78rem;font-weight:700;';
+          dot.textContent = '● Online';
+          row.append(left, dot);
+          el.appendChild(row);
+        });
+      }
+
+      function renderUsersAdmin() {
+        const el = document.getElementById('usersListAdmin');
+        el.innerHTML = '';
+        if (registeredUsersList.length === 0) {
+          el.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">Ainda ninguém se registou.</p>';
+          return;
+        }
+        registeredUsersList.forEach(u => {
+          const row = document.createElement('div');
+          row.className = 'live-item';
+          const left = document.createElement('div');
+          const nameDiv = document.createElement('div');
+          nameDiv.style.fontWeight = '700';
+          nameDiv.textContent = `👤 ${u.name}`;
+          const d = u.created_at ? new Date(u.created_at) : new Date();
+          const dtStr = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+          const subDiv = document.createElement('div');
+          subDiv.className = 'live-item-sub';
+          subDiv.textContent = `📞 ${u.phone} • ${dtStr}`;
+          left.append(nameDiv, subDiv);
+          const digits = String(u.phone || '').replace(/\D/g, '');
+          const wa = document.createElement('a');
+          wa.className = 'wa-link';
+          wa.href = `https://wa.me/${digits.length === 9 ? '244' + digits : digits}`;
+          wa.target = '_blank';
+          wa.rel = 'noopener noreferrer';
+          wa.textContent = 'WhatsApp';
+          row.append(left, wa);
+          el.appendChild(row);
+        });
+      }
+
+      function switchLeftOrMobileTab(targetId) {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.target === targetId));
+        if (targetId === 'secBets' || targetId === 'secResults') {
+          document.querySelectorAll('.desktop-tab-btn').forEach(d => d.classList.toggle('active', d.dataset.target === targetId));
+        }
+        document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+        document.getElementById(targetId).classList.add('active');
+        if (targetId === 'secChat') {
+          heroWrapper.classList.add('hide-mobile');
+          chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+        } else {
+          heroWrapper.classList.remove('hide-mobile');
+        }
+      }
+
+      function goToRegister() {
+        switchLeftOrMobileTab('secChat');
+        chatBox.classList.add('highlight-reg');
+        setTimeout(() => chatBox.classList.remove('highlight-reg'), 2000);
+        const regName = document.getElementById('regName');
+        if (regName) regName.focus();
+      }
+
+      function createBetCard(bet) {
+        const unlocked = canSeeContent();
+        const card = document.createElement('div');
+        card.className = `bet-card ${bet.house}`;
+
+        const header = document.createElement('div');
+        header.className = 'bet-header';
+        const houseBadge = document.createElement('span');
+        houseBadge.className = `house-badge ${bet.house}`;
+        houseBadge.textContent = bet.house === 'elephant' ? 'Elephant Bet' : 'Premier Bet';
+
+        const statusBadge = document.createElement('span');
+        const statusMap = { pending: { cls: 'status-pending', label: '🟡 Em Curso' }, won: { cls: 'status-won', label: '🟢 Ganho' }, lost: { cls: 'status-lost', label: '🔴 Perdido' } };
+        const st = statusMap[bet.status] || statusMap.pending;
+        statusBadge.className = `status-badge ${st.cls}`;
+        statusBadge.textContent = st.label;
+        header.append(houseBadge, statusBadge);
+
+        const title = document.createElement('div');
+        title.className = 'bet-title';
+        title.textContent = bet.title;
+        const desc = document.createElement('div');
+        desc.className = 'bet-desc';
+        desc.textContent = bet.descr;
+
+        const meta = document.createElement('div');
+        meta.className = 'bet-meta';
+        const odd = document.createElement('span');
+        odd.className = 'odd-box';
+        odd.textContent = `Odd: ${bet.odd}`;
+        const time = document.createElement('span');
+        time.className = 'time-text';
+        time.textContent = formatDisplayDate(bet.date_key || getDateKey(0), bet.hour_text || '12:00');
+        meta.append(odd, time);
+
+        const codeBox = document.createElement('div');
+        codeBox.className = 'code-box';
+        const codeText = document.createElement('span');
+        if (unlocked) {
+          codeText.className = 'code-text';
+          codeText.textContent = bet.code;
+          const copyBtn = document.createElement('button');
+          copyBtn.className = 'copy-btn';
+          copyBtn.textContent = 'Copiar Código';
+          copyBtn.onclick = () => copyBetCode(bet.code, copyBtn);
+          codeBox.append(codeText, copyBtn);
+        } else {
+          codeText.className = 'code-text blurred';
+          codeText.textContent = 'XX-849201';
+          const unlockBtn = document.createElement('button');
+          unlockBtn.className = 'unlock-btn';
+          unlockBtn.textContent = '🔒 Registar p/ Ver';
+          unlockBtn.onclick = goToRegister;
+          codeBox.append(codeText, unlockBtn);
+        }
+        card.append(header, title, desc, meta, codeBox);
+
+        if (isAdmin) {
+          const actions = document.createElement('div');
+          actions.className = 'admin-actions';
+          const mk = (txt, fn, col) => {
+            const b = document.createElement('button');
+            b.className = 'mini-btn';
+            if (col) b.style.color = col;
+            b.textContent = txt;
+            b.onclick = fn;
+            return b;
+          };
+          actions.append(
+            mk('🟢 Ganho', () => updateStatus(bet.id, 'won')),
+            mk('🔴 Perdido', () => updateStatus(bet.id, 'lost')),
+            mk('🟡 Em Curso', () => updateStatus(bet.id, 'pending')),
+            mk('🗑️ Apagar', () => deleteBet(bet.id), '#f87171')
+          );
+          card.appendChild(actions);
+        }
+        return card;
+      }
+
+      function renderBets() {
+        betsListEl.innerHTML = '';
+        const filtered = currentFilter === 'all' ? bets : bets.filter(b => b.house === currentFilter);
+        if (filtered.length === 0) {
+          const empty = document.createElement('p');
+          empty.style.cssText = 'color:var(--text-muted);text-align:center;padding:30px 0;';
+          empty.textContent = 'Ainda não há apostas publicadas.';
+          betsListEl.appendChild(empty);
+          return;
+        }
+        filtered.forEach(bet => betsListEl.appendChild(createBetCard(bet)));
+      }
+
+      function renderResults() {
+        const todayKey = getDateKey(0);
+        const yesterdayKey = getDateKey(-1);
+        const finishedBets = bets.filter(b => b.status === 'won' || b.status === 'lost');
+
+        document.getElementById('statWinsToday').textContent = finishedBets.filter(b => b.status === 'won' && b.date_key === todayKey).length;
+        document.getElementById('statWinsYesterday').textContent = finishedBets.filter(b => b.status === 'won' && b.date_key === yesterdayKey).length;
+        document.getElementById('statTotalLosses').textContent = finishedBets.filter(b => b.status === 'lost').length;
+
+        const filtered = currentResFilter === 'all' ? finishedBets : finishedBets.filter(b => b.status === currentResFilter);
+        resultsContainer.innerHTML = '';
+
+        function renderGroup(label, items) {
+          const group = document.createElement('div');
+          group.className = 'day-group';
+          const titleEl = document.createElement('div');
+          titleEl.className = 'day-title';
+          const spanText = document.createElement('span');
+          spanText.textContent = label;
+          const spanCount = document.createElement('span');
+          spanCount.className = 'day-count';
+          spanCount.textContent = `${items.filter(i => i.status === 'won').length} Vitória(s) • ${items.filter(i => i.status === 'lost').length} Perda(s)`;
+          titleEl.append(spanText, spanCount);
+          group.appendChild(titleEl);
+          if (items.length === 0) {
+            const p = document.createElement('p');
+            p.style.cssText = 'color:var(--text-muted);font-size:0.85rem;padding:10px 0;';
+            p.textContent = 'Nenhum registo neste filtro.';
+            group.appendChild(p);
+          } else {
+            const list = document.createElement('div');
+            list.className = 'bets-list';
+            items.forEach(item => list.appendChild(createBetCard(item)));
+            group.appendChild(list);
+          }
+          resultsContainer.appendChild(group);
+        }
+
+        renderGroup('📅 Resultados de Hoje', filtered.filter(b => b.date_key === todayKey));
+        renderGroup('📅 Resultados de Ontem', filtered.filter(b => b.date_key === yesterdayKey));
+        const older = filtered.filter(b => b.date_key !== todayKey && b.date_key !== yesterdayKey);
+        if (older.length > 0) renderGroup('📁 Dias Anteriores', older);
+      }
+
+      function updateAuthUI() {
+        if (canSeeContent()) {
+          registerView.classList.add('hidden');
+          chatView.classList.add('visible');
+          if (isAdmin) {
+            currentUserDisplay.textContent = '👑 Tipster Oficial';
+            logoutUserBtn.style.display = 'none';
+          } else {
+            currentUserDisplay.textContent = `👤 ${registeredUser.name}`;
+            logoutUserBtn.style.display = 'inline-block';
+          }
+        } else {
+          registerView.classList.remove('hidden');
+          chatView.classList.remove('visible');
+        }
+        trackPresence();
+        renderBets();
+        renderResults();
+        renderChat();
+      }
+
+      function copyBetCode(code, btn) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).catch(() => fallbackCopy(code));
+        } else {
+          fallbackCopy(code);
+        }
+        btn.textContent = '✔ Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copiar Código'; btn.classList.remove('copied'); }, 2000);
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      async function updateStatus(id, status) {
+        const { error } = await sb.from('bets').update({ status }).eq('id', id);
+        if (error) return alert('Erro ao atualizar: ' + error.message);
+        broadcastEvent('sync_bets', {});
+        loadBets();
+      }
+
+      async function deleteBet(id) {
+        const { error } = await sb.from('bets').delete().eq('id', id);
+        if (error) return alert('Erro ao apagar: ' + error.message);
+        broadcastEvent('sync_bets', {});
+        loadBets();
+      }
+
+      document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('regName').value.trim();
+        const phone = document.getElementById('regPhone').value.trim();
+        if (!name || !phone) return;
+
+        const { error } = await sb.from('registered_users').upsert({ name, phone }, { onConflict: 'phone' });
+        if (error) { alert('Erro no registo: ' + error.message); return; }
+
+        registeredUser = { name, phone };
+        localStorage.setItem('angotips_registered_user', JSON.stringify(registeredUser));
+        broadcastEvent('sync_users', {});
+
+        unlockToast.classList.add('show');
+        setTimeout(() => unlockToast.classList.remove('show'), 5000);
+        updateAuthUI();
+      });
+
+      logoutUserBtn.onclick = () => {
+        localStorage.removeItem('angotips_registered_user');
+        registeredUser = null;
+        updateAuthUI();
+      };
+
+      document.getElementById('betForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const now = new Date();
+        const hourStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        const dayChoice = document.getElementById('betDay').value;
+
+        const newBet = {
+          house: document.getElementById('betHouse').value,
+          odd: document.getElementById('betOdd').value.trim(),
+          title: document.getElementById('betTitle').value.trim(),
+          descr: document.getElementById('betDesc').value.trim(),
+          code: document.getElementById('betCode').value.trim().toUpperCase(),
+          status: document.getElementById('betStatusInit').value,
+          date_key: dayChoice === 'yesterday' ? getDateKey(-1) : getDateKey(0),
+          hour_text: hourStr
+        };
+
+        const { error } = await sb.from('bets').insert(newBet);
+        if (error) alert('Erro ao publicar: ' + error.message);
+        else {
+          e.target.reset();
+          broadcastEvent('sync_bets', {});
+          loadBets();
+        }
+      });
+
+      document.querySelectorAll('.admin-subtab').forEach(tab => {
+        tab.onclick = () => {
+          document.querySelectorAll('.admin-subtab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.admin-subpane').forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(tab.dataset.pane).classList.add('active');
+        };
+      });
+
+      const pinModal = document.getElementById('pinModal');
+      const pinInput = document.getElementById('pinInput');
+
+      adminToggleBtn.onclick = () => {
+        if (isAdmin) {
+          isAdmin = false;
+          adminPanel.classList.remove('visible');
+          adminToggleBtn.classList.remove('active');
+          adminToggleBtn.textContent = '🔒 Admin';
+          updateAuthUI();
+        } else {
+          pinInput.value = '';
+          pinModal.classList.add('open');
+          pinInput.focus();
+        }
+      };
+
+      document.getElementById('cancelPinBtn').onclick = () => pinModal.classList.remove('open');
+      document.getElementById('confirmPinBtn').onclick = () => {
+        if (pinInput.value === PIN_ADMIN) {
+          isAdmin = true;
+          pinModal.classList.remove('open');
+          adminPanel.classList.add('visible');
+          adminToggleBtn.classList.add('active');
+          adminToggleBtn.textContent = '🔓 Sair Admin';
+          renderOnlineAdmin();
+          loadUsers();
+          updateAuthUI();
+        } else {
+          alert('PIN incorreto!');
+        }
+      };
+
+      document.getElementById('hideDeviceBtn').onclick = () => {
+        localStorage.removeItem('angotips_owner_device');
+        isAdmin = false;
+        adminPanel.classList.remove('visible');
+        adminToggleBtn.classList.remove('visible', 'active');
+        updateAuthUI();
+        alert('Modo Admin removido deste aparelho!');
+      };
+
+      document.querySelectorAll('.filter-btn:not(.res-filter)').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.filter-btn:not(.res-filter)').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          renderBets();
+        };
+      });
+
+      document.querySelectorAll('.res-filter').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.res-filter').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentResFilter = btn.dataset.resfilter;
+          renderResults();
+        };
+      });
+
+      document.querySelectorAll('.nav-item, .desktop-tab-btn').forEach(btn => {
+        btn.onclick = () => switchLeftOrMobileTab(btn.dataset.target);
+      });
+
+      async function toggleReaction(msg, emoji) {
+        const myName = getMyDisplayName();
+        if (!myName || !msg.id) return;
+
+        const currentReactions = msg.reactions && typeof msg.reactions === 'object' ? { ...msg.reactions } : {};
+        const usersList = Array.isArray(currentReactions[emoji]) ? [...currentReactions[emoji]] : [];
+
+        const idx = usersList.indexOf(myName);
+        if (idx >= 0) usersList.splice(idx, 1);
+        else usersList.push(myName);
+
+        if (usersList.length === 0) delete currentReactions[emoji];
+        else currentReactions[emoji] = usersList;
+
+        openPickerMsgId = null;
+        messages = messages.map(m => m.id === msg.id ? { ...m, reactions: currentReactions } : m);
+        renderChat();
+
+        broadcastEvent('reaction_update', { id: msg.id, reactions: currentReactions });
+        const { error } = await sb.from('chat_messages').update({ reactions: currentReactions }).eq('id', msg.id);
+        if (error) showError('Erro reação: ' + error.message);
+      }
+
+      function setReplyTarget(msg) {
+        replyTarget = { author: msg.author, text: msg.text.slice(0, 70) };
+        replyPreviewText.textContent = `↩️ A responder a ${msg.author}: "${replyTarget.text}${msg.text.length > 70 ? '...' : ''}"`;
+        replyPreview.classList.add('active');
+        chatInputEl.focus();
+      }
+
+      document.getElementById('cancelReplyBtn').onclick = () => {
+        replyTarget = null;
+        replyPreview.classList.remove('active');
+      };
+
+      function getMentionCandidates(filterStr = '') {
+        const myName = getMyDisplayName();
+        const set = new Set(['Tipster Oficial']);
+        onlineUsers.forEach(u => {
+          if (u.name && !u.name.startsWith('Visitante')) set.add(u.name.replace('👑 ', ''));
+        });
+        messages.forEach(m => { if (m.author) set.add(m.author); });
+        const term = filterStr.toLowerCase();
+        return Array.from(set).filter(n => n !== myName && n.toLowerCase().includes(term));
+      }
+
+      function openMentionMenu(filterStr = '', replaceAtQuery = false) {
+        const candidates = getMentionCandidates(filterStr);
+        mentionMenu.innerHTML = '';
+        if (candidates.length === 0) {
+          mentionMenu.classList.remove('open');
+          return;
+        }
+        candidates.slice(0, 8).forEach(name => {
+          const item = document.createElement('div');
+          item.className = 'mention-item';
+          const left = document.createElement('span');
+          left.textContent = `@${name}`;
+          left.style.cssText = 'color:#fbbf24;font-weight:700;';
+          const right = document.createElement('span');
+          right.textContent = 'Mencionar';
+          right.style.cssText = 'color:var(--text-muted);font-size:0.75rem;';
+          item.append(left, right);
+          item.onclick = () => {
+            const cleanTag = '@' + name.replace(/\s+/g, '_') + ' ';
+            if (replaceAtQuery) chatInputEl.value = chatInputEl.value.replace(/@[^\s]*$/, cleanTag);
+            else {
+              const cur = chatInputEl.value;
+              chatInputEl.value = (cur && !cur.endsWith(' ') ? cur + ' ' : cur) + cleanTag;
+            }
+            mentionMenu.classList.remove('open');
+            chatInputEl.focus();
+          };
+          mentionMenu.appendChild(item);
+        });
+        mentionMenu.classList.add('open');
+      }
+
+      document.getElementById('atBtn').onclick = () => {
+        if (mentionMenu.classList.contains('open')) mentionMenu.classList.remove('open');
+        else openMentionMenu('', false);
+      };
+
+      function appendFormattedText(container, text) {
+        const parts = String(text || '').split(/(@[A-Za-zÀ-ÿ0-9_.-]+)/g);
+        parts.forEach(part => {
+          if (part.startsWith('@') && part.length > 1) {
+            const sp = document.createElement('span');
+            sp.className = 'mention-tag';
+            sp.textContent = part;
+            container.appendChild(sp);
+          } else {
+            container.appendChild(document.createTextNode(part));
+          }
+        });
+      }
+
+      function renderChat() {
+        const prevScroll = chatMessagesEl.scrollTop;
+        const nearBottom = chatMessagesEl.scrollHeight - chatMessagesEl.clientHeight - prevScroll < 90;
+
+        chatMessagesEl.innerHTML = '';
+        if (messages.length === 0) {
+          const p = document.createElement('p');
+          p.style.cssText = 'color:var(--text-muted);font-size:0.85rem;text-align:center;margin-top:20px;';
+          p.textContent = 'Ainda não há mensagens. Seja o primeiro a falar!';
+          chatMessagesEl.appendChild(p);
+          return;
+        }
+
+        const myName = getMyDisplayName();
+        const myTag = myName ? '@' + myName.replace(/\s+/g, '_').toLowerCase() : '';
+
+        messages.forEach(m => {
+          const div = document.createElement('div');
+          const isMine = (isAdmin && m.is_admin) || (!isAdmin && m.author === myName && !m.is_admin);
+          const mentionedMe = Boolean(
+            !isMine && myName && (
+              (m.reply_to && m.reply_to.author === myName) ||
+              (m.text && (m.text.toLowerCase().includes(myTag) || m.text.toLowerCase().includes('@' + myName.toLowerCase())))
+            )
+          );
+
+          div.className = `msg ${isMine ? 'mine' : ''} ${m.is_admin ? 'admin-msg' : ''} ${mentionedMe ? 'mentioned-me' : ''}`;
+
+          const authorRow = document.createElement('div');
+          authorRow.className = 'msg-author';
+
+          const authorLeft = document.createElement('span');
+          authorLeft.style.cssText = 'display:flex;align-items:center;gap:6px;';
+          authorLeft.textContent = m.author;
+          if (m.is_admin) {
+            const tag = document.createElement('span');
+            tag.className = 'tipster-tag';
+            tag.textContent = 'TIPSTER';
+            authorLeft.appendChild(tag);
+          }
+
+          const tools = document.createElement('span');
+          tools.className = 'msg-tools';
+          const replyBtn = document.createElement('button');
+          replyBtn.className = 'msg-tool-btn';
+          replyBtn.textContent = '↩️';
+          replyBtn.onclick = () => setReplyTarget(m);
+          tools.appendChild(replyBtn);
+
+          if (isAdmin && m.id) {
+            const delBtn = document.createElement('button');
+            delBtn.className = 'msg-del-btn';
+            delBtn.textContent = '🗑️';
+            delBtn.onclick = async () => {
+              await sb.from('chat_messages').delete().eq('id', m.id);
+              broadcastEvent('sync_chat', {});
+              loadMessages();
+            };
+            tools.appendChild(delBtn);
+          }
+
+          authorRow.append(authorLeft, tools);
+          div.appendChild(authorRow);
+
+          if (m.reply_to && m.reply_to.author) {
+            const q = document.createElement('div');
+            q.className = 'reply-quote';
+            const st = document.createElement('strong');
+            st.textContent = `Para @${m.reply_to.author}: `;
+            q.appendChild(st);
+            q.appendChild(document.createTextNode(m.reply_to.text || ''));
+            div.appendChild(q);
+          }
+
+          const textDiv = document.createElement('div');
+          textDiv.className = 'msg-text';
+          appendFormattedText(textDiv, m.text);
+          div.appendChild(textDiv);
+
+          if (m.id) {
+            const reactsWrap = document.createElement('div');
+            reactsWrap.className = 'msg-reactions';
+            const reacts = m.reactions && typeof m.reactions === 'object' ? m.reactions : {};
+
+            Object.keys(reacts).forEach(emoji => {
+              const arr = Array.isArray(reacts[emoji]) ? reacts[emoji] : [];
+              if (arr.length === 0) return;
+              const pill = document.createElement('button');
+              pill.className = `react-pill ${myName && arr.includes(myName) ? 'reacted' : ''}`;
+              pill.textContent = `${emoji} ${arr.length}`;
+              pill.onclick = () => toggleReaction(m, emoji);
+              reactsWrap.appendChild(pill);
+            });
+
+            const addBtn = document.createElement('button');
+            addBtn.className = 'react-add-btn';
+            addBtn.textContent = '😊+';
+            addBtn.onclick = () => {
+              openPickerMsgId = openPickerMsgId === m.id ? null : m.id;
+              renderChat();
+            };
+            reactsWrap.appendChild(addBtn);
+            div.appendChild(reactsWrap);
+
+            if (openPickerMsgId === m.id) {
+              const picker = document.createElement('div');
+              picker.className = 'react-picker';
+              REACTION_EMOJIS.forEach(em => {
+                const ch = document.createElement('button');
+                ch.className = 'react-choice';
+                ch.textContent = em;
+                ch.onclick = () => toggleReaction(m, em);
+                picker.appendChild(ch);
+              });
+              div.appendChild(picker);
+            }
+          }
+
+          chatMessagesEl.appendChild(div);
+        });
+
+        if (nearBottom || prevScroll === 0) {
+          chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+        }
+      }
+
+      let lastTypingSent = 0;
+      let stopTypingTimer = null;
+
+      chatInputEl.addEventListener('input', () => {
+        if (!canSeeContent()) return;
+        const val = chatInputEl.value;
+        const atMatch = val.match(/@([^\s]*)$/);
+        if (atMatch) openMentionMenu(atMatch[1], true);
+        else mentionMenu.classList.remove('open');
+
+        const myName = getMyDisplayName();
+        const now = Date.now();
+        if (now - lastTypingSent > 1200) {
+          lastTypingSent = now;
+          broadcastEvent('typing', { sessKey, name: myName, stopped: false });
+        }
+        clearTimeout(stopTypingTimer);
+        stopTypingTimer = setTimeout(() => {
+          broadcastEvent('typing', { sessKey, name: myName, stopped: true });
+        }, 2200);
+      });
+
+      document.getElementById('chatForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!canSeeContent()) return;
+
+        const txt = chatInputEl.value.trim();
+        if (!txt) return;
+
+        const myName = getMyDisplayName();
+        clearTimeout(stopTypingTimer);
+        broadcastEvent('typing', { sessKey, name: myName, stopped: true });
+        mentionMenu.classList.remove('open');
+
+        const msgObj = {
+          author: myName,
+          is_admin: isAdmin,
+          text: txt,
+          reactions: {},
+          reply_to: replyTarget
+        };
+
+        chatInputEl.value = '';
+        replyTarget = null;
+        replyPreview.classList.remove('active');
+
+        const { data, error } = await sb.from('chat_messages').insert(msgObj).select().single();
+        if (error) {
+          alert('Erro ao enviar: ' + error.message);
+          return;
+        }
+
+        if (data) {
+          messages.push(data);
+          renderChat();
+          broadcastEvent('new_msg', { ...data, sessKey });
+        } else {
+          loadMessages();
+          broadcastEvent('sync_chat', {});
+        }
+      });
+    }
+
+    bootWithFallback();
+  </script>
+</body>
+</html>
