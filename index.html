@@ -73,13 +73,19 @@
     .form-grid { display: grid; gap: 10px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     input, select, textarea { width: 100%; background: var(--bg-main); border: 1px solid var(--border); color: var(--text-main); padding: 10px; border-radius: 8px; font-size: 0.9rem; }
-    .btn-submit { background: linear-gradient(90deg, var(--elephant-blue), var(--elephant-pink)); color: white; border: none; padding: 11px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+    .btn-submit { background: linear-gradient(90deg, var(--elephant-blue), var(--elephant-pink)); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
 
-    .bets-list { display: flex; flex-direction: column; gap: 14px; }
-    .bet-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; position: relative; overflow: hidden; }
+    .photo-upload-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: #0b0f19; border: 2px dashed var(--elephant-blue); color: #93c5fd; padding: 14px; border-radius: 10px; font-weight: 700; font-size: 0.92rem; cursor: pointer; text-align: center; }
+    .photo-preview-box { display: none; position: relative; background: #0b0f19; border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+    .photo-preview-box.show { display: block; }
+    .photo-preview-box img { max-width: 100%; max-height: 220px; border-radius: 8px; object-fit: contain; }
+    .photo-remove-btn { margin-top: 6px; background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid var(--danger); padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+
+    .bets-list { display: flex; flex-direction: column; gap: 16px; }
+    .bet-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; position: relative; overflow: hidden; }
     .bet-card.elephant { border-left: 4px solid var(--elephant-pink); }
     .bet-card.premier { border-left: 4px solid var(--premier-green); }
-    .bet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .bet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
     .house-badge { font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; }
     .house-badge.elephant { background: rgba(0,87,255,0.2); color: #60a5fa; border: 1px solid rgba(0,87,255,0.4); }
     .house-badge.premier { background: rgba(0,179,89,0.2); color: #4ade80; border: 1px solid rgba(0,179,89,0.4); }
@@ -87,13 +93,19 @@
     .status-pending { background: rgba(245,158,11,0.15); color: #fbbf24; }
     .status-won { background: rgba(0,179,89,0.2); color: #4ade80; }
     .status-lost { background: rgba(239,68,68,0.2); color: #f87171; }
-    .bet-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
-    .bet-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px; white-space: pre-line; line-height: 1.4; }
-    .bet-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.85rem; }
+    .bet-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 6px; }
+    .bet-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 10px; white-space: pre-line; line-height: 1.4; }
+    .bet-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.84rem; }
     .odd-box { background: var(--bg-input); padding: 4px 10px; border-radius: 6px; font-weight: 700; color: #fbbf24; }
     .time-text { color: var(--text-muted); font-size: 0.78rem; }
 
+    .bet-photo-wrap { position: relative; background: #090d16; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 10px; cursor: pointer; text-align: center; }
+    .bet-photo { width: 100%; max-height: 380px; object-fit: contain; display: block; margin: 0 auto; }
+    .photo-zoom-hint { position: absolute; bottom: 8px; right: 8px; background: rgba(11,15,25,0.82); color: #f1f5f9; border: 1px solid var(--border); padding: 4px 9px; border-radius: 14px; font-size: 0.72rem; font-weight: 700; pointer-events: none; }
+
     .code-box { background: var(--bg-main); border: 1px dashed var(--border); border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .code-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .code-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
     .code-text { font-family: monospace; font-size: 1.05rem; font-weight: 700; letter-spacing: 1px; color: #fff; }
     .code-text.blurred { filter: blur(6px); -webkit-filter: blur(6px); opacity: 0.65; user-select: none; -webkit-user-select: none; pointer-events: none; }
     .copy-btn { background: var(--premier-green); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
@@ -118,7 +130,6 @@
     .day-title { font-size: 0.92rem; font-weight: 800; color: #e2e8f0; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
     .day-count { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
 
-    /* CHAT + REAÇÕES + MENÇÕES */
     .chat-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; height: 78vh; max-height: 660px; position: sticky; top: 76px; overflow: hidden; }
     .chat-box.highlight-reg { border-color: var(--gold); box-shadow: 0 0 18px rgba(245,158,11,0.35); }
     .register-view { padding: 24px 18px; display: flex; flex-direction: column; justify-content: center; height: 100%; overflow-y: auto; }
@@ -141,38 +152,30 @@
     .msg.mine { background: #1e3a8a; align-self: flex-end; }
     .msg.admin-msg { border: 1px solid var(--elephant-pink); }
     .msg.mentioned-me { border: 1.5px solid var(--gold); box-shadow: 0 0 10px rgba(245,158,11,0.22); }
-
     .msg-author { font-size: 0.73rem; font-weight: 700; color: #93c5fd; margin-bottom: 4px; display: flex; gap: 6px; align-items: center; justify-content: space-between; }
     .msg-author .tipster-tag { background: var(--elephant-pink); color: white; padding: 1px 5px; border-radius: 4px; font-size: 0.65rem; }
     .msg-tools { display: flex; align-items: center; gap: 4px; }
     .msg-tool-btn { background: rgba(255,255,255,0.08); border: none; color: #cbd5e1; cursor: pointer; font-size: 0.72rem; padding: 2px 6px; border-radius: 5px; }
-    .msg-tool-btn:hover { background: rgba(255,255,255,0.18); }
     .msg-del-btn { background: none; border: none; color: #f87171; cursor: pointer; font-size: 0.75rem; padding: 2px 4px; }
-
     .reply-quote { background: rgba(0,0,0,0.28); border-left: 3px solid var(--gold); padding: 5px 8px; border-radius: 6px; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 6px; }
     .reply-quote strong { color: #fbbf24; }
     .msg-text { font-size: 0.89rem; line-height: 1.38; word-break: break-word; }
     .mention-tag { background: rgba(245,158,11,0.22); color: #fbbf24; padding: 1px 5px; border-radius: 5px; font-weight: 700; }
 
-    /* Reações */
     .msg-reactions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; align-items: center; }
     .react-pill { background: rgba(11,15,25,0.55); border: 1px solid var(--border); color: #e2e8f0; padding: 2px 7px; border-radius: 12px; font-size: 0.74rem; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
     .react-pill.reacted { border-color: var(--premier-green); background: rgba(0,179,89,0.22); color: #4ade80; font-weight: 700; }
     .react-add-btn { background: rgba(255,255,255,0.06); border: 1px dashed var(--border); color: var(--text-muted); padding: 2px 7px; border-radius: 12px; font-size: 0.72rem; cursor: pointer; }
     .react-picker { display: flex; gap: 6px; background: #0b0f19; border: 1px solid var(--border); padding: 5px 8px; border-radius: 20px; margin-top: 6px; width: fit-content; }
-    .react-choice { background: none; border: none; font-size: 1.05rem; cursor: pointer; transition: transform 0.1s; }
-    .react-choice:hover { transform: scale(1.25); }
+    .react-choice { background: none; border: none; font-size: 1.05rem; cursor: pointer; }
 
-    /* Preview de Resposta & Lista de @Menções */
     .reply-preview-bar { display: none; background: #1a233a; border-top: 1px solid var(--gold); padding: 6px 12px; font-size: 0.78rem; color: #e2e8f0; justify-content: space-between; align-items: center; gap: 8px; }
     .reply-preview-bar.active { display: flex; }
     .reply-cancel-btn { background: none; border: none; color: #f87171; font-weight: 800; cursor: pointer; font-size: 0.9rem; }
-
     .mention-menu { display: none; position: absolute; bottom: 56px; left: 10px; right: 10px; background: #101624; border: 1px solid var(--gold); border-radius: 10px; max-height: 160px; overflow-y: auto; z-index: 20; box-shadow: 0 -8px 20px rgba(0,0,0,0.6); }
     .mention-menu.open { display: block; }
     .mention-item { padding: 9px 12px; font-size: 0.84rem; cursor: pointer; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
     .mention-item:last-child { border-bottom: none; }
-    .mention-item:hover { background: var(--bg-input); }
 
     .typing-bar { min-height: 22px; padding: 3px 14px; font-size: 0.76rem; color: #4ade80; font-style: italic; font-weight: 600; background: rgba(0,179,89,0.06); border-top: 1px solid rgba(38,49,74,0.5); display: none; align-items: center; }
     .typing-bar.active { display: flex; animation: pulseTyping 1.2s infinite; }
@@ -188,11 +191,13 @@
     .tab-section { display: none; }
     .tab-section.active { display: block; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; justify-content: center; align-items: center; z-index: 100; padding: 16px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; justify-content: center; align-items: center; z-index: 100; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; width: 100%; max-width: 340px; }
     .modal-card h3 { margin-bottom: 10px; }
     .modal-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+    .photo-modal-content { position: relative; max-width: 96vw; max-height: 92vh; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .photo-modal-img { max-width: 95vw; max-height: 82vh; border-radius: 12px; border: 2px solid var(--border); object-fit: contain; background: #090d16; }
     footer { text-align: center; padding: 18px; font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: 20px; }
   </style>
 </head>
@@ -211,9 +216,9 @@
   <div id="heroWrapper" class="hero-wrapper">
     <div class="hero-banner">
       <img src="banner.jpg" alt="Elephant Bet & Premier Bet Angola"
-           onerror="this.style.display='none'; document.getElementById('bannerFallback').style.display='block';">
+           onerror="if(!this.dataset.triedPng){this.dataset.triedPng='1';this.src='banner.png';}else{this.style.display='none';document.getElementById('bannerFallback').style.display='block';}">
       <div id="bannerFallback" class="banner-fallback">
-tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <strong>index.html</strong>.
+        🖼️ Guarda a tua imagem com o nome <strong>banner.jpg</strong> (ou <strong>banner.png</strong>) na mesma pasta deste arquivo <strong>index.html</strong>.
       </div>
     </div>
   </div>
@@ -226,7 +231,7 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
       </div>
 
       <div id="unlockToast" class="toast-banner">
-        ✅ Registo concluído! Os códigos dos bilhetes já estão desbloqueados para ti.
+        ✅ Registo concluído! Os IDs das fichas já estão desbloqueados para ti.
       </div>
       <div id="errorBanner" class="error-banner"></div>
 
@@ -238,7 +243,7 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
           </div>
 
           <div class="admin-subtabs">
-            <button type="button" class="admin-subtab active" data-pane="panePost">📢 Postar Aposta</button>
+            <button type="button" class="admin-subtab active" data-pane="panePost">📢 Postar Ficha</button>
             <button type="button" class="admin-subtab" data-pane="paneOnline">👀 Online (<span id="countOnlineAdmin">0</span>)</button>
             <button type="button" class="admin-subtab" data-pane="paneUsers">👥 Registados (<span id="countUsersAdmin">0</span>)</button>
           </div>
@@ -250,23 +255,32 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
                   <option value="elephant">Elephant Bet</option>
                   <option value="premier">Premier Bet</option>
                 </select>
-                <input type="text" id="betOdd" placeholder="Odd Total (ex: 4.50)" required>
-              </div>
-              <div class="form-row">
                 <select id="betDay">
                   <option value="today">📅 Dia: Hoje</option>
                   <option value="yesterday">📅 Dia: Ontem</option>
                 </select>
-                <select id="betStatusInit">
-                  <option value="pending">🟡 Em Curso</option>
-                  <option value="won">🟢 Ganho (Vitória)</option>
-                  <option value="lost">🔴 Perdido (Perda)</option>
-                </select>
               </div>
-              <input type="text" id="betTitle" placeholder="Título (ex: Múltipla da Champions)" required>
-              <textarea id="betDesc" rows="2" placeholder="Jogos / Dica (ex: Arsenal vence + Over 1.5 no Real Madrid)" required></textarea>
-              <input type="text" id="betCode" placeholder="Código do Bilhete (ex: EB849201)" required>
-              <button type="submit" class="btn-submit">Publicar para Todos Agora</button>
+              <select id="betStatusInit">
+                <option value="pending">🟡 Estado: Em Curso</option>
+                <option value="won">🟢 Estado: Ganho (Vitória)</option>
+                <option value="lost">🔴 Estado: Perdido (Derrota)</option>
+              </select>
+
+              <input type="file" id="betPhotoInput" accept="image/*" style="display:none;">
+              <button type="button" id="pickPhotoBtn" class="photo-upload-btn">📸 Escolher ou Tirar Foto da Ficha Física</button>
+              <div id="photoPreviewBox" class="photo-preview-box">
+                <img id="photoPreviewImg" src="" alt="Prévia da Ficha">
+                <div><button type="button" id="removePhotoBtn" class="photo-remove-btn">🗑️ Tirar Foto</button></div>
+              </div>
+
+              <input type="text" id="betCode" placeholder="ID da Ficha (ex: EB849201)" required>
+
+              <div class="form-row">
+                <input type="text" id="betTitle" placeholder="Título (opcional)">
+                <input type="text" id="betOdd" placeholder="Odd (opcional)">
+              </div>
+              <textarea id="betDesc" rows="2" placeholder="Observação ou jogos (opcional)"></textarea>
+              <button type="submit" id="publishBetBtn" class="btn-submit">Publicar Ficha Agora</button>
             </form>
           </div>
 
@@ -300,14 +314,14 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
           </div>
           <div class="stat-card red">
             <div id="statTotalLosses" class="stat-num">0</div>
-            <div class="stat-label">🔴 Total Perdas</div>
+            <div class="stat-label">🔴 Total Derrotas</div>
           </div>
         </div>
 
         <div class="filters">
           <button class="filter-btn res-filter active" data-resfilter="all">Todos</button>
           <button class="filter-btn res-filter win" data-resfilter="won">🟢 Só Vitórias</button>
-          <button class="filter-btn res-filter loss" data-resfilter="lost">🔴 Só Perdas</button>
+          <button class="filter-btn res-filter loss" data-resfilter="lost">🔴 Só Derrotas</button>
         </div>
 
         <div id="resultsContainer"></div>
@@ -318,8 +332,8 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
       <div id="chatBox" class="chat-box">
         <div id="registerView" class="register-view">
           <span class="register-badge">🔒 Acesso Gratuito</span>
-          <h2>Regista-te para Conversar e Ver os Códigos</h2>
-          <p>Cria a tua conta rápida em 10 segundos para entrar no chat ao vivo e desbloquear todos os IDs dos bilhetes.</p>
+          <h2>Regista-te para Conversar e Ver os IDs</h2>
+          <p>Cria a tua conta rápida em 10 segundos para entrar no chat ao vivo e desbloquear todos os IDs das fichas.</p>
           <form id="registerForm" class="reg-form">
             <div>
               <label class="reg-label" for="regName">Teu Nome ou Apelido</label>
@@ -380,15 +394,19 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
     </div>
   </div>
 
+  <div id="photoModal" class="modal-backdrop">
+    <div class="photo-modal-content">
+      <img id="photoModalImg" class="photo-modal-img" src="" alt="Ficha Ampliada">
+      <button type="button" id="closePhotoModalBtn" class="copy-btn" style="background:var(--danger);">✕ Fechar Foto</button>
+    </div>
+  </div>
+
   <script>
     function showError(msg) {
       var b = document.getElementById('errorBanner');
       if (b) { b.textContent = '⚠️ ' + msg; b.classList.add('show'); }
     }
-
-    window.onerror = function(msg) {
-      showError('Erro na página: ' + msg);
-    };
+    window.onerror = function(msg) { showError('Erro na página: ' + msg); };
 
     function bootWithFallback() {
       if (window.supabase && typeof window.supabase.createClient === 'function') {
@@ -397,9 +415,7 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
       }
       var s = document.createElement('script');
       s.src = 'https://unpkg.com/@supabase/supabase-js@2';
-      s.onload = function() {
-        try { startAngoTips(); } catch (e) { showError(e.message); }
-      };
+      s.onload = function() { try { startAngoTips(); } catch (e) { showError(e.message); } };
       s.onerror = function() {
         document.getElementById('onlineBadge').textContent = '● Sem ligação';
         showError('Não foi possível ligar ao Supabase. Verifica a tua internet e atualiza a página.');
@@ -436,6 +452,9 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
       const typingUsers = new Map();
       let replyTarget = null;
       let openPickerMsgId = null;
+      let selectedPhotoDataUrl = '';
+      let lastBetsSig = '';
+      let lastMsgsCount = -1;
 
       let registeredUser = null;
       try { registeredUser = JSON.parse(localStorage.getItem('angotips_registered_user')) || null; } catch (_) {}
@@ -490,22 +509,28 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
         return Boolean(registeredUser) || isAdmin;
       }
 
+      async function smartPollCheck() {
+        const { data: bMeta } = await sb.from('bets').select('id, status').order('created_at', { ascending: false }).limit(25);
+        if (bMeta) {
+          const sig = bMeta.map(x => `${x.id}:${x.status}`).join('|');
+          if (sig !== lastBetsSig) loadBets();
+        }
+        const { count } = await sb.from('chat_messages').select('id', { count: 'exact', head: true });
+        if (typeof count === 'number' && count !== lastMsgsCount) loadMessages();
+        if (isAdmin) loadUsers();
+      }
+
       function startPollingFallback() {
         if (pollingTimer) return;
-        if (onlineBadge.textContent.includes('A ligar')) {
-          onlineBadge.textContent = '● Online';
-        }
-        pollingTimer = setInterval(() => {
-          loadBets();
-          loadMessages();
-          if (isAdmin) loadUsers();
-        }, 4000);
+        if (onlineBadge.textContent.includes('A ligar')) onlineBadge.textContent = '● Online';
+        pollingTimer = setInterval(smartPollCheck, 4500);
       }
 
       async function loadBets() {
-        const { data, error } = await sb.from('bets').select('*').order('created_at', { ascending: false }).limit(60);
+        const { data, error } = await sb.from('bets').select('*').order('created_at', { ascending: false }).limit(25);
         if (error) { showError('Erro apostas: ' + error.message); return; }
         bets = data || [];
+        lastBetsSig = bets.map(x => `${x.id}:${x.status}`).join('|');
         if (onlineBadge.textContent.includes('A ligar')) onlineBadge.textContent = '● Online';
         renderBets();
         renderResults();
@@ -515,6 +540,7 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
         const { data, error } = await sb.from('chat_messages').select('*').order('created_at', { ascending: true }).limit(80);
         if (error) { showError('Erro chat: ' + error.message); return; }
         messages = data || [];
+        lastMsgsCount = messages.length;
         renderChat();
       }
 
@@ -572,9 +598,7 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
       loadBets();
       loadMessages();
 
-      setTimeout(() => {
-        if (!isChannelSubscribed) startPollingFallback();
-      }, 5000);
+      setTimeout(() => { if (!isChannelSubscribed) startPollingFallback(); }, 5000);
 
       roomChannel = sb.channel('angotips_live', {
         config: { broadcast: { self: false }, presence: { key: sessKey } }
@@ -683,6 +707,73 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
         });
       }
 
+      const betPhotoInput = document.getElementById('betPhotoInput');
+      const pickPhotoBtn = document.getElementById('pickPhotoBtn');
+      const photoPreviewBox = document.getElementById('photoPreviewBox');
+      const photoPreviewImg = document.getElementById('photoPreviewImg');
+      const removePhotoBtn = document.getElementById('removePhotoBtn');
+      const photoModal = document.getElementById('photoModal');
+      const photoModalImg = document.getElementById('photoModalImg');
+
+      function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Erro ao ler a foto.'));
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Formato de imagem inválido.'));
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxWidth) {
+                h = Math.round((h * maxWidth) / w);
+                w = maxWidth;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      pickPhotoBtn.onclick = () => betPhotoInput.click();
+
+      betPhotoInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        pickPhotoBtn.textContent = '⏳ A preparar foto...';
+        try {
+          selectedPhotoDataUrl = await compressImageFile(file, 900, 0.72);
+          photoPreviewImg.src = selectedPhotoDataUrl;
+          photoPreviewBox.classList.add('show');
+          pickPhotoBtn.textContent = '📸 Trocar Foto da Ficha';
+        } catch (err) {
+          alert(err.message);
+          pickPhotoBtn.textContent = '📸 Escolher ou Tirar Foto da Ficha Física';
+        }
+      });
+
+      removePhotoBtn.onclick = () => {
+        selectedPhotoDataUrl = '';
+        betPhotoInput.value = '';
+        photoPreviewImg.src = '';
+        photoPreviewBox.classList.remove('show');
+        pickPhotoBtn.textContent = '📸 Escolher ou Tirar Foto da Ficha Física';
+      };
+
+      function openPhotoZoom(src) {
+        photoModalImg.src = src;
+        photoModal.classList.add('open');
+      }
+      document.getElementById('closePhotoModalBtn').onclick = () => photoModal.classList.remove('open');
+      photoModal.onclick = (e) => { if (e.target === photoModal) photoModal.classList.remove('open'); };
+
       function switchLeftOrMobileTab(targetId) {
         document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.target === targetId));
         if (targetId === 'secBets' || targetId === 'secResults') {
@@ -723,45 +814,90 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
         statusBadge.className = `status-badge ${st.cls}`;
         statusBadge.textContent = st.label;
         header.append(houseBadge, statusBadge);
+        card.appendChild(header);
 
-        const title = document.createElement('div');
-        title.className = 'bet-title';
-        title.textContent = bet.title;
-        const desc = document.createElement('div');
-        desc.className = 'bet-desc';
-        desc.textContent = bet.descr;
+        if (bet.title) {
+          const title = document.createElement('div');
+          title.className = 'bet-title';
+          title.textContent = bet.title;
+          card.appendChild(title);
+        }
+
+        if (bet.descr) {
+          const desc = document.createElement('div');
+          desc.className = 'bet-desc';
+          desc.textContent = bet.descr;
+          card.appendChild(desc);
+        }
+
+        if (bet.photo_url) {
+          const photoWrap = document.createElement('div');
+          photoWrap.className = 'bet-photo-wrap';
+          photoWrap.onclick = () => openPhotoZoom(bet.photo_url);
+
+          const img = document.createElement('img');
+          img.className = 'bet-photo';
+          img.src = bet.photo_url;
+          img.alt = 'Foto da Ficha';
+
+          const hint = document.createElement('span');
+          hint.className = 'photo-zoom-hint';
+          hint.textContent = '🔍 Tocar p/ ampliar';
+
+          photoWrap.append(img, hint);
+          card.appendChild(photoWrap);
+        }
 
         const meta = document.createElement('div');
         meta.className = 'bet-meta';
-        const odd = document.createElement('span');
-        odd.className = 'odd-box';
-        odd.textContent = `Odd: ${bet.odd}`;
+        if (bet.odd) {
+          const odd = document.createElement('span');
+          odd.className = 'odd-box';
+          odd.textContent = `Odd: ${bet.odd}`;
+          meta.appendChild(odd);
+        } else {
+          meta.appendChild(document.createElement('span'));
+        }
         const time = document.createElement('span');
         time.className = 'time-text';
         time.textContent = formatDisplayDate(bet.date_key || getDateKey(0), bet.hour_text || '12:00');
-        meta.append(odd, time);
+        meta.appendChild(time);
+        card.appendChild(meta);
 
         const codeBox = document.createElement('div');
         codeBox.className = 'code-box';
+
+        const codeLeft = document.createElement('div');
+        codeLeft.className = 'code-left';
+        const codeLabel = document.createElement('span');
+        codeLabel.className = 'code-label';
+        codeLabel.textContent = 'ID da Ficha';
         const codeText = document.createElement('span');
+
         if (unlocked) {
           codeText.className = 'code-text';
           codeText.textContent = bet.code;
+          codeLeft.append(codeLabel, codeText);
+
           const copyBtn = document.createElement('button');
           copyBtn.className = 'copy-btn';
-          copyBtn.textContent = 'Copiar Código';
+          copyBtn.textContent = 'Copiar ID';
           copyBtn.onclick = () => copyBetCode(bet.code, copyBtn);
-          codeBox.append(codeText, copyBtn);
+
+          codeBox.append(codeLeft, copyBtn);
         } else {
           codeText.className = 'code-text blurred';
           codeText.textContent = 'XX-849201';
+          codeLeft.append(codeLabel, codeText);
+
           const unlockBtn = document.createElement('button');
           unlockBtn.className = 'unlock-btn';
           unlockBtn.textContent = '🔒 Registar p/ Ver';
           unlockBtn.onclick = goToRegister;
-          codeBox.append(codeText, unlockBtn);
+
+          codeBox.append(codeLeft, unlockBtn);
         }
-        card.append(header, title, desc, meta, codeBox);
+        card.appendChild(codeBox);
 
         if (isAdmin) {
           const actions = document.createElement('div');
@@ -791,7 +927,7 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
         if (filtered.length === 0) {
           const empty = document.createElement('p');
           empty.style.cssText = 'color:var(--text-muted);text-align:center;padding:30px 0;';
-          empty.textContent = 'Ainda não há apostas publicadas.';
+          empty.textContent = 'Ainda não há fichas publicadas.';
           betsListEl.appendChild(empty);
           return;
         }
@@ -819,7 +955,7 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
           spanText.textContent = label;
           const spanCount = document.createElement('span');
           spanCount.className = 'day-count';
-          spanCount.textContent = `${items.filter(i => i.status === 'won').length} Vitória(s) • ${items.filter(i => i.status === 'lost').length} Perda(s)`;
+          spanCount.textContent = `${items.filter(i => i.status === 'won').length} Vitória(s) • ${items.filter(i => i.status === 'lost').length} Derrota(s)`;
           titleEl.append(spanText, spanCount);
           group.appendChild(titleEl);
           if (items.length === 0) {
@@ -871,7 +1007,7 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
         }
         btn.textContent = '✔ Copiado!';
         btn.classList.add('copied');
-        setTimeout(() => { btn.textContent = 'Copiar Código'; btn.classList.remove('copied'); }, 2000);
+        setTimeout(() => { btn.textContent = 'Copiar ID'; btn.classList.remove('copied'); }, 2000);
       }
 
       function fallbackCopy(text) {
@@ -923,25 +1059,45 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
 
       document.getElementById('betForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const btn = document.getElementById('publishBetBtn');
+        const house = document.getElementById('betHouse').value;
+        const titleVal = document.getElementById('betTitle').value.trim();
+        const oddVal = document.getElementById('betOdd').value.trim();
+        const descVal = document.getElementById('betDesc').value.trim();
+        const codeVal = document.getElementById('betCode').value.trim().toUpperCase();
+
+        if (!selectedPhotoDataUrl && !descVal && !titleVal) {
+          alert('Escolhe uma foto da ficha ou escreve uma descrição!');
+          return;
+        }
+
         const now = new Date();
         const hourStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
         const dayChoice = document.getElementById('betDay').value;
 
         const newBet = {
-          house: document.getElementById('betHouse').value,
-          odd: document.getElementById('betOdd').value.trim(),
-          title: document.getElementById('betTitle').value.trim(),
-          descr: document.getElementById('betDesc').value.trim(),
-          code: document.getElementById('betCode').value.trim().toUpperCase(),
+          house,
+          odd: oddVal,
+          title: titleVal || (house === 'elephant' ? 'Ficha Elephant Bet' : 'Ficha Premier Bet'),
+          descr: descVal,
+          code: codeVal,
           status: document.getElementById('betStatusInit').value,
           date_key: dayChoice === 'yesterday' ? getDateKey(-1) : getDateKey(0),
-          hour_text: hourStr
+          hour_text: hourStr,
+          photo_url: selectedPhotoDataUrl || null
         };
 
+        btn.disabled = true;
+        btn.textContent = '⏳ A publicar...';
         const { error } = await sb.from('bets').insert(newBet);
-        if (error) alert('Erro ao publicar: ' + error.message);
-        else {
+        btn.disabled = false;
+        btn.textContent = 'Publicar Ficha Agora';
+
+        if (error) {
+          alert('Erro ao publicar: ' + error.message + '\n(Confirma se correste o SQL no Supabase!)');
+        } else {
           e.target.reset();
+          removePhotoBtn.click();
           broadcastEvent('sync_bets', {});
           loadBets();
         }
@@ -1310,3 +1466,4 @@ tua imagem com o nome <strong>banner.jpg</strong> na mesma pasta deste arquivo <
   </script>
 </body>
 </html>
+      
