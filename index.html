@@ -108,7 +108,10 @@
     .mix-hero h2 { font-size:1.15rem; color:#fbbf24; margin-bottom:6px; }
     .mix-hero p { font-size:.86rem; color:#cbd5e1; line-height:1.4; margin-bottom:12px; }
     .pay-box { background:var(--bg); border:1px solid var(--brd); border-radius:10px; padding:11px 12px; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .pay-title { font-size:.74rem; color:#fbbf24; font-weight:800; text-transform:uppercase; margin-bottom:2px; }
+    .pay-box.col { flex-direction:column; align-items:stretch; gap:8px; margin-bottom:0; }
+    .pay-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding-top:8px; border-top:1px solid var(--brd); }
+    .pay-title { font-size:.76rem; color:#fbbf24; font-weight:800; text-transform:uppercase; }
+    .pay-sub { font-size:.74rem; color:var(--mut); font-weight:700; display:block; }
     .pay-val { font-family:monospace; font-size:1.05rem; font-weight:800; color:#fff; }
     .mix-form-card { background:var(--card); border:1px solid var(--brd); border-radius:14px; padding:16px; }
     .mix-form-card h3 { font-size:1rem; margin-bottom:6px; color:#93c5fd; }
@@ -172,9 +175,9 @@
 
   <div id="heroWrap" class="hero-wrap">
     <div class="hero-box">
-      <img src="banner.jpg" alt="Elephant Bet & Premier Bet Angola"
-           onerror="const a=['banner.png','banner.jpeg','banner','bannerr.jpg'];const i=+this.dataset.i||0;if(i<a.length){this.dataset.i=i+1;this.src=a[i];}else{this.style.display='none';document.getElementById('heroFb').style.display='block';}">
-      <div id="heroFb" class="hero-fb">🖼️ Envia a tua foto do topo para o GitHub com o nome <strong>banner.jpg</strong> (ou <strong>banner.png</strong>).</div>
+      <img src="bannerr.jpg" alt="Elephant Bet & Premier Bet Angola"
+           onerror="const a=['bannerr.png','banner.jpg','banner.png'];const i=+this.dataset.i||0;if(i<a.length){this.dataset.i=i+1;this.src=a[i];}else{this.style.display='none';document.getElementById('heroFb').style.display='block';}">
+      <div id="heroFb" class="hero-fb">🖼️ Envia a tua foto do topo para o GitHub com o nome <strong>bannerr.jpg</strong>.</div>
     </div>
   </div>
 
@@ -261,14 +264,16 @@
             <button type="button" class="cpbtn copy-val" data-v="932557220">Copiar Nº</button>
           </div>
 
-          <div class="pay-box">
-            <div><span class="pay-title">🏦 Pagamento por Referência • Entidade</span><div class="pay-val">10116</div></div>
-            <button type="button" class="cpbtn copy-val" data-v="10116">Copiar</button>
-          </div>
-
-          <div class="pay-box" style="margin-bottom:0;">
-            <div><span class="pay-title">🏦 Pagamento por Referência • Referência</span><div class="pay-val">932557220</div></div>
-            <button type="button" class="cpbtn copy-val" data-v="932557220">Copiar</button>
+          <div class="pay-box col">
+            <span class="pay-title">🏦 Pagamento por Referência</span>
+            <div class="pay-row">
+              <div><span class="pay-sub">Entidade</span><div class="pay-val">10116</div></div>
+              <button type="button" class="cpbtn copy-val" data-v="10116">Copiar</button>
+            </div>
+            <div class="pay-row">
+              <div><span class="pay-sub">Número / Referência</span><div class="pay-val">932557220</div></div>
+              <button type="button" class="cpbtn copy-val" data-v="932557220">Copiar</button>
+            </div>
           </div>
         </div>
 
@@ -689,7 +694,6 @@
       $('zoomClose').onclick = () => $('zoomMod').classList.remove('vis');
       $('zoomMod').onclick = e => { if (e.target === $('zoomMod')) $('zoomMod').classList.remove('vis'); };
 
-      // Envio de Comprovativo (Mixar o Administrador)
       $('mixPickBtn').onclick = () => $('mixFile').click();
       $('mixFile').onchange = async e => {
         const f = e.target.files?.[0]; if (!f) return;
