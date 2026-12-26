@@ -3,17 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0f19">
   <title>AngoTips - Elephant Bet & Premier Bet</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="bannerr.jpg">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root { --bg:#0b0f19; --card:#151c2c; --inp:#1e273d; --txt:#f1f5f9; --mut:#94a3b8; --blue:#0057ff; --pink:#e6007a; --green:#00b359; --gold:#f59e0b; --red:#ef4444; --brd:#26314a; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
     body { background:var(--bg); color:var(--txt); min-height:100vh; display:flex; flex-direction:column; padding-bottom:74px; }
-    header { background:#101624; border-bottom:1px solid var(--brd); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; }
-    .brand { display:flex; align-items:center; gap:8px; font-weight:800; font-size:1.15rem; }
+    header { background:#101624; border-bottom:1px solid var(--brd); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; gap:8px; }
+    .brand { display:flex; align-items:center; gap:7px; font-weight:800; font-size:1.1rem; }
     .brand span { background:linear-gradient(90deg,var(--pink),var(--green)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-    .badge-on { font-size:.74rem; background:rgba(0,179,89,.15); color:#4ade80; padding:4px 9px; border-radius:20px; border:1px solid rgba(0,179,89,.35); font-weight:700; }
-    .adm-btn { display:none; background:var(--inp); color:var(--txt); border:1px solid var(--brd); padding:7px 12px; border-radius:8px; font-size:.84rem; font-weight:700; cursor:pointer; }
+    .badge-on { font-size:.72rem; background:rgba(0,179,89,.15); color:#4ade80; padding:3px 8px; border-radius:20px; border:1px solid rgba(0,179,89,.35); font-weight:700; white-space:nowrap; }
+    .hacts { display:flex; align-items:center; gap:6px; }
+    .dl-btn { background:linear-gradient(90deg,var(--green),#059669); color:#fff; border:none; padding:7px 11px; border-radius:8px; font-size:.78rem; font-weight:800; cursor:pointer; white-space:nowrap; }
+    .adm-btn { display:none; background:var(--inp); color:var(--txt); border:1px solid var(--brd); padding:7px 10px; border-radius:8px; font-size:.8rem; font-weight:700; cursor:pointer; }
     .adm-btn.vis { display:inline-block; } .adm-btn.act { background:var(--pink); border-color:var(--pink); }
 
     .hero-wrap { width:100%; max-width:1200px; margin:12px auto 0; padding:0 14px; }
@@ -103,7 +109,6 @@
     .dgrp { margin-bottom:18px; }
     .dtit { font-size:.9rem; font-weight:800; color:#e2e8f0; margin-bottom:9px; padding-bottom:5px; border-bottom:1px solid var(--brd); display:flex; justify-content:space-between; }
 
-    /* Mixar o Administrador */
     .mix-hero { background:linear-gradient(135deg,rgba(245,158,11,.14),rgba(0,179,89,.1)); border:1px solid rgba(245,158,11,.45); border-radius:14px; padding:16px; margin-bottom:14px; }
     .mix-hero h2 { font-size:1.15rem; color:#fbbf24; margin-bottom:6px; }
     .mix-hero p { font-size:.86rem; color:#cbd5e1; line-height:1.4; margin-bottom:12px; }
@@ -161,23 +166,27 @@
 
     .modal { position:fixed; inset:0; background:rgba(0,0,0,.84); display:none; justify-content:center; align-items:center; z-index:100; padding:14px; }
     .modal.vis { display:flex; }
-    .mcard { background:var(--card); border:1px solid var(--brd); border-radius:14px; padding:18px; width:100%; max-width:340px; }
+    .mcard { background:var(--card); border:1px solid var(--brd); border-radius:14px; padding:20px; width:100%; max-width:360px; }
     .comp-card { background:var(--card); border:1px solid var(--brd); border-radius:14px; padding:14px; width:100%; max-width:680px; max-height:92vh; display:flex; flex-direction:column; gap:10px; }
     .zimg { max-width:95vw; max-height:80vh; border-radius:12px; border:2px solid var(--brd); object-fit:contain; background:#090d16; }
+    .inst-guide { display:none; background:var(--bg); border:1px solid var(--brd); border-radius:10px; padding:12px; font-size:.83rem; color:#cbd5e1; line-height:1.5; margin-top:10px; text-align:left; }
     footer { text-align:center; padding:16px; font-size:.76rem; color:var(--mut); border-top:1px solid var(--brd); margin-top:18px; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">⚽ <span>AngoTips</span> <div id="onBadge" class="badge-on">● A ligar...</div></div>
-    <button id="admBtn" class="adm-btn">🔒 Admin</button>
+    <div class="hacts">
+      <button id="installBtn" class="dl-btn">📲 Baixar App</button>
+      <button id="admBtn" class="adm-btn">🔒 Admin</button>
+    </div>
   </header>
 
   <div id="heroWrap" class="hero-wrap">
     <div class="hero-box">
-    <img src="bannerr.jpg" alt="Elephant Bet & Premier Bet Angola"
+      <img src="bannerr.jpg" alt="Elephant Bet & Premier Bet Angola"
            onerror="const a=['bannerr.png','bannerr.jpeg','bannerr','Bannerr.jpg','banner.jpg','banner.png'];const i=+this.dataset.i||0;if(i<a.length){this.dataset.i=i+1;this.src=a[i];}else{this.style.display='none';document.getElementById('heroFb').style.display='block';}">
-      <div id="heroFb" class="hero-fb">🖼️ Envia a tua foto do topo para o GitHub com o nome <strong>banner.jpg</strong>.</div>
+      <div id="heroFb" class="hero-fb">🖼️ Envia a tua foto do topo para o GitHub com o nome <strong>bannerr.jpg</strong>.</div>
     </div>
   </div>
 
@@ -191,7 +200,6 @@
       <div id="okBar" class="banner-ok">✅ Registo concluído! Os IDs das fichas já estão desbloqueados.</div>
       <div id="errBar" class="banner-err"></div>
 
-      <!-- ABA 1: APOSTAS -->
       <section id="secBets" class="sec act">
         <div id="admPanel" class="adm-panel">
           <div class="adm-top">
@@ -238,7 +246,6 @@
         <div id="betsList" class="list"></div>
       </section>
 
-      <!-- ABA 2: VITÓRIAS E PERDAS -->
       <section id="secRes" class="sec">
         <div class="stats">
           <div class="scard g"><div id="sWT" class="snum">0</div><div class="slbl">🟢 Vitórias Hoje</div></div>
@@ -253,17 +260,14 @@
         <div id="resBox"></div>
       </section>
 
-      <!-- ABA 3: MIXAR O ADMINISTRADOR -->
       <section id="secMix" class="sec">
         <div class="mix-hero">
           <h2>💸 Mixar o Administrador</h2>
           <p>Ganhaste com as nossas fichas? Podes agradecer e apoiar o Administrador pelo Multicaixa Express ou por Referência e enviar o teu comprovativo abaixo!</p>
-
           <div class="pay-box">
             <div><span class="pay-title">📱 Multicaixa Express</span><div class="pay-val">932557220</div></div>
             <button type="button" class="cpbtn copy-val" data-v="932557220">Copiar Nº</button>
           </div>
-
           <div class="pay-box col">
             <span class="pay-title">🏦 Pagamento por Referência</span>
             <div class="pay-row">
@@ -296,7 +300,6 @@
       </section>
     </div>
 
-    <!-- CHAT AO VIVO -->
     <section id="secChat" class="sec">
       <div id="chatBox" class="chatbox">
         <div id="regView" class="regview">
@@ -352,6 +355,18 @@
     </div>
   </div>
 
+  <!-- MODAL DE BAIXAR O APLICATIVO -->
+  <div id="instMod" class="modal">
+    <div class="mcard" style="text-align:center;">
+      <div style="font-size:2.4rem;margin-bottom:6px;">📲</div>
+      <h3 id="instTit" style="margin-bottom:6px;">Baixar Aplicativo AngoTips</h3>
+      <p id="instSub" style="font-size:.85rem;color:#cbd5e1;line-height:1.45;margin-bottom:14px;">Instala o aplicativo oficial no teu telemóvel para abrires com 1 toque, sem ocupar memória!</p>
+      <button type="button" id="instNowBtn" class="rbtn" style="width:100%;margin-bottom:8px;">📲 Baixar Aplicativo Agora</button>
+      <div id="instGuide" class="inst-guide"></div>
+      <button type="button" id="instCloseBtn" class="mini-lnk" style="margin-top:10px;padding:7px 14px;">Agora não, continuar</button>
+    </div>
+  </div>
+
   <div id="zoomMod" class="modal">
     <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
       <img id="zoomImg" class="zimg" src="" alt="Ficha Ampliada">
@@ -379,6 +394,17 @@
     const showErr = msg => { $('errBar').textContent = '⚠️ ' + msg; $('errBar').classList.add('show'); };
     window.onerror = m => showErr('Erro: ' + m);
 
+    let deferredPrompt = null;
+    const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      $('installBtn').style.display = 'none';
+      $('instMod').classList.remove('vis');
+      $('okBar').textContent = '🎉 Aplicativo AngoTips instalado com sucesso no teu aparelho!';
+      $('okBar').classList.add('show');
+    });
+
     function boot() {
       if (window.supabase && window.supabase.createClient) { try { runApp(); } catch (e) { showErr(e.message); } return; }
       const s = document.createElement('script');
@@ -392,6 +418,42 @@
       const URL_SB = 'https://bxkrajtovgsozalaofqg.supabase.co';
       const KEY_SB = 'sb_publishable_PoI0sslRx_VlW2UsjT3Yiw_L5R8Dk5E';
       const CHAVE = 'dono2026', PIN = '9988', EMOJIS = ['🔥','👍','💰','❤️','😂'];
+
+      if (isStandalone()) $('installBtn').style.display = 'none';
+
+      function openInstallModal(firstReg = false) {
+        if (isStandalone()) return;
+        $('instTit').textContent = firstReg ? '🎉 Conta Criada! Baixa o App' : '📲 Baixar Aplicativo AngoTips';
+        $('instSub').textContent = firstReg
+          ? 'Os teus IDs já estão desbloqueados! Instala o aplicativo oficial AngoTips no teu telemóvel para entrar mais rápido.'
+          : 'Instala o aplicativo AngoTips no teu telemóvel ou computador com 1 toque.';
+        $('instGuide').style.display = 'none';
+        $('instNowBtn').style.display = 'block';
+        $('instMod').classList.add('vis');
+      }
+
+      async function triggerAppDownload() {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const res = await deferredPrompt.userChoice;
+          if (res.outcome === 'accepted') $('instMod').classList.remove('vis');
+          deferredPrompt = null;
+          return;
+        }
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const guide = $('instGuide');
+        guide.style.display = 'block';
+        if (isIOS) {
+          guide.innerHTML = '<strong>No iPhone / iPad (Safari):</strong><br>1. Toca no botão <strong>Partilhar</strong> (quadrado com seta ⬆️) lá embaixo.<br>2. Desce e toca em <strong>"Adicionar ao ecrã principal"</strong> ➕.';
+        } else {
+          guide.innerHTML = '<strong>Como instalar no teu navegador:</strong><br>1. Toca nos <strong>3 pontinhos (⋮)</strong> no canto superior direito do navegador.<br>2. Toca em <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar ao ecrã inicial"</strong>.';
+        }
+      }
+
+      $('installBtn').onclick = () => openInstallModal(false);
+      $('instNowBtn').onclick = triggerAppDownload;
+      $('instCloseBtn').onclick = () => $('instMod').classList.remove('vis');
+      $('instMod').onclick = e => { if (e.target === $('instMod')) $('instMod').classList.remove('vis'); };
 
       try {
         if (new URLSearchParams(location.search).get('acesso') === CHAVE) {
@@ -519,8 +581,7 @@
           let statusTxt = '🆕 Novo (Por visualizar)';
           if (c.expires_at) {
             const leftMs = Math.max(0, new Date(c.expires_at).getTime() - Date.now());
-            const lh = Math.floor(leftMs / 3600000), lm = Math.floor((leftMs % 3600000) / 60000);
-            statusTxt = `👁️ Visto • Exclui em ${lh}h ${lm}m`;
+            statusTxt = `👁️ Visto • Exclui em ${Math.floor(leftMs / 3600000)}h ${Math.floor((leftMs % 3600000) / 60000)}m`;
           }
           const tit = mk('div', '', `🧾 ${c.sender_name}${c.note ? ' — ' + c.note : ''}`); tit.style.fontWeight = '700';
           l.append(tit, mk('div', 'live-sub', `${c.file_name} • ${hr} • ${statusTxt}`));
@@ -750,8 +811,11 @@
         const name = $('rName').value.trim(), phone = $('rPhone').value.trim();
         const { error } = await sb.from('registered_users').upsert({ name, phone }, { onConflict: 'phone' });
         if (error) { alert('Erro no registo: ' + error.message); return; }
+        const isFirstReg = !localStorage.getItem('angotips_app_prompted');
+        localStorage.setItem('angotips_app_prompted', '1');
         regUser = { name, phone }; localStorage.setItem('angotips_registered_user', JSON.stringify(regUser));
         bcast('sync_u', {}); $('okBar').classList.add('show'); setTimeout(() => $('okBar').classList.remove('show'), 4500); syncUI();
+        if (isFirstReg && !isStandalone()) openInstallModal(true);
       };
       $('outBtn').onclick = () => { localStorage.removeItem('angotips_registered_user'); regUser = null; syncUI(); };
 
