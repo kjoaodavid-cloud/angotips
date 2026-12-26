@@ -6,1464 +6,878 @@
   <title>AngoTips - Elephant Bet & Premier Bet</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg-main: #0b0f19; --bg-card: #151c2c; --bg-input: #1e273d;
-      --text-main: #f1f5f9; --text-muted: #94a3b8; --elephant-blue: #0057ff;
-      --elephant-pink: #e6007a; --premier-green: #00b359; --gold: #f59e0b;
-      --danger: #ef4444; --border: #26314a;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 72px; }
-    header { background: #101624; border-bottom: 1px solid var(--border); padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.15rem; }
-    .brand span { background: linear-gradient(90deg, var(--elephant-pink), var(--premier-green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .online-badge { font-size: 0.75rem; background: rgba(0,179,89,0.15); color: #4ade80; padding: 4px 9px; border-radius: 20px; border: 1px solid rgba(0,179,89,0.35); font-weight: 700; }
-    .admin-btn { display: none; background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; font-weight: 600; }
-    .admin-btn.visible { display: inline-block; }
-    .admin-btn.active { background: var(--elephant-pink); border-color: var(--elephant-pink); }
+    :root { --bg:#0b0f19; --card:#151c2c; --inp:#1e273d; --txt:#f1f5f9; --mut:#94a3b8; --blue:#0057ff; --pink:#e6007a; --green:#00b359; --gold:#f59e0b; --red:#ef4444; --brd:#26314a; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+    body { background:var(--bg); color:var(--txt); min-height:100vh; display:flex; flex-direction:column; padding-bottom:74px; }
+    header { background:#101624; border-bottom:1px solid var(--brd); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; }
+    .brand { display:flex; align-items:center; gap:8px; font-weight:800; font-size:1.15rem; }
+    .brand span { background:linear-gradient(90deg,var(--pink),var(--green)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .badge-on { font-size:.74rem; background:rgba(0,179,89,.15); color:#4ade80; padding:4px 9px; border-radius:20px; border:1px solid rgba(0,179,89,.35); font-weight:700; }
+    .adm-btn { display:none; background:var(--inp); color:var(--txt); border:1px solid var(--brd); padding:7px 12px; border-radius:8px; font-size:.84rem; font-weight:700; cursor:pointer; }
+    .adm-btn.vis { display:inline-block; } .adm-btn.act { background:var(--pink); border-color:var(--pink); }
 
-    .hero-wrapper { width: 100%; max-width: 1200px; margin: 14px auto 0; padding: 0 16px; }
-    .hero-wrapper.hide-mobile { display: none; }
-    .hero-banner { position: relative; border-radius: 16px; overflow: hidden; border: 2px solid transparent; background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box, linear-gradient(90deg, var(--elephant-blue), var(--elephant-pink), var(--premier-green)) border-box; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-    .hero-banner img { width: 100%; height: auto; display: block; }
-    .banner-fallback { display: none; padding: 28px 16px; text-align: center; background: linear-gradient(135deg, rgba(0,87,255,0.2), rgba(0,179,89,0.2)); color: var(--text-main); font-size: 0.9rem; }
+    .hero-wrap { width:100%; max-width:1200px; margin:12px auto 0; padding:0 14px; }
+    .hero-wrap.hide-mob { display:none; }
+    .hero-box { border-radius:14px; overflow:hidden; border:2px solid transparent; background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,var(--blue),var(--pink),var(--green)) border-box; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+    .hero-box img { width:100%; height:auto; display:block; }
+    .hero-fb { display:none; padding:24px 14px; text-align:center; font-size:.88rem; color:var(--txt); }
 
-    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 1fr; gap: 20px; flex: 1; }
-    .desktop-tabs { display: none; gap: 10px; margin-bottom: 16px; }
-    .desktop-tab-btn { flex: 1; background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border); padding: 11px 16px; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
-    .desktop-tab-btn.active { background: linear-gradient(90deg, rgba(0,87,255,0.25), rgba(0,179,89,0.25)); color: #fff; border-color: var(--premier-green); }
+    .wrap { width:100%; max-width:1200px; margin:0 auto; padding:14px; display:grid; grid-template-columns:1fr; gap:18px; flex:1; }
+    .dtabs { display:none; gap:8px; margin-bottom:14px; }
+    .dtab { flex:1; background:var(--card); color:var(--mut); border:1px solid var(--brd); padding:10px 8px; border-radius:10px; font-weight:700; font-size:.88rem; cursor:pointer; }
+    .dtab.act { background:linear-gradient(90deg,rgba(0,87,255,.25),rgba(0,179,89,.25)); color:#fff; border-color:var(--green); }
+    .dtab.mix.act { border-color:var(--gold); background:rgba(245,158,11,.18); color:#fbbf24; }
+    @media(min-width:850px){ body{padding-bottom:0;} .hero-wrap.hide-mob{display:block!important;} .wrap{grid-template-columns:1.55fr 1fr;align-items:start;} .mnav{display:none!important;} .dtabs{display:flex;} #secChat{display:block!important;} }
 
-    @media (min-width: 850px) {
-      body { padding-bottom: 0; }
-      .hero-wrapper.hide-mobile { display: block !important; }
-      .container { grid-template-columns: 1.55fr 1fr; align-items: start; }
-      .mobile-nav { display: none !important; }
-      .desktop-tabs { display: flex; }
-      #secChat { display: block !important; }
-    }
+    .banner-ok { display:none; background:rgba(0,179,89,.2); border:1px solid var(--green); color:#4ade80; padding:10px; border-radius:10px; margin-bottom:12px; font-size:.86rem; font-weight:600; text-align:center; }
+    .banner-err { display:none; background:rgba(239,68,68,.18); border:1px solid var(--red); color:#fca5a5; padding:10px; border-radius:10px; margin-bottom:12px; font-size:.83rem; text-align:center; }
+    .show { display:block!important; }
 
-    .toast-banner { display: none; background: rgba(0,179,89,0.2); border: 1px solid var(--premier-green); color: #4ade80; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.88rem; font-weight: 600; text-align: center; }
-    .toast-banner.show { display: block; }
-    .error-banner { display: none; background: rgba(239,68,68,0.18); border: 1px solid var(--danger); color: #fca5a5; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.84rem; text-align: center; }
-    .error-banner.show { display: block; }
+    .filters { display:flex; gap:8px; margin-bottom:14px; overflow-x:auto; padding-bottom:4px; }
+    .fbtn { background:var(--card); color:var(--mut); border:1px solid var(--brd); padding:7px 14px; border-radius:20px; font-size:.84rem; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .fbtn.act { background:var(--txt); color:var(--bg); border-color:var(--txt); }
+    .fbtn.ele.act { background:var(--blue); color:#fff; border-color:var(--blue); }
+    .fbtn.pre.act,.fbtn.win.act { background:var(--green); color:#fff; border-color:var(--green); }
+    .fbtn.loss.act { background:var(--red); color:#fff; border-color:var(--red); }
 
-    .filters { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
-    .filter-btn { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border); padding: 8px 14px; border-radius: 20px; cursor: pointer; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
-    .filter-btn.active { background: var(--text-main); color: var(--bg-main); border-color: var(--text-main); }
-    .filter-btn.ele.active { background: var(--elephant-blue); color: white; border-color: var(--elephant-blue); }
-    .filter-btn.pre.active, .filter-btn.win.active { background: var(--premier-green); color: white; border-color: var(--premier-green); }
-    .filter-btn.loss.active { background: var(--danger); color: white; border-color: var(--danger); }
+    .adm-panel { display:none; background:#192136; border:1px solid var(--pink); border-radius:12px; padding:14px; margin-bottom:16px; }
+    .adm-panel.vis { display:block; }
+    .adm-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+    .adm-top h3 { font-size:.98rem; color:#f472b6; }
+    .mini-lnk { background:transparent; color:var(--mut); border:1px solid var(--brd); padding:4px 8px; border-radius:6px; font-size:.72rem; cursor:pointer; }
+    .subtabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+    .stab { background:var(--bg); color:var(--mut); border:1px solid var(--brd); padding:6px 10px; border-radius:8px; font-size:.76rem; font-weight:700; cursor:pointer; }
+    .stab.act { background:var(--pink); color:#fff; border-color:var(--pink); }
+    .spane { display:none; } .spane.act { display:block; }
 
-    .admin-panel { background: #192136; border: 1px solid var(--elephant-pink); border-radius: 12px; padding: 16px; margin-bottom: 18px; display: none; }
-    .admin-panel.visible { display: block; }
-    .admin-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
-    .admin-panel h3 { font-size: 1rem; color: #f472b6; }
-    .hide-device-btn { background: transparent; color: #94a3b8; border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; font-size: 0.72rem; cursor: pointer; }
-    .admin-subtabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
-    .admin-subtab { background: var(--bg-main); color: var(--text-muted); border: 1px solid var(--border); padding: 7px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-    .admin-subtab.active { background: var(--elephant-pink); color: white; border-color: var(--elephant-pink); }
-    .admin-subpane { display: none; }
-    .admin-subpane.active { display: block; }
+    .fgrid { display:grid; gap:9px; } .frow { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    input,select,textarea { width:100%; background:var(--bg); border:1px solid var(--brd); color:var(--txt); padding:10px; border-radius:8px; font-size:.9rem; }
+    .btn-pub { background:linear-gradient(90deg,var(--blue),var(--pink)); color:#fff; border:none; padding:11px; border-radius:8px; font-weight:700; font-size:.94rem; cursor:pointer; }
+    .up-btn { width:100%; background:var(--bg); border:2px dashed var(--blue); color:#93c5fd; padding:13px; border-radius:10px; font-weight:700; font-size:.89rem; cursor:pointer; }
+    .prev-box { display:none; background:var(--bg); border:1px solid var(--brd); border-radius:10px; padding:8px; text-align:center; }
+    .prev-box.vis { display:block; }
+    .prev-box img { max-width:100%; max-height:210px; border-radius:8px; object-fit:contain; }
+    .rm-btn { margin-top:6px; background:rgba(239,68,68,.2); color:#fca5a5; border:1px solid var(--red); padding:5px 10px; border-radius:6px; font-size:.76rem; font-weight:700; cursor:pointer; }
 
-    .live-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .live-item { background: var(--bg-main); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.83rem; }
-    .live-item-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
-    .wa-link { background: rgba(0,179,89,0.2); color: #4ade80; border: 1px solid rgba(0,179,89,0.4); padding: 4px 8px; border-radius: 6px; text-decoration: none; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+    .live-list { max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:7px; }
+    .live-item { background:var(--bg); border:1px solid var(--brd); border-radius:8px; padding:9px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:.82rem; flex-wrap:wrap; }
+    .live-sub { font-size:.73rem; color:var(--mut); margin-top:2px; }
+    .wa-lnk { background:rgba(0,179,89,.2); color:#4ade80; border:1px solid rgba(0,179,89,.4); padding:4px 8px; border-radius:6px; text-decoration:none; font-size:.74rem; font-weight:700; }
 
-    .form-grid { display: grid; gap: 10px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    input, select, textarea { width: 100%; background: var(--bg-main); border: 1px solid var(--border); color: var(--text-main); padding: 10px; border-radius: 8px; font-size: 0.9rem; }
-    .btn-submit { background: linear-gradient(90deg, var(--elephant-blue), var(--elephant-pink)); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+    .list { display:flex; flex-direction:column; gap:14px; }
+    .card { background:var(--card); border:1px solid var(--brd); border-radius:14px; padding:14px; }
+    .card.elephant { border-left:4px solid var(--pink); } .card.premier { border-left:4px solid var(--green); }
+    .chead { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap; }
+    .hbadge { font-size:.74rem; font-weight:800; padding:4px 9px; border-radius:6px; text-transform:uppercase; }
+    .hbadge.elephant { background:rgba(0,87,255,.2); color:#60a5fa; border:1px solid rgba(0,87,255,.4); }
+    .hbadge.premier { background:rgba(0,179,89,.2); color:#4ade80; border:1px solid rgba(0,179,89,.4); }
+    .sbadge { font-size:.74rem; font-weight:700; padding:4px 9px; border-radius:6px; }
+    .st-p { background:rgba(245,158,11,.15); color:#fbbf24; } .st-w { background:rgba(0,179,89,.2); color:#4ade80; } .st-l { background:rgba(239,68,68,.2); color:#f87171; }
+    .ctitle { font-size:1rem; font-weight:700; margin-bottom:5px; }
+    .cdesc { font-size:.86rem; color:var(--mut); margin-bottom:9px; white-space:pre-line; line-height:1.4; }
+    .cmeta { display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; font-size:.83rem; }
+    .odd { background:var(--inp); padding:3px 9px; border-radius:6px; font-weight:700; color:#fbbf24; }
+    .tm { color:var(--mut); font-size:.76rem; }
 
-    .photo-upload-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: #0b0f19; border: 2px dashed var(--elephant-blue); color: #93c5fd; padding: 14px; border-radius: 10px; font-weight: 700; font-size: 0.92rem; cursor: pointer; text-align: center; }
-    .photo-preview-box { display: none; position: relative; background: #0b0f19; border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
-    .photo-preview-box.show { display: block; }
-    .photo-preview-box img { max-width: 100%; max-height: 220px; border-radius: 8px; object-fit: contain; }
-    .photo-remove-btn { margin-top: 6px; background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid var(--danger); padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .pwrap { position:relative; background:#090d16; border:1px solid var(--brd); border-radius:10px; overflow:hidden; margin-bottom:9px; cursor:pointer; text-align:center; }
+    .pwrap img { width:100%; max-height:380px; object-fit:contain; display:block; margin:0 auto; }
+    .zhint { position:absolute; bottom:7px; right:7px; background:rgba(11,15,25,.85); color:#fff; border:1px solid var(--brd); padding:3px 8px; border-radius:12px; font-size:.71rem; font-weight:700; }
 
-    .bets-list { display: flex; flex-direction: column; gap: 16px; }
-    .bet-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; position: relative; overflow: hidden; }
-    .bet-card.elephant { border-left: 4px solid var(--elephant-pink); }
-    .bet-card.premier { border-left: 4px solid var(--premier-green); }
-    .bet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
-    .house-badge { font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; }
-    .house-badge.elephant { background: rgba(0,87,255,0.2); color: #60a5fa; border: 1px solid rgba(0,87,255,0.4); }
-    .house-badge.premier { background: rgba(0,179,89,0.2); color: #4ade80; border: 1px solid rgba(0,179,89,0.4); }
-    .status-badge { font-size: 0.75rem; font-weight: 700; padding: 4px 9px; border-radius: 6px; }
-    .status-pending { background: rgba(245,158,11,0.15); color: #fbbf24; }
-    .status-won { background: rgba(0,179,89,0.2); color: #4ade80; }
-    .status-lost { background: rgba(239,68,68,0.2); color: #f87171; }
-    .bet-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 6px; }
-    .bet-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 10px; white-space: pre-line; line-height: 1.4; }
-    .bet-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.84rem; }
-    .odd-box { background: var(--bg-input); padding: 4px 10px; border-radius: 6px; font-weight: 700; color: #fbbf24; }
-    .time-text { color: var(--text-muted); font-size: 0.78rem; }
+    .cbox { background:var(--bg); border:1px dashed var(--brd); border-radius:10px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .clbl { font-size:.68rem; color:var(--mut); font-weight:700; text-transform:uppercase; display:block; }
+    .ctxt { font-family:monospace; font-size:1.05rem; font-weight:700; letter-spacing:1px; color:#fff; }
+    .blur { filter:blur(6px); -webkit-filter:blur(6px); opacity:.65; user-select:none; pointer-events:none; }
+    .cpbtn { background:var(--green); color:#fff; border:none; padding:8px 13px; border-radius:8px; font-weight:700; font-size:.8rem; cursor:pointer; white-space:nowrap; }
+    .cpbtn.ok { background:#2563eb; }
+    .ulbtn { background:linear-gradient(90deg,var(--gold),#d97706); color:#0b0f19; border:none; padding:8px 11px; border-radius:8px; font-weight:800; font-size:.79rem; cursor:pointer; white-space:nowrap; }
+    .aacts { margin-top:10px; padding-top:8px; border-top:1px solid var(--brd); display:flex; gap:6px; flex-wrap:wrap; }
+    .mbtn { font-size:.74rem; padding:5px 8px; border-radius:6px; border:1px solid var(--brd); background:var(--inp); color:var(--txt); cursor:pointer; }
 
-    .bet-photo-wrap { position: relative; background: #090d16; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 10px; cursor: pointer; text-align: center; }
-    .bet-photo { width: 100%; max-height: 380px; object-fit: contain; display: block; margin: 0 auto; }
-    .photo-zoom-hint { position: absolute; bottom: 8px; right: 8px; background: rgba(11,15,25,0.82); color: #f1f5f9; border: 1px solid var(--border); padding: 4px 9px; border-radius: 14px; font-size: 0.72rem; font-weight: 700; pointer-events: none; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:14px; }
+    .scard { background:var(--card); border:1px solid var(--brd); border-radius:12px; padding:11px 8px; text-align:center; }
+    .scard.g { border-color:rgba(0,179,89,.45); background:rgba(0,179,89,.08); }
+    .scard.y { border-color:rgba(245,158,11,.45); background:rgba(245,158,11,.08); }
+    .scard.r { border-color:rgba(239,68,68,.45); background:rgba(239,68,68,.08); }
+    .snum { font-size:1.35rem; font-weight:800; } .scard.g .snum{color:#4ade80;} .scard.y .snum{color:#fbbf24;} .scard.r .snum{color:#f87171;}
+    .slbl { font-size:.71rem; color:var(--mut); margin-top:2px; font-weight:600; }
+    .dgrp { margin-bottom:18px; }
+    .dtit { font-size:.9rem; font-weight:800; color:#e2e8f0; margin-bottom:9px; padding-bottom:5px; border-bottom:1px solid var(--brd); display:flex; justify-content:space-between; }
 
-    .code-box { background: var(--bg-main); border: 1px dashed var(--border); border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .code-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .code-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
-    .code-text { font-family: monospace; font-size: 1.05rem; font-weight: 700; letter-spacing: 1px; color: #fff; }
-    .code-text.blurred { filter: blur(6px); -webkit-filter: blur(6px); opacity: 0.65; user-select: none; -webkit-user-select: none; pointer-events: none; }
-    .copy-btn { background: var(--premier-green); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
-    .copy-btn.copied { background: #2563eb; }
-    .unlock-btn { background: linear-gradient(90deg, var(--gold), #d97706); color: #0b0f19; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+    /* Mixar o Administrador */
+    .mix-hero { background:linear-gradient(135deg,rgba(245,158,11,.14),rgba(0,179,89,.1)); border:1px solid rgba(245,158,11,.45); border-radius:14px; padding:16px; margin-bottom:14px; }
+    .mix-hero h2 { font-size:1.15rem; color:#fbbf24; margin-bottom:6px; }
+    .mix-hero p { font-size:.86rem; color:#cbd5e1; line-height:1.4; margin-bottom:12px; }
+    .pay-box { background:var(--bg); border:1px solid var(--brd); border-radius:10px; padding:11px 12px; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .pay-title { font-size:.74rem; color:#fbbf24; font-weight:800; text-transform:uppercase; margin-bottom:2px; }
+    .pay-val { font-family:monospace; font-size:1.05rem; font-weight:800; color:#fff; }
+    .mix-form-card { background:var(--card); border:1px solid var(--brd); border-radius:14px; padding:16px; }
+    .mix-form-card h3 { font-size:1rem; margin-bottom:6px; color:#93c5fd; }
+    .mix-note { font-size:.76rem; color:var(--mut); margin-top:8px; line-height:1.35; }
+    .file-pill { display:none; background:rgba(0,87,255,.15); border:1px solid var(--blue); color:#93c5fd; padding:8px 10px; border-radius:8px; font-size:.82rem; font-weight:600; justify-content:space-between; align-items:center; gap:8px; }
+    .file-pill.vis { display:flex; }
 
-    .admin-actions { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; gap: 6px; flex-wrap: wrap; }
-    .mini-btn { font-size: 0.75rem; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-main); cursor: pointer; }
+    .chatbox { background:var(--card); border:1px solid var(--brd); border-radius:14px; display:flex; flex-direction:column; height:76vh; max-height:640px; position:sticky; top:74px; overflow:hidden; }
+    .chatbox.hl { border-color:var(--gold); box-shadow:0 0 18px rgba(245,158,11,.35); }
+    .regview { padding:22px 16px; display:flex; flex-direction:column; justify-content:center; height:100%; overflow-y:auto; }
+    .rbadge { align-self:flex-start; background:rgba(245,158,11,.15); color:#fbbf24; border:1px solid rgba(245,158,11,.35); padding:4px 10px; border-radius:20px; font-size:.74rem; font-weight:700; margin-bottom:10px; }
+    .regview h2 { font-size:1.2rem; margin-bottom:7px; } .regview p { font-size:.86rem; color:var(--mut); margin-bottom:16px; line-height:1.4; }
+    .rbtn { background:linear-gradient(90deg,var(--green),#059669); color:#fff; border:none; padding:12px; border-radius:10px; font-weight:800; font-size:.94rem; cursor:pointer; }
+    .cview { display:none; flex-direction:column; height:100%; position:relative; }
+    .cview.vis { display:flex; } .regview.hid { display:none; }
+    .cheader { padding:12px 14px; border-bottom:1px solid var(--brd); font-weight:700; display:flex; justify-content:space-between; align-items:center; }
+    .msgs { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:9px; }
+    .msg { background:var(--inp); padding:8px 11px; border-radius:11px; max-width:90%; align-self:flex-start; }
+    .msg.mine { background:#1e3a8a; align-self:flex-end; } .msg.adm { border:1px solid var(--pink); } .msg.mme { border:1.5px solid var(--gold); }
+    .mauth { font-size:.72rem; font-weight:700; color:#93c5fd; margin-bottom:3px; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+    .ttag { background:var(--pink); color:#fff; padding:1px 5px; border-radius:4px; font-size:.63rem; }
+    .tbtn { background:rgba(255,255,255,.08); border:none; color:#cbd5e1; cursor:pointer; font-size:.71rem; padding:2px 6px; border-radius:5px; }
+    .rquote { background:rgba(0,0,0,.28); border-left:3px solid var(--gold); padding:4px 8px; border-radius:6px; font-size:.74rem; color:#cbd5e1; margin-bottom:5px; }
+    .mtxt { font-size:.88rem; line-height:1.36; word-break:break-word; }
+    .mtag { background:rgba(245,158,11,.22); color:#fbbf24; padding:1px 5px; border-radius:5px; font-weight:700; }
+    .reacts { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; align-items:center; }
+    .rpill { background:rgba(11,15,25,.55); border:1px solid var(--brd); color:#e2e8f0; padding:2px 7px; border-radius:12px; font-size:.73rem; cursor:pointer; }
+    .rpill.on { border-color:var(--green); background:rgba(0,179,89,.22); color:#4ade80; font-weight:700; }
+    .radd { background:rgba(255,255,255,.06); border:1px dashed var(--brd); color:var(--mut); padding:2px 7px; border-radius:12px; font-size:.71rem; cursor:pointer; }
+    .rpick { display:flex; gap:6px; background:var(--bg); border:1px solid var(--brd); padding:4px 8px; border-radius:18px; margin-top:5px; width:fit-content; }
+    .rpick button { background:none; border:none; font-size:1.05rem; cursor:pointer; }
+    .rprev { display:none; background:#1a233a; border-top:1px solid var(--gold); padding:5px 10px; font-size:.76rem; justify-content:space-between; align-items:center; }
+    .rprev.vis { display:flex; }
+    .mmenu { display:none; position:absolute; bottom:54px; left:10px; right:10px; background:#101624; border:1px solid var(--gold); border-radius:10px; max-height:150px; overflow-y:auto; z-index:20; }
+    .mmenu.vis { display:block; }
+    .mitem { padding:8px 11px; font-size:.83rem; cursor:pointer; border-bottom:1px solid var(--brd); display:flex; justify-content:space-between; }
+    .tbar { min-height:20px; padding:3px 12px; font-size:.75rem; color:#4ade80; font-style:italic; font-weight:600; background:rgba(0,179,89,.06); display:none; align-items:center; }
+    .tbar.vis { display:flex; }
+    .cinp { padding:8px; border-top:1px solid var(--brd); display:flex; gap:6px; align-items:center; }
+    .atbtn { background:var(--inp); color:#fbbf24; border:1px solid var(--brd); padding:9px 11px; border-radius:8px; font-weight:800; cursor:pointer; }
+    .sbtn { background:var(--blue); color:#fff; border:none; padding:10px 13px; border-radius:8px; font-weight:700; cursor:pointer; white-space:nowrap; }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-    .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 10px; text-align: center; }
-    .stat-card.green { border-color: rgba(0,179,89,0.45); background: rgba(0,179,89,0.08); }
-    .stat-card.gold { border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.08); }
-    .stat-card.red { border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.08); }
-    .stat-num { font-size: 1.4rem; font-weight: 800; }
-    .stat-card.green .stat-num { color: #4ade80; }
-    .stat-card.gold .stat-num { color: #fbbf24; }
-    .stat-card.red .stat-num { color: #f87171; }
-    .stat-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; font-weight: 600; }
+    .mnav { position:fixed; bottom:0; left:0; right:0; background:#101624; border-top:1px solid var(--brd); display:flex; z-index:60; }
+    .nitem { flex:1; padding:10px 3px; text-align:center; color:var(--mut); font-weight:700; font-size:.72rem; background:none; border:none; cursor:pointer; line-height:1.25; }
+    .nitem.act { color:#fff; border-top:2px solid var(--green); background:rgba(255,255,255,.03); }
+    .sec { display:none; } .sec.act { display:block; }
 
-    .day-group { margin-bottom: 20px; }
-    .day-title { font-size: 0.92rem; font-weight: 800; color: #e2e8f0; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-    .day-count { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
-
-    .chat-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; height: 78vh; max-height: 660px; position: sticky; top: 76px; overflow: hidden; }
-    .chat-box.highlight-reg { border-color: var(--gold); box-shadow: 0 0 18px rgba(245,158,11,0.35); }
-    .register-view { padding: 24px 18px; display: flex; flex-direction: column; justify-content: center; height: 100%; overflow-y: auto; }
-    .register-badge { display: inline-block; align-self: flex-start; background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; margin-bottom: 12px; }
-    .register-view h2 { font-size: 1.25rem; margin-bottom: 8px; }
-    .register-view p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 18px; line-height: 1.45; }
-    .reg-form { display: flex; flex-direction: column; gap: 12px; }
-    .reg-label { font-size: 0.8rem; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; display: block; }
-    .reg-submit-btn { background: linear-gradient(90deg, var(--premier-green), #059669); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 800; font-size: 0.95rem; cursor: pointer; margin-top: 4px; }
-
-    .chat-view { display: none; flex-direction: column; height: 100%; position: relative; }
-    .chat-view.visible { display: flex; }
-    .register-view.hidden { display: none; }
-    .chat-header { padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .user-pill { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: #93c5fd; }
-    .logout-mini { background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border); padding: 3px 7px; border-radius: 6px; font-size: 0.7rem; cursor: pointer; }
-    .chat-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-
-    .msg { background: var(--bg-input); padding: 9px 12px; border-radius: 12px; max-width: 90%; align-self: flex-start; position: relative; }
-    .msg.mine { background: #1e3a8a; align-self: flex-end; }
-    .msg.admin-msg { border: 1px solid var(--elephant-pink); }
-    .msg.mentioned-me { border: 1.5px solid var(--gold); box-shadow: 0 0 10px rgba(245,158,11,0.22); }
-    .msg-author { font-size: 0.73rem; font-weight: 700; color: #93c5fd; margin-bottom: 4px; display: flex; gap: 6px; align-items: center; justify-content: space-between; }
-    .msg-author .tipster-tag { background: var(--elephant-pink); color: white; padding: 1px 5px; border-radius: 4px; font-size: 0.65rem; }
-    .msg-tools { display: flex; align-items: center; gap: 4px; }
-    .msg-tool-btn { background: rgba(255,255,255,0.08); border: none; color: #cbd5e1; cursor: pointer; font-size: 0.72rem; padding: 2px 6px; border-radius: 5px; }
-    .msg-del-btn { background: none; border: none; color: #f87171; cursor: pointer; font-size: 0.75rem; padding: 2px 4px; }
-    .reply-quote { background: rgba(0,0,0,0.28); border-left: 3px solid var(--gold); padding: 5px 8px; border-radius: 6px; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 6px; }
-    .reply-quote strong { color: #fbbf24; }
-    .msg-text { font-size: 0.89rem; line-height: 1.38; word-break: break-word; }
-    .mention-tag { background: rgba(245,158,11,0.22); color: #fbbf24; padding: 1px 5px; border-radius: 5px; font-weight: 700; }
-
-    .msg-reactions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; align-items: center; }
-    .react-pill { background: rgba(11,15,25,0.55); border: 1px solid var(--border); color: #e2e8f0; padding: 2px 7px; border-radius: 12px; font-size: 0.74rem; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
-    .react-pill.reacted { border-color: var(--premier-green); background: rgba(0,179,89,0.22); color: #4ade80; font-weight: 700; }
-    .react-add-btn { background: rgba(255,255,255,0.06); border: 1px dashed var(--border); color: var(--text-muted); padding: 2px 7px; border-radius: 12px; font-size: 0.72rem; cursor: pointer; }
-    .react-picker { display: flex; gap: 6px; background: #0b0f19; border: 1px solid var(--border); padding: 5px 8px; border-radius: 20px; margin-top: 6px; width: fit-content; }
-    .react-choice { background: none; border: none; font-size: 1.05rem; cursor: pointer; }
-
-    .reply-preview-bar { display: none; background: #1a233a; border-top: 1px solid var(--gold); padding: 6px 12px; font-size: 0.78rem; color: #e2e8f0; justify-content: space-between; align-items: center; gap: 8px; }
-    .reply-preview-bar.active { display: flex; }
-    .reply-cancel-btn { background: none; border: none; color: #f87171; font-weight: 800; cursor: pointer; font-size: 0.9rem; }
-    .mention-menu { display: none; position: absolute; bottom: 56px; left: 10px; right: 10px; background: #101624; border: 1px solid var(--gold); border-radius: 10px; max-height: 160px; overflow-y: auto; z-index: 20; box-shadow: 0 -8px 20px rgba(0,0,0,0.6); }
-    .mention-menu.open { display: block; }
-    .mention-item { padding: 9px 12px; font-size: 0.84rem; cursor: pointer; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
-    .mention-item:last-child { border-bottom: none; }
-
-    .typing-bar { min-height: 22px; padding: 3px 14px; font-size: 0.76rem; color: #4ade80; font-style: italic; font-weight: 600; background: rgba(0,179,89,0.06); border-top: 1px solid rgba(38,49,74,0.5); display: none; align-items: center; }
-    .typing-bar.active { display: flex; animation: pulseTyping 1.2s infinite; }
-    @keyframes pulseTyping { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
-
-    .chat-input-area { padding: 8px 10px; border-top: 1px solid var(--border); display: flex; gap: 6px; align-items: center; }
-    .at-btn { background: var(--bg-input); color: #fbbf24; border: 1px solid var(--border); padding: 9px 11px; border-radius: 8px; font-weight: 800; cursor: pointer; font-size: 0.9rem; }
-    .send-btn { background: var(--elephant-blue); color: white; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-
-    .mobile-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #101624; border-top: 1px solid var(--border); display: flex; z-index: 60; }
-    .nav-item { flex: 1; padding: 12px 6px; text-align: center; color: var(--text-muted); font-weight: 700; font-size: 0.82rem; background: none; border: none; cursor: pointer; }
-    .nav-item.active { color: #fff; border-top: 2px solid var(--premier-green); background: rgba(255,255,255,0.03); }
-    .tab-section { display: none; }
-    .tab-section.active { display: block; }
-
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; justify-content: center; align-items: center; z-index: 100; padding: 16px; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; width: 100%; max-width: 340px; }
-    .modal-card h3 { margin-bottom: 10px; }
-    .modal-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
-    .photo-modal-content { position: relative; max-width: 96vw; max-height: 92vh; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .photo-modal-img { max-width: 95vw; max-height: 82vh; border-radius: 12px; border: 2px solid var(--border); object-fit: contain; background: #090d16; }
-    footer { text-align: center; padding: 18px; font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: 20px; }
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,.84); display:none; justify-content:center; align-items:center; z-index:100; padding:14px; }
+    .modal.vis { display:flex; }
+    .mcard { background:var(--card); border:1px solid var(--brd); border-radius:14px; padding:18px; width:100%; max-width:340px; }
+    .comp-card { background:var(--card); border:1px solid var(--brd); border-radius:14px; padding:14px; width:100%; max-width:680px; max-height:92vh; display:flex; flex-direction:column; gap:10px; }
+    .zimg { max-width:95vw; max-height:80vh; border-radius:12px; border:2px solid var(--brd); object-fit:contain; background:#090d16; }
+    footer { text-align:center; padding:16px; font-size:.76rem; color:var(--mut); border-top:1px solid var(--brd); margin-top:18px; }
   </style>
 </head>
 <body>
-
   <header>
-    <div class="brand">
-      ⚽ <span>AngoTips</span>
-      <div id="onlineBadge" class="online-badge">● A ligar...</div>
-    </div>
-    <div>
-      <button id="adminToggleBtn" class="admin-btn">🔒 Admin</button>
-    </div>
+    <div class="brand">⚽ <span>AngoTips</span> <div id="onBadge" class="badge-on">● A ligar...</div></div>
+    <button id="admBtn" class="adm-btn">🔒 Admin</button>
   </header>
 
-  <div id="heroWrapper" class="hero-wrapper">
-    <div class="hero-banner">
-     <img src="bannerr.jpg" alt="Elephant Bet & Premier Bet Angola"
-           onerror="const list=['bannerr.png','bannerr.jpeg','bannerr'];const i=Number(this.dataset.try||0);if(i<list.length){this.dataset.try=i+1;this.src=list[i];}else{this.style.display='none';document.getElementById('bannerFallback').style.display='block';}">
-      <div id="bannerFallback" class="banner-fallback">
-        🖼️ Guarda a tua imagem com o nome <strong>banner.jpg</strong> (ou <strong>banner.png</strong>) na mesma pasta deste arquivo <strong>index.html</strong>.
-      </div>
+  <div id="heroWrap" class="hero-wrap">
+    <div class="hero-box">
+      <img src="banner.jpg" alt="Elephant Bet & Premier Bet Angola"
+           onerror="const a=['banner.png','banner.jpeg','banner','bannerr.jpg'];const i=+this.dataset.i||0;if(i<a.length){this.dataset.i=i+1;this.src=a[i];}else{this.style.display='none';document.getElementById('heroFb').style.display='block';}">
+      <div id="heroFb" class="hero-fb">🖼️ Envia a tua foto do topo para o GitHub com o nome <strong>banner.jpg</strong> (ou <strong>banner.png</strong>).</div>
     </div>
   </div>
 
-  <main class="container">
+  <main class="wrap">
     <div>
-      <div class="desktop-tabs">
-        <button class="desktop-tab-btn active" data-target="secBets">🎫 Apostas</button>
-        <button class="desktop-tab-btn" data-target="secResults">🏆 Vitórias e Perdas</button>
+      <div class="dtabs">
+        <button class="dtab act" data-t="secBets">🎫 Apostas</button>
+        <button class="dtab" data-t="secRes">🏆 Vitórias e Perdas</button>
+        <button class="dtab mix" data-t="secMix">💸 Mixar o Administrador</button>
       </div>
+      <div id="okBar" class="banner-ok">✅ Registo concluído! Os IDs das fichas já estão desbloqueados.</div>
+      <div id="errBar" class="banner-err"></div>
 
-      <div id="unlockToast" class="toast-banner">
-        ✅ Registo concluído! Os IDs das fichas já estão desbloqueados para ti.
-      </div>
-      <div id="errorBanner" class="error-banner"></div>
-
-      <section id="secBets" class="tab-section active">
-        <div id="adminPanel" class="admin-panel">
-          <div class="admin-top-bar">
+      <!-- ABA 1: APOSTAS -->
+      <section id="secBets" class="sec act">
+        <div id="admPanel" class="adm-panel">
+          <div class="adm-top">
             <h3>👑 Painel do Dono</h3>
-            <button type="button" id="hideDeviceBtn" class="hide-device-btn">Esconder Admin deste aparelho</button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="diagBtn" class="mini-lnk">🩺 Testar</button>
+              <button type="button" id="hideAdmBtn" class="mini-lnk">Esconder</button>
+            </div>
+          </div>
+          <div id="diagOut" style="display:none;font-size:.78rem;padding:8px;border-radius:8px;background:var(--bg);margin-bottom:10px;border:1px solid var(--brd);"></div>
+          <div class="subtabs">
+            <button type="button" class="stab act" data-p="pPost">📢 Postar</button>
+            <button type="button" class="stab" data-p="pComp">🧾 Comprovativos (<span id="cComp">0</span>)</button>
+            <button type="button" class="stab" data-p="pOn">👀 Online (<span id="cOn">0</span>)</button>
+            <button type="button" class="stab" data-p="pUsr">👥 Registados (<span id="cUsr">0</span>)</button>
           </div>
 
-          <div class="admin-subtabs">
-            <button type="button" class="admin-subtab active" data-pane="panePost">📢 Postar Ficha</button>
-            <button type="button" class="admin-subtab" data-pane="paneOnline">👀 Online (<span id="countOnlineAdmin">0</span>)</button>
-            <button type="button" class="admin-subtab" data-pane="paneUsers">👥 Registados (<span id="countUsersAdmin">0</span>)</button>
-          </div>
-
-          <div id="panePost" class="admin-subpane active">
-            <form id="betForm" class="form-grid">
-              <div class="form-row">
-                <select id="betHouse" required>
-                  <option value="elephant">Elephant Bet</option>
-                  <option value="premier">Premier Bet</option>
-                </select>
-                <select id="betDay">
-                  <option value="today">📅 Dia: Hoje</option>
-                  <option value="yesterday">📅 Dia: Ontem</option>
-                </select>
+          <div id="pPost" class="spane act">
+            <form id="betForm" class="fgrid">
+              <div class="frow">
+                <select id="bHouse"><option value="elephant">Elephant Bet</option><option value="premier">Premier Bet</option></select>
+                <select id="bDay"><option value="today">📅 Dia: Hoje</option><option value="yesterday">📅 Dia: Ontem</option></select>
               </div>
-              <select id="betStatusInit">
-                <option value="pending">🟡 Estado: Em Curso</option>
-                <option value="won">🟢 Estado: Ganho (Vitória)</option>
-                <option value="lost">🔴 Estado: Perdido (Derrota)</option>
-              </select>
-
-              <input type="file" id="betPhotoInput" accept="image/*" style="display:none;">
-              <button type="button" id="pickPhotoBtn" class="photo-upload-btn">📸 Escolher ou Tirar Foto da Ficha Física</button>
-              <div id="photoPreviewBox" class="photo-preview-box">
-                <img id="photoPreviewImg" src="" alt="Prévia da Ficha">
-                <div><button type="button" id="removePhotoBtn" class="photo-remove-btn">🗑️ Tirar Foto</button></div>
-              </div>
-
-              <input type="text" id="betCode" placeholder="ID da Ficha (ex: EB849201)" required>
-
-              <div class="form-row">
-                <input type="text" id="betTitle" placeholder="Título (opcional)">
-                <input type="text" id="betOdd" placeholder="Odd (opcional)">
-              </div>
-              <textarea id="betDesc" rows="2" placeholder="Observação ou jogos (opcional)"></textarea>
-              <button type="submit" id="publishBetBtn" class="btn-submit">Publicar Ficha Agora</button>
+              <select id="bStat"><option value="pending">🟡 Estado: Em Curso</option><option value="won">🟢 Estado: Ganho (Vitória)</option><option value="lost">🔴 Estado: Perdido (Derrota)</option></select>
+              <input type="file" id="bFile" accept="image/*" style="display:none;">
+              <button type="button" id="pickBtn" class="up-btn">📸 Escolher ou Tirar Foto da Ficha</button>
+              <div id="prevBox" class="prev-box"><img id="prevImg" src="" alt="Prévia"><div><button type="button" id="rmImgBtn" class="rm-btn">🗑️ Remover Foto</button></div></div>
+              <input type="text" id="bCode" placeholder="ID da Ficha (ex: EB849201)" required>
+              <div class="frow"><input type="text" id="bTitle" placeholder="Título (opcional)"><input type="text" id="bOdd" placeholder="Odd (opcional)"></div>
+              <textarea id="bDesc" rows="2" placeholder="Observação ou jogos (opcional)"></textarea>
+              <button type="submit" id="pubBtn" class="btn-pub">Publicar Ficha Agora</button>
             </form>
           </div>
-
-          <div id="paneOnline" class="admin-subpane">
-            <div id="onlineListAdmin" class="live-list"></div>
-          </div>
-
-          <div id="paneUsers" class="admin-subpane">
-            <div id="usersListAdmin" class="live-list"></div>
-          </div>
+          <div id="pComp" class="spane"><div id="compList" class="live-list"></div></div>
+          <div id="pOn" class="spane"><div id="onList" class="live-list"></div></div>
+          <div id="pUsr" class="spane"><div id="usrList" class="live-list"></div></div>
         </div>
 
         <div class="filters">
-          <button class="filter-btn active" data-filter="all">Todas</button>
-          <button class="filter-btn ele" data-filter="elephant">Elephant Bet</button>
-          <button class="filter-btn pre" data-filter="premier">Premier Bet</button>
+          <button class="fbtn act" data-f="all">Todas</button>
+          <button class="fbtn ele" data-f="elephant">Elephant Bet</button>
+          <button class="fbtn pre" data-f="premier">Premier Bet</button>
         </div>
-
-        <div id="betsList" class="bets-list"></div>
+        <div id="betsList" class="list"></div>
       </section>
 
-      <section id="secResults" class="tab-section">
-        <div class="stats-grid">
-          <div class="stat-card green">
-            <div id="statWinsToday" class="stat-num">0</div>
-            <div class="stat-label">🟢 Vitórias Hoje</div>
-          </div>
-          <div class="stat-card gold">
-            <div id="statWinsYesterday" class="stat-num">0</div>
-            <div class="stat-label">🏆 Vitórias Ontem</div>
-          </div>
-          <div class="stat-card red">
-            <div id="statTotalLosses" class="stat-num">0</div>
-            <div class="stat-label">🔴 Total Derrotas</div>
-          </div>
+      <!-- ABA 2: VITÓRIAS E PERDAS -->
+      <section id="secRes" class="sec">
+        <div class="stats">
+          <div class="scard g"><div id="sWT" class="snum">0</div><div class="slbl">🟢 Vitórias Hoje</div></div>
+          <div class="scard y"><div id="sWY" class="snum">0</div><div class="slbl">🏆 Vitórias Ontem</div></div>
+          <div class="scard r"><div id="sTL" class="snum">0</div><div class="slbl">🔴 Total Derrotas</div></div>
         </div>
-
         <div class="filters">
-          <button class="filter-btn res-filter active" data-resfilter="all">Todos</button>
-          <button class="filter-btn res-filter win" data-resfilter="won">🟢 Só Vitórias</button>
-          <button class="filter-btn res-filter loss" data-resfilter="lost">🔴 Só Derrotas</button>
+          <button class="fbtn rf act" data-rf="all">Todos</button>
+          <button class="fbtn rf win" data-rf="won">🟢 Só Vitórias</button>
+          <button class="fbtn rf loss" data-rf="lost">🔴 Só Derrotas</button>
+        </div>
+        <div id="resBox"></div>
+      </section>
+
+      <!-- ABA 3: MIXAR O ADMINISTRADOR -->
+      <section id="secMix" class="sec">
+        <div class="mix-hero">
+          <h2>💸 Mixar o Administrador</h2>
+          <p>Ganhaste com as nossas fichas? Podes agradecer e apoiar o Administrador pelo Multicaixa Express ou por Referência e enviar o teu comprovativo abaixo!</p>
+
+          <div class="pay-box">
+            <div><span class="pay-title">📱 Multicaixa Express</span><div class="pay-val">932557220</div></div>
+            <button type="button" class="cpbtn copy-val" data-v="932557220">Copiar Nº</button>
+          </div>
+
+          <div class="pay-box">
+            <div><span class="pay-title">🏦 Pagamento por Referência • Entidade</span><div class="pay-val">10116</div></div>
+            <button type="button" class="cpbtn copy-val" data-v="10116">Copiar</button>
+          </div>
+
+          <div class="pay-box" style="margin-bottom:0;">
+            <div><span class="pay-title">🏦 Pagamento por Referência • Referência</span><div class="pay-val">932557220</div></div>
+            <button type="button" class="cpbtn copy-val" data-v="932557220">Copiar</button>
+          </div>
         </div>
 
-        <div id="resultsContainer"></div>
+        <div class="mix-form-card">
+          <h3>📄 Enviar Comprovativo</h3>
+          <form id="mixForm" class="fgrid" style="margin-top:10px;">
+            <input type="text" id="mixName" placeholder="Teu Nome ou Apelido" maxlength="25" required>
+            <input type="text" id="mixNote" placeholder="Valor ou Mensagem (opcional, ex: 1000kz - Obrigado!)" maxlength="80">
+            <input type="file" id="mixFile" accept=".pdf,application/pdf,image/*" style="display:none;">
+            <button type="button" id="mixPickBtn" class="up-btn">📄 Selecionar Comprovativo (PDF ou Foto)</button>
+            <div id="mixFilePill" class="file-pill">
+              <span id="mixFileName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+              <button type="button" id="mixRmBtn" style="background:none;border:none;color:#fca5a5;font-weight:800;cursor:pointer;">✕</button>
+            </div>
+            <button type="submit" id="mixSubBtn" class="rbtn">📤 Enviar Comprovativo</button>
+          </form>
+          <div id="mixOk" class="banner-ok" style="margin-top:10px;margin-bottom:0;">✅ Comprovativo enviado! Muito obrigado pelo apoio.</div>
+          <p class="mix-note">🔒 Privacidade: o teu comprovativo vai apenas para o Administrador e será excluído automaticamente 24 horas após ele visualizar.</p>
+        </div>
       </section>
     </div>
 
-    <section id="secChat" class="tab-section">
-      <div id="chatBox" class="chat-box">
-        <div id="registerView" class="register-view">
-          <span class="register-badge">🔒 Acesso Gratuito</span>
+    <!-- CHAT AO VIVO -->
+    <section id="secChat" class="sec">
+      <div id="chatBox" class="chatbox">
+        <div id="regView" class="regview">
+          <span class="rbadge">🔒 Acesso Gratuito</span>
           <h2>Regista-te para Conversar e Ver os IDs</h2>
           <p>Cria a tua conta rápida em 10 segundos para entrar no chat ao vivo e desbloquear todos os IDs das fichas.</p>
-          <form id="registerForm" class="reg-form">
-            <div>
-              <label class="reg-label" for="regName">Teu Nome ou Apelido</label>
-              <input type="text" id="regName" placeholder="Ex: Carlos_Luanda" maxlength="22" required>
-            </div>
-            <div>
-              <label class="reg-label" for="regPhone">Nº de Telemóvel / WhatsApp</label>
-              <input type="tel" id="regPhone" placeholder="Ex: 923 456 789" minlength="6" maxlength="18" required>
-            </div>
-            <button type="submit" class="reg-submit-btn">🔓 Registar e Desbloquear Tudo</button>
+          <form id="regForm" class="fgrid">
+            <input type="text" id="rName" placeholder="Teu Nome (ex: Carlos_Luanda)" maxlength="22" required>
+            <input type="tel" id="rPhone" placeholder="Nº Telemóvel / WhatsApp (ex: 923456789)" minlength="6" maxlength="18" required>
+            <button type="submit" class="rbtn">🔓 Registar e Desbloquear Tudo</button>
           </form>
         </div>
-
-        <div id="chatView" class="chat-view">
-          <div class="chat-header">
+        <div id="chatView" class="cview">
+          <div class="cheader">
             <span>💬 Chat ao Vivo</span>
-            <div class="user-pill">
-              <span id="currentUserDisplay"></span>
-              <button type="button" id="logoutUserBtn" class="logout-mini" title="Sair da conta">Sair</button>
+            <div style="display:flex;align-items:center;gap:6px;font-size:.78rem;color:#93c5fd;">
+              <span id="uDisp"></span>
+              <button type="button" id="outBtn" class="mini-lnk">Sair</button>
             </div>
           </div>
-          <div id="chatMessages" class="chat-messages"></div>
-          <div id="typingBar" class="typing-bar"></div>
-          <div id="replyPreview" class="reply-preview-bar">
-            <span id="replyPreviewText"></span>
-            <button type="button" id="cancelReplyBtn" class="reply-cancel-btn" title="Cancelar">✕</button>
-          </div>
-          <div id="mentionMenu" class="mention-menu"></div>
-          <form id="chatForm" class="chat-input-area">
-            <button type="button" id="atBtn" class="at-btn" title="Mencionar alguém">@</button>
-            <input type="text" id="chatInput" placeholder="Escreve ou usa @ para mencionar..." required autocomplete="off">
-            <button type="submit" class="send-btn">Enviar</button>
+          <div id="cMsgs" class="msgs"></div>
+          <div id="tBar" class="tbar"></div>
+          <div id="rPrev" class="rprev"><span id="rPrevTxt"></span><button type="button" id="rCancel" style="background:none;border:none;color:#f87171;font-weight:800;cursor:pointer;">✕</button></div>
+          <div id="mMenu" class="mmenu"></div>
+          <form id="cForm" class="cinp">
+            <button type="button" id="atBtn" class="atbtn">@</button>
+            <input type="text" id="cInp" placeholder="Escreve ou usa @..." required autocomplete="off">
+            <button type="submit" class="sbtn">Enviar</button>
           </form>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    +18 | Jogue com responsabilidade. Os prognósticos são análises desportivas e não garantem ganhos.
-  </footer>
+  <footer>+18 | Jogue com responsabilidade. Os prognósticos são análises desportivas e não garantem ganhos.</footer>
 
-  <nav class="mobile-nav">
-    <button class="nav-item active" data-target="secBets">🎫 Apostas</button>
-    <button class="nav-item" data-target="secResults">🏆 Vitórias/Perdas</button>
-    <button class="nav-item" data-target="secChat">💬 Conversar</button>
+  <nav class="mnav">
+    <button class="nitem act" data-t="secBets">🎫<br>Apostas</button>
+    <button class="nitem" data-t="secRes">🏆<br>Vitórias/Perdas</button>
+    <button class="nitem" data-t="secMix">💸<br>Mixar</button>
+    <button class="nitem" data-t="secChat">💬<br>Conversar</button>
   </nav>
 
-  <div id="pinModal" class="modal-backdrop">
-    <div class="modal-card">
+  <div id="pinMod" class="modal">
+    <div class="mcard">
       <h3>Acesso do Dono</h3>
-      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">Insere o teu PIN secreto de administrador.</p>
-      <input type="password" id="pinInput" placeholder="PIN secreto">
-      <div class="modal-actions">
-        <button type="button" id="cancelPinBtn" class="mini-btn">Cancelar</button>
-        <button type="button" id="confirmPinBtn" class="copy-btn">Entrar</button>
+      <p style="font-size:.84rem;color:var(--mut);margin-bottom:10px;">Insere o teu PIN secreto.</p>
+      <input type="password" id="pinInp" placeholder="PIN secreto">
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end;">
+        <button type="button" id="pinNo" class="mbtn">Cancelar</button>
+        <button type="button" id="pinOk" class="cpbtn">Entrar</button>
       </div>
     </div>
   </div>
 
-  <div id="photoModal" class="modal-backdrop">
-    <div class="photo-modal-content">
-      <img id="photoModalImg" class="photo-modal-img" src="" alt="Ficha Ampliada">
-      <button type="button" id="closePhotoModalBtn" class="copy-btn" style="background:var(--danger);">✕ Fechar Foto</button>
+  <div id="zoomMod" class="modal">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <img id="zoomImg" class="zimg" src="" alt="Ficha Ampliada">
+      <button type="button" id="zoomClose" class="cpbtn" style="background:var(--red);">✕ Fechar Foto</button>
+    </div>
+  </div>
+
+  <div id="compMod" class="modal">
+    <div class="comp-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong id="compModTit" style="font-size:.95rem;">Comprovativo</strong>
+        <button type="button" id="compClose" class="mbtn" style="color:#fca5a5;">✕ Fechar</button>
+      </div>
+      <div id="compViewBody" style="flex:1;overflow:auto;text-align:center;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="compModExp" class="tm"></span>
+        <a id="compDl" class="cpbtn" style="text-decoration:none;">⬇️ Abrir / Baixar PDF</a>
+      </div>
     </div>
   </div>
 
   <script>
-    function showError(msg) {
-      var b = document.getElementById('errorBanner');
-      if (b) { b.textContent = '⚠️ ' + msg; b.classList.add('show'); }
-    }
-    window.onerror = function(msg) { showError('Erro na página: ' + msg); };
+    const $ = id => document.getElementById(id);
+    const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+    const showErr = msg => { $('errBar').textContent = '⚠️ ' + msg; $('errBar').classList.add('show'); };
+    window.onerror = m => showErr('Erro: ' + m);
 
-    function bootWithFallback() {
-      if (window.supabase && typeof window.supabase.createClient === 'function') {
-        try { startAngoTips(); } catch (e) { showError(e.message); }
-        return;
-      }
-      var s = document.createElement('script');
+    function boot() {
+      if (window.supabase && window.supabase.createClient) { try { runApp(); } catch (e) { showErr(e.message); } return; }
+      const s = document.createElement('script');
       s.src = 'https://unpkg.com/@supabase/supabase-js@2';
-      s.onload = function() { try { startAngoTips(); } catch (e) { showError(e.message); } };
-      s.onerror = function() {
-        document.getElementById('onlineBadge').textContent = '● Sem ligação';
-        showError('Não foi possível ligar ao Supabase. Verifica a tua internet e atualiza a página.');
-      };
+      s.onload = () => { try { runApp(); } catch (e) { showErr(e.message); } };
+      s.onerror = () => { $('onBadge').textContent = '● Sem rede'; showErr('Sem ligação à biblioteca Supabase.'); };
       document.head.appendChild(s);
     }
 
-    function startAngoTips() {
-      const SUPABASE_URL = 'https://bxkrajtovgsozalaofqg.supabase.co';
-      const SUPABASE_KEY = 'sb_publishable_PoI0sslRx_VlW2UsjT3Yiw_L5R8Dk5E';
-      const CHAVE_SECRETA_URL = 'dono2026';
-      const PIN_ADMIN = '9988';
-      const REACTION_EMOJIS = ['🔥', '👍', '💰', '❤️', '😂'];
+    function runApp() {
+      const URL_SB = 'https://bxkrajtovgsozalaofqg.supabase.co';
+      const KEY_SB = 'sb_publishable_PoI0sslRx_VlW2UsjT3Yiw_L5R8Dk5E';
+      const CHAVE = 'dono2026', PIN = '9988', EMOJIS = ['🔥','👍','💰','❤️','😂'];
 
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('acesso') === CHAVE_SECRETA_URL) {
-        localStorage.setItem('angotips_owner_device', 'true');
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-      const isOwnerDevice = localStorage.getItem('angotips_owner_device') === 'true';
-
-      const sb = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_KEY.trim());
-      let roomChannel = null;
-      let isChannelSubscribed = false;
-      let pollingTimer = null;
-
-      const sessKey = sessionStorage.getItem('angotips_sess') || ('u_' + Math.random().toString(36).slice(2, 10));
-      sessionStorage.setItem('angotips_sess', sessKey);
-
-      let bets = [];
-      let messages = [];
-      let onlineUsers = [];
-      let registeredUsersList = [];
-      const typingUsers = new Map();
-      let replyTarget = null;
-      let openPickerMsgId = null;
-      let selectedPhotoDataUrl = '';
-      let lastBetsSig = '';
-      let lastMsgsCount = -1;
-
-      let registeredUser = null;
-      try { registeredUser = JSON.parse(localStorage.getItem('angotips_registered_user')) || null; } catch (_) {}
-      let currentFilter = 'all';
-      let currentResFilter = 'all';
-      let isAdmin = false;
-
-      const betsListEl = document.getElementById('betsList');
-      const resultsContainer = document.getElementById('resultsContainer');
-      const chatMessagesEl = document.getElementById('chatMessages');
-      const typingBar = document.getElementById('typingBar');
-      const adminPanel = document.getElementById('adminPanel');
-      const adminToggleBtn = document.getElementById('adminToggleBtn');
-      const currentUserDisplay = document.getElementById('currentUserDisplay');
-      const heroWrapper = document.getElementById('heroWrapper');
-      const registerView = document.getElementById('registerView');
-      const chatView = document.getElementById('chatView');
-      const chatBox = document.getElementById('chatBox');
-      const logoutUserBtn = document.getElementById('logoutUserBtn');
-      const unlockToast = document.getElementById('unlockToast');
-      const onlineBadge = document.getElementById('onlineBadge');
-      const replyPreview = document.getElementById('replyPreview');
-      const replyPreviewText = document.getElementById('replyPreviewText');
-      const mentionMenu = document.getElementById('mentionMenu');
-      const chatInputEl = document.getElementById('chatInput');
-
-      if (isOwnerDevice) adminToggleBtn.classList.add('visible');
-
-      function getMyDisplayName() {
-        if (isAdmin) return 'Tipster Oficial';
-        return registeredUser ? registeredUser.name : '';
-      }
-
-      function getDateKey(offsetDays = 0) {
-        const d = new Date();
-        d.setDate(d.getDate() + offsetDays);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      }
-
-      function formatDisplayDate(dateKey, hourText) {
-        if (dateKey === getDateKey(0)) return `Hoje, ${hourText}`;
-        if (dateKey === getDateKey(-1)) return `Ontem, ${hourText}`;
-        const p = dateKey.split('-');
-        return `${p[2]}/${p[1]}, ${hourText}`;
-      }
-
-      function getDeviceType() {
-        return /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? '📱 Telemóvel' : '💻 PC';
-      }
-
-      function canSeeContent() {
-        return Boolean(registeredUser) || isAdmin;
-      }
-
-      async function smartPollCheck() {
-        const { data: bMeta } = await sb.from('bets').select('id, status').order('created_at', { ascending: false }).limit(25);
-        if (bMeta) {
-          const sig = bMeta.map(x => `${x.id}:${x.status}`).join('|');
-          if (sig !== lastBetsSig) loadBets();
+      try {
+        if (new URLSearchParams(location.search).get('acesso') === CHAVE) {
+          localStorage.setItem('angotips_owner_device', 'true');
+          history.replaceState({}, document.title, location.pathname);
         }
-        const { count } = await sb.from('chat_messages').select('id', { count: 'exact', head: true });
-        if (typeof count === 'number' && count !== lastMsgsCount) loadMessages();
-        if (isAdmin) loadUsers();
-      }
+      } catch (_) {}
+      if (localStorage.getItem('angotips_owner_device') === 'true') $('admBtn').classList.add('vis');
 
-      function startPollingFallback() {
-        if (pollingTimer) return;
-        if (onlineBadge.textContent.includes('A ligar')) onlineBadge.textContent = '● Online';
-        pollingTimer = setInterval(smartPollCheck, 4500);
+      const sb = window.supabase.createClient(URL_SB, KEY_SB);
+      const sessKey = sessionStorage.getItem('at_sess') || ('u_' + Math.random().toString(36).slice(2, 10));
+      sessionStorage.setItem('at_sess', sessKey);
+
+      let bets = [], msgs = [], onUsers = [], regUsers = [], comps = [], typing = new Map();
+      let replyTo = null, openPick = null, photoUrl = '', mixFileObj = null, lastSig = '', lastMCnt = -1;
+      let regUser = null; try { regUser = JSON.parse(localStorage.getItem('angotips_registered_user')); } catch (_) {}
+      let fHouse = 'all', fRes = 'all', isAdm = false, subOK = false, poll = null;
+
+      const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+      const fmtDay = (k, h) => k === dayKey(0) ? `Hoje, ${h}` : (k === dayKey(-1) ? `Ontem, ${h}` : `${k.split('-')[2]}/${k.split('-')[1]}, ${h}`);
+      const myName = () => isAdm ? 'Tipster Oficial' : (regUser ? regUser.name : '');
+      const canSee = () => Boolean(regUser) || isAdm;
+
+      function doCopy(text, btn, origLabel) {
+        (navigator.clipboard?.writeText(text) || Promise.reject()).catch(() => { const t = mk('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); });
+        btn.textContent = '✔ Copiado!'; btn.classList.add('ok'); setTimeout(() => { btn.textContent = origLabel; btn.classList.remove('ok'); }, 1800);
+      }
+      document.querySelectorAll('.copy-val').forEach(b => { const orig = b.textContent; b.onclick = () => doCopy(b.dataset.v, b, orig); });
+
+      async function purgeExpiredComps() {
+        try { await sb.from('comprovativos').delete().lt('expires_at', new Date().toISOString()); } catch (_) {}
       }
 
       async function loadBets() {
         const { data, error } = await sb.from('bets').select('*').order('created_at', { ascending: false }).limit(25);
-        if (error) { showError('Erro apostas: ' + error.message); return; }
+        if (error) { showErr('Supabase: ' + error.message); return; }
+        $('errBar').classList.remove('show');
         bets = data || [];
-        lastBetsSig = bets.map(x => `${x.id}:${x.status}`).join('|');
-        if (onlineBadge.textContent.includes('A ligar')) onlineBadge.textContent = '● Online';
-        renderBets();
-        renderResults();
+        lastSig = bets.map(x => `${x.id}:${x.status}`).join('|');
+        if ($('onBadge').textContent.includes('ligar')) $('onBadge').textContent = '● Online';
+        renderBets(); renderRes();
       }
 
-      async function loadMessages() {
+      async function loadMsgs() {
         const { data, error } = await sb.from('chat_messages').select('*').order('created_at', { ascending: true }).limit(80);
-        if (error) { showError('Erro chat: ' + error.message); return; }
-        messages = data || [];
-        lastMsgsCount = messages.length;
-        renderChat();
+        if (error) { showErr('Chat: ' + error.message); return; }
+        msgs = data || []; lastMCnt = msgs.length; renderChat();
       }
 
       async function loadUsers() {
-        if (!isAdmin) return;
-        const { data, error } = await sb.from('registered_users').select('*').order('created_at', { ascending: false }).limit(200);
+        if (!isAdm) return;
+        const { data } = await sb.from('registered_users').select('*').order('created_at', { ascending: false }).limit(200);
+        if (data) { regUsers = data; $('cUsr').textContent = regUsers.length; renderUsers(); }
+      }
+
+      async function loadComps() {
+        if (!isAdm) return;
+        await purgeExpiredComps();
+        const { data, error } = await sb.from('comprovativos').select('*').order('created_at', { ascending: false }).limit(60);
         if (!error && data) {
-          registeredUsersList = data;
-          document.getElementById('countUsersAdmin').textContent = registeredUsersList.length;
-          renderUsersAdmin();
+          const now = Date.now();
+          comps = data.filter(c => !c.expires_at || new Date(c.expires_at).getTime() > now);
+          $('cComp').textContent = comps.length;
+          renderComps();
         }
       }
 
-      async function trackPresence() {
-        if (!roomChannel || !isChannelSubscribed) return;
-        const now = new Date();
-        const hour = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-        await roomChannel.track({
-          name: isAdmin ? '👑 Tipster Oficial' : (registeredUser ? registeredUser.name : 'Visitante (Ainda não registado)'),
-          phone: registeredUser ? registeredUser.phone : '',
-          device: getDeviceType(),
-          enteredAt: hour
-        });
+      const ch = sb.channel('angotips_live', { config: { broadcast: { self: false }, presence: { key: sessKey } } });
+      const bcast = (ev, pl) => { if (subOK) ch.send({ type: 'broadcast', event: ev, payload: pl }); };
+      async function track() {
+        if (!subOK) return;
+        const n = new Date(), hr = `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+        await ch.track({ name: isAdm ? '👑 Tipster Oficial' : (regUser ? regUser.name : 'Visitante'), phone: regUser ? regUser.phone : '', dev: /Mobile|Android|iPhone/i.test(navigator.userAgent) ? '📱 Telemóvel' : '💻 PC', hr });
       }
 
-      function renderTypingBar() {
+      function startPoll() {
+        if (poll) return;
+        if ($('onBadge').textContent.includes('ligar')) $('onBadge').textContent = '● Online';
+        poll = setInterval(async () => {
+          const { data } = await sb.from('bets').select('id,status').order('created_at', { ascending: false }).limit(25);
+          if (data && data.map(x => `${x.id}:${x.status}`).join('|') !== lastSig) loadBets();
+          const { count } = await sb.from('chat_messages').select('id', { count: 'exact', head: true });
+          if (typeof count === 'number' && count !== lastMCnt) loadMsgs();
+          if (isAdm) { loadUsers(); loadComps(); }
+        }, 4500);
+      }
+
+      function drawTyping() {
         const now = Date.now();
-        for (const [k, v] of typingUsers.entries()) {
-          if (v.expiresAt <= now) typingUsers.delete(k);
-        }
-        const names = Array.from(typingUsers.values()).map(v => v.name);
-        if (names.length === 0) {
-          typingBar.classList.remove('active');
-          typingBar.textContent = '';
-        } else if (names.length === 1) {
-          typingBar.textContent = `✍️ ${names[0]} está a escrever...`;
-          typingBar.classList.add('active');
-        } else if (names.length === 2) {
-          typingBar.textContent = `✍️ ${names[0]} e ${names[1]} estão a escrever...`;
-          typingBar.classList.add('active');
-        } else {
-          typingBar.textContent = `✍️ ${names.length} pessoas estão a escrever...`;
-          typingBar.classList.add('active');
-        }
+        for (const [k, v] of typing.entries()) if (v.exp <= now) typing.delete(k);
+        const arr = [...typing.values()].map(v => v.name);
+        $('tBar').classList.toggle('vis', arr.length > 0);
+        $('tBar').textContent = arr.length === 1 ? `✍️ ${arr[0]} está a escrever...` : (arr.length === 2 ? `✍️ ${arr[0]} e ${arr[1]} estão a escrever...` : (arr.length > 2 ? `✍️ ${arr.length} pessoas estão a escrever...` : ''));
       }
-      setInterval(renderTypingBar, 800);
+      setInterval(drawTyping, 800);
 
-      function broadcastEvent(eventName, payload) {
-        if (roomChannel && isChannelSubscribed) {
-          roomChannel.send({ type: 'broadcast', event: eventName, payload });
-        }
-      }
-
-      updateAuthUI();
-      loadBets();
-      loadMessages();
-
-      setTimeout(() => { if (!isChannelSubscribed) startPollingFallback(); }, 5000);
-
-      roomChannel = sb.channel('angotips_live', {
-        config: { broadcast: { self: false }, presence: { key: sessKey } }
-      });
-
-      roomChannel
-        .on('presence', { event: 'sync' }, () => {
-          const state = roomChannel.presenceState();
-          const list = [];
-          Object.keys(state).forEach(k => { if (state[k] && state[k][0]) list.push(state[k][0]); });
-          onlineUsers = list;
-          onlineBadge.textContent = `● ${onlineUsers.length} Online`;
-          document.getElementById('countOnlineAdmin').textContent = onlineUsers.length;
-          if (isAdmin) renderOnlineAdmin();
+      ch.on('presence', { event: 'sync' }, () => {
+          const st = ch.presenceState(); onUsers = [];
+          Object.keys(st).forEach(k => { if (st[k] && st[k][0]) onUsers.push(st[k][0]); });
+          $('onBadge').textContent = `● ${onUsers.length} Online`; $('cOn').textContent = onUsers.length;
+          if (isAdm) renderOnline();
         })
-        .on('broadcast', { event: 'typing' }, ({ payload }) => {
-          if (!payload || payload.sessKey === sessKey) return;
-          if (payload.stopped) typingUsers.delete(payload.sessKey);
-          else typingUsers.set(payload.sessKey, { name: payload.name, expiresAt: Date.now() + 3200 });
-          renderTypingBar();
-        })
-        .on('broadcast', { event: 'new_msg' }, ({ payload }) => {
-          if (!payload) return;
-          typingUsers.delete(payload.sessKey);
-          renderTypingBar();
-          if (!messages.some(m => m.id && payload.id && m.id === payload.id)) {
-            messages.push(payload);
-            renderChat();
+        .on('broadcast', { event: 'typing' }, ({ payload: p }) => { if (!p || p.sessKey === sessKey) return; if (p.stop) typing.delete(p.sessKey); else typing.set(p.sessKey, { name: p.name, exp: Date.now() + 3200 }); drawTyping(); })
+        .on('broadcast', { event: 'new_msg' }, ({ payload: p }) => { if (!p) return; typing.delete(p.sessKey); drawTyping(); if (!msgs.some(m => m.id && p.id && m.id === p.id)) { msgs.push(p); renderChat(); } })
+        .on('broadcast', { event: 'react' }, ({ payload: p }) => { if (!p) return; msgs = msgs.map(m => m.id === p.id ? { ...m, reactions: p.reactions } : m); renderChat(); })
+        .on('broadcast', { event: 'sync_c' }, loadMsgs).on('broadcast', { event: 'sync_b' }, loadBets)
+        .on('broadcast', { event: 'sync_u' }, () => { if (isAdm) loadUsers(); })
+        .on('broadcast', { event: 'sync_comp' }, () => { if (isAdm) loadComps(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'bets' }, loadBets)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, loadMsgs)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'registered_users' }, () => { if (isAdm) loadUsers(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'comprovativos' }, () => { if (isAdm) loadComps(); })
+        .subscribe(s => {
+          if (s === 'SUBSCRIBED') { subOK = true; $('onBadge').textContent = '● 1 Online'; track(); }
+          else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') startPoll();
+        });
+      setTimeout(() => { if (!subOK) startPoll(); }, 5000);
+
+      function renderComps() {
+        const el = $('compList'); el.innerHTML = '';
+        if (!comps.length) { el.appendChild(mk('p', 'live-sub', 'Nenhum comprovativo recebido ainda.')); return; }
+        comps.forEach(c => {
+          const row = mk('div', 'live-item'), l = mk('div');
+          const d = new Date(c.created_at), hr = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+          let statusTxt = '🆕 Novo (Por visualizar)';
+          if (c.expires_at) {
+            const leftMs = Math.max(0, new Date(c.expires_at).getTime() - Date.now());
+            const lh = Math.floor(leftMs / 3600000), lm = Math.floor((leftMs % 3600000) / 60000);
+            statusTxt = `👁️ Visto • Exclui em ${lh}h ${lm}m`;
           }
-        })
-        .on('broadcast', { event: 'reaction_update' }, ({ payload }) => {
-          if (!payload) return;
-          messages = messages.map(m => m.id === payload.id ? { ...m, reactions: payload.reactions } : m);
-          renderChat();
-        })
-        .on('broadcast', { event: 'sync_chat' }, () => loadMessages())
-        .on('broadcast', { event: 'sync_bets' }, () => loadBets())
-        .on('broadcast', { event: 'sync_users' }, () => { if (isAdmin) loadUsers(); })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'bets' }, () => loadBets())
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, () => loadMessages())
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'registered_users' }, () => { if (isAdmin) loadUsers(); })
-        .subscribe((status) => {
-          if (status === 'SUBSCRIBED') {
-            isChannelSubscribed = true;
-            onlineBadge.textContent = '● 1 Online';
-            trackPresence();
-          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-            startPollingFallback();
-          }
-        });
-      function renderOnlineAdmin() {
-        const el = document.getElementById('onlineListAdmin');
-        el.innerHTML = '';
-        if (onlineUsers.length === 0) {
-          el.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">Ninguém online neste segundo.</p>';
-          return;
-        }
-        onlineUsers.forEach(u => {
-          const row = document.createElement('div');
-          row.className = 'live-item';
-          const left = document.createElement('div');
-          const nameDiv = document.createElement('div');
-          nameDiv.style.fontWeight = '700';
-          nameDiv.textContent = u.name;
-          const subDiv = document.createElement('div');
-          subDiv.className = 'live-item-sub';
-          subDiv.textContent = `${u.device} • Entrou às ${u.enteredAt}${u.phone ? ' • 📞 ' + u.phone : ''}`;
-          left.append(nameDiv, subDiv);
-          const dot = document.createElement('span');
-          dot.style.cssText = 'color:#4ade80;font-size:0.78rem;font-weight:700;';
-          dot.textContent = '● Online';
-          row.append(left, dot);
-          el.appendChild(row);
+          const tit = mk('div', '', `🧾 ${c.sender_name}${c.note ? ' — ' + c.note : ''}`); tit.style.fontWeight = '700';
+          l.append(tit, mk('div', 'live-sub', `${c.file_name} • ${hr} • ${statusTxt}`));
+          const r = mk('div', ''); r.style.cssText = 'display:flex;gap:5px;';
+          const vb = mk('button', 'cpbtn', '👁️ Ver'); vb.style.padding = '5px 9px';
+          vb.onclick = () => openComp(c);
+          const db = mk('button', 'mbtn', '🗑️'); db.style.color = '#f87171';
+          db.onclick = async () => { await sb.from('comprovativos').delete().eq('id', c.id); loadComps(); };
+          r.append(vb, db); row.append(l, r); el.appendChild(row);
         });
       }
 
-      function renderUsersAdmin() {
-        const el = document.getElementById('usersListAdmin');
-        el.innerHTML = '';
-        if (registeredUsersList.length === 0) {
-          el.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">Ainda ninguém se registou.</p>';
-          return;
+      async function openComp(c) {
+        let expAt = c.expires_at;
+        if (!c.viewed_at) {
+          const nowIso = new Date().toISOString();
+          expAt = new Date(Date.now() + 86400000).toISOString();
+          await sb.from('comprovativos').update({ viewed_at: nowIso, expires_at: expAt }).eq('id', c.id);
+          loadComps();
         }
-        registeredUsersList.forEach(u => {
-          const row = document.createElement('div');
-          row.className = 'live-item';
-          const left = document.createElement('div');
-          const nameDiv = document.createElement('div');
-          nameDiv.style.fontWeight = '700';
-          nameDiv.textContent = `👤 ${u.name}`;
-          const d = u.created_at ? new Date(u.created_at) : new Date();
-          const dtStr = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-          const subDiv = document.createElement('div');
-          subDiv.className = 'live-item-sub';
-          subDiv.textContent = `📞 ${u.phone} • ${dtStr}`;
-          left.append(nameDiv, subDiv);
-          const digits = String(u.phone || '').replace(/\D/g, '');
-          const wa = document.createElement('a');
-          wa.className = 'wa-link';
-          wa.href = `https://wa.me/${digits.length === 9 ? '244' + digits : digits}`;
-          wa.target = '_blank';
-          wa.rel = 'noopener noreferrer';
-          wa.textContent = 'WhatsApp';
-          row.append(left, wa);
-          el.appendChild(row);
-        });
-      }
-
-      const betPhotoInput = document.getElementById('betPhotoInput');
-      const pickPhotoBtn = document.getElementById('pickPhotoBtn');
-      const photoPreviewBox = document.getElementById('photoPreviewBox');
-      const photoPreviewImg = document.getElementById('photoPreviewImg');
-      const removePhotoBtn = document.getElementById('removePhotoBtn');
-      const photoModal = document.getElementById('photoModal');
-      const photoModalImg = document.getElementById('photoModalImg');
-
-      function compressImageFile(file, maxWidth = 900, quality = 0.72) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onerror = () => reject(new Error('Erro ao ler a foto.'));
-          reader.onload = (ev) => {
-            const img = new Image();
-            img.onerror = () => reject(new Error('Formato de imagem inválido.'));
-            img.onload = () => {
-              let w = img.width;
-              let h = img.height;
-              if (w > maxWidth) {
-                h = Math.round((h * maxWidth) / w);
-                w = maxWidth;
-              }
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
-              resolve(canvas.toDataURL('image/jpeg', quality));
-            };
-            img.src = ev.target.result;
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-
-      pickPhotoBtn.onclick = () => betPhotoInput.click();
-
-      betPhotoInput.addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        pickPhotoBtn.textContent = '⏳ A preparar foto...';
-        try {
-          selectedPhotoDataUrl = await compressImageFile(file, 900, 0.72);
-          photoPreviewImg.src = selectedPhotoDataUrl;
-          photoPreviewBox.classList.add('show');
-          pickPhotoBtn.textContent = '📸 Trocar Foto da Ficha';
-        } catch (err) {
-          alert(err.message);
-          pickPhotoBtn.textContent = '📸 Escolher ou Tirar Foto da Ficha Física';
-        }
-      });
-
-      removePhotoBtn.onclick = () => {
-        selectedPhotoDataUrl = '';
-        betPhotoInput.value = '';
-        photoPreviewImg.src = '';
-        photoPreviewBox.classList.remove('show');
-        pickPhotoBtn.textContent = '📸 Escolher ou Tirar Foto da Ficha Física';
-      };
-
-      function openPhotoZoom(src) {
-        photoModalImg.src = src;
-        photoModal.classList.add('open');
-      }
-      document.getElementById('closePhotoModalBtn').onclick = () => photoModal.classList.remove('open');
-      photoModal.onclick = (e) => { if (e.target === photoModal) photoModal.classList.remove('open'); };
-
-      function switchLeftOrMobileTab(targetId) {
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.target === targetId));
-        if (targetId === 'secBets' || targetId === 'secResults') {
-          document.querySelectorAll('.desktop-tab-btn').forEach(d => d.classList.toggle('active', d.dataset.target === targetId));
-        }
-        document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
-        document.getElementById(targetId).classList.add('active');
-        if (targetId === 'secChat') {
-          heroWrapper.classList.add('hide-mobile');
-          chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+        $('compModTit').textContent = `🧾 ${c.sender_name}${c.note ? ' (' + c.note + ')' : ''}`;
+        const body = $('compViewBody'); body.innerHTML = '';
+        const isPdf = (c.file_type || '').includes('pdf') || (c.file_name || '').toLowerCase().endsWith('.pdf');
+        if (isPdf) {
+          const fr = mk('iframe'); fr.src = c.file_data;
+          fr.style.cssText = 'width:100%;height:60vh;border:none;border-radius:8px;background:#fff;';
+          body.appendChild(fr);
+          $('compDl').textContent = '⬇️ Baixar / Abrir PDF';
         } else {
-          heroWrapper.classList.remove('hide-mobile');
+          const im = mk('img', 'zimg'); im.src = c.file_data; im.style.maxHeight = '65vh';
+          body.appendChild(im);
+          $('compDl').textContent = '⬇️ Baixar Foto';
         }
+        $('compDl').href = c.file_data; $('compDl').download = c.file_name || 'comprovativo';
+        const leftMs = Math.max(0, new Date(expAt).getTime() - Date.now());
+        $('compModExp').textContent = `⏳ Será excluído automaticamente em ${Math.floor(leftMs / 3600000)}h ${Math.floor((leftMs % 3600000) / 60000)}m`;
+        $('compMod').classList.add('vis');
+      }
+      $('compClose').onclick = () => { $('compMod').classList.remove('vis'); $('compViewBody').innerHTML = ''; };
+
+      function renderOnline() {
+        const el = $('onList'); el.innerHTML = '';
+        if (!onUsers.length) { el.appendChild(mk('p', 'live-sub', 'Ninguém online agora.')); return; }
+        onUsers.forEach(u => {
+          const row = mk('div', 'live-item'), l = mk('div');
+          l.append(mk('div', '', u.name), mk('div', 'live-sub', `${u.dev} • ${u.hr}${u.phone ? ' • 📞 ' + u.phone : ''}`));
+          l.firstChild.style.fontWeight = '700';
+          const d = mk('span', '', '● Online'); d.style.cssText = 'color:#4ade80;font-weight:700;';
+          row.append(l, d); el.appendChild(row);
+        });
       }
 
-      function goToRegister() {
-        switchLeftOrMobileTab('secChat');
-        chatBox.classList.add('highlight-reg');
-        setTimeout(() => chatBox.classList.remove('highlight-reg'), 2000);
-        const regName = document.getElementById('regName');
-        if (regName) regName.focus();
+      function renderUsers() {
+        const el = $('usrList'); el.innerHTML = '';
+        if (!regUsers.length) { el.appendChild(mk('p', 'live-sub', 'Sem registos ainda.')); return; }
+        regUsers.forEach(u => {
+          const row = mk('div', 'live-item'), l = mk('div');
+          l.append(mk('div', '', `👤 ${u.name}`), mk('div', 'live-sub', `📞 ${u.phone}`));
+          l.firstChild.style.fontWeight = '700';
+          const dig = String(u.phone || '').replace(/\D/g, ''), wa = mk('a', 'wa-lnk', 'WhatsApp');
+          wa.href = `https://wa.me/${dig.length === 9 ? '244' + dig : dig}`; wa.target = '_blank'; wa.rel = 'noopener';
+          row.append(l, wa); el.appendChild(row);
+        });
       }
 
-      function createBetCard(bet) {
-        const unlocked = canSeeContent();
-        const card = document.createElement('div');
-        card.className = `bet-card ${bet.house}`;
-
-        const header = document.createElement('div');
-        header.className = 'bet-header';
-        const houseBadge = document.createElement('span');
-        houseBadge.className = `house-badge ${bet.house}`;
-        houseBadge.textContent = bet.house === 'elephant' ? 'Elephant Bet' : 'Premier Bet';
-
-        const statusBadge = document.createElement('span');
-        const statusMap = { pending: { cls: 'status-pending', label: '🟡 Em Curso' }, won: { cls: 'status-won', label: '🟢 Ganho' }, lost: { cls: 'status-lost', label: '🔴 Perdido' } };
-        const st = statusMap[bet.status] || statusMap.pending;
-        statusBadge.className = `status-badge ${st.cls}`;
-        statusBadge.textContent = st.label;
-        header.append(houseBadge, statusBadge);
-        card.appendChild(header);
-
-        if (bet.title) {
-          const title = document.createElement('div');
-          title.className = 'bet-title';
-          title.textContent = bet.title;
-          card.appendChild(title);
+      function makeCard(b) {
+        const ul = canSee(), card = mk('div', `card ${b.house}`);
+        const hd = mk('div', 'chead'), smap = { pending: ['st-p','🟡 Em Curso'], won: ['st-w','🟢 Ganho'], lost: ['st-l','🔴 Perdido'] }[b.status] || ['st-p','🟡 Em Curso'];
+        hd.append(mk('span', `hbadge ${b.house}`, b.house === 'elephant' ? 'Elephant Bet' : 'Premier Bet'), mk('span', `sbadge ${smap[0]}`, smap[1]));
+        card.appendChild(hd);
+        if (b.title) card.appendChild(mk('div', 'ctitle', b.title));
+        if (b.descr) card.appendChild(mk('div', 'cdesc', b.descr));
+        if (b.photo_url) {
+          const pw = mk('div', 'pwrap'), img = mk('img');
+          img.src = b.photo_url; img.alt = 'Foto da Ficha';
+          pw.onclick = () => { $('zoomImg').src = b.photo_url; $('zoomMod').classList.add('vis'); };
+          pw.append(img, mk('span', 'zhint', '🔍 Tocar p/ ampliar'));
+          card.appendChild(pw);
         }
-
-        if (bet.descr) {
-          const desc = document.createElement('div');
-          desc.className = 'bet-desc';
-          desc.textContent = bet.descr;
-          card.appendChild(desc);
-        }
-
-        if (bet.photo_url) {
-          const photoWrap = document.createElement('div');
-          photoWrap.className = 'bet-photo-wrap';
-          photoWrap.onclick = () => openPhotoZoom(bet.photo_url);
-
-          const img = document.createElement('img');
-          img.className = 'bet-photo';
-          img.src = bet.photo_url;
-          img.alt = 'Foto da Ficha';
-
-          const hint = document.createElement('span');
-          hint.className = 'photo-zoom-hint';
-          hint.textContent = '🔍 Tocar p/ ampliar';
-
-          photoWrap.append(img, hint);
-          card.appendChild(photoWrap);
-        }
-
-        const meta = document.createElement('div');
-        meta.className = 'bet-meta';
-        if (bet.odd) {
-          const odd = document.createElement('span');
-          odd.className = 'odd-box';
-          odd.textContent = `Odd: ${bet.odd}`;
-          meta.appendChild(odd);
-        } else {
-          meta.appendChild(document.createElement('span'));
-        }
-        const time = document.createElement('span');
-        time.className = 'time-text';
-        time.textContent = formatDisplayDate(bet.date_key || getDateKey(0), bet.hour_text || '12:00');
-        meta.appendChild(time);
+        const meta = mk('div', 'cmeta');
+        meta.append(b.odd ? mk('span', 'odd', `Odd: ${b.odd}`) : mk('span'), mk('span', 'tm', fmtDay(b.date_key || dayKey(0), b.hour_text || '12:00')));
         card.appendChild(meta);
 
-        const codeBox = document.createElement('div');
-        codeBox.className = 'code-box';
-
-        const codeLeft = document.createElement('div');
-        codeLeft.className = 'code-left';
-        const codeLabel = document.createElement('span');
-        codeLabel.className = 'code-label';
-        codeLabel.textContent = 'ID da Ficha';
-        const codeText = document.createElement('span');
-
-        if (unlocked) {
-          codeText.className = 'code-text';
-          codeText.textContent = bet.code;
-          codeLeft.append(codeLabel, codeText);
-
-          const copyBtn = document.createElement('button');
-          copyBtn.className = 'copy-btn';
-          copyBtn.textContent = 'Copiar ID';
-          copyBtn.onclick = () => copyBetCode(bet.code, copyBtn);
-
-          codeBox.append(codeLeft, copyBtn);
+        const cbox = mk('div', 'cbox'), cleft = mk('div');
+        cleft.append(mk('span', 'clbl', 'ID da Ficha'), mk('span', ul ? 'ctxt' : 'ctxt blur', ul ? b.code : 'XX-849201'));
+        if (ul) {
+          const btn = mk('button', 'cpbtn', 'Copiar ID');
+          btn.onclick = () => doCopy(b.code, btn, 'Copiar ID');
+          cbox.append(cleft, btn);
         } else {
-          codeText.className = 'code-text blurred';
-          codeText.textContent = 'XX-849201';
-          codeLeft.append(codeLabel, codeText);
-
-          const unlockBtn = document.createElement('button');
-          unlockBtn.className = 'unlock-btn';
-          unlockBtn.textContent = '🔒 Registar p/ Ver';
-          unlockBtn.onclick = goToRegister;
-
-          codeBox.append(codeLeft, unlockBtn);
+          const btn = mk('button', 'ulbtn', '🔒 Registar p/ Ver');
+          btn.onclick = () => { goTab('secChat'); $('chatBox').classList.add('hl'); setTimeout(() => $('chatBox').classList.remove('hl'), 2000); $('rName').focus(); };
+          cbox.append(cleft, btn);
         }
-        card.appendChild(codeBox);
+        card.appendChild(cbox);
 
-        if (isAdmin) {
-          const actions = document.createElement('div');
-          actions.className = 'admin-actions';
-          const mk = (txt, fn, col) => {
-            const b = document.createElement('button');
-            b.className = 'mini-btn';
-            if (col) b.style.color = col;
-            b.textContent = txt;
-            b.onclick = fn;
-            return b;
-          };
-          actions.append(
-            mk('🟢 Ganho', () => updateStatus(bet.id, 'won')),
-            mk('🔴 Perdido', () => updateStatus(bet.id, 'lost')),
-            mk('🟡 Em Curso', () => updateStatus(bet.id, 'pending')),
-            mk('🗑️ Apagar', () => deleteBet(bet.id), '#f87171')
-          );
-          card.appendChild(actions);
+        if (isAdm) {
+          const acts = mk('div', 'aacts');
+          const ab = (t, fn, col) => { const x = mk('button', 'mbtn', t); if (col) x.style.color = col; x.onclick = fn; return x; };
+          acts.append(ab('🟢 Ganho', () => setStat(b.id, 'won')), ab('🔴 Perdido', () => setStat(b.id, 'lost')), ab('🟡 Em Curso', () => setStat(b.id, 'pending')), ab('🗑️ Apagar', () => delBet(b.id), '#f87171'));
+          card.appendChild(acts);
         }
         return card;
       }
 
+      async function setStat(id, status) { const { error } = await sb.from('bets').update({ status }).eq('id', id); if (error) alert(error.message); else { bcast('sync_b', {}); loadBets(); } }
+      async function delBet(id) { const { error } = await sb.from('bets').delete().eq('id', id); if (error) alert(error.message); else { bcast('sync_b', {}); loadBets(); } }
+
       function renderBets() {
-        betsListEl.innerHTML = '';
-        const filtered = currentFilter === 'all' ? bets : bets.filter(b => b.house === currentFilter);
-        if (filtered.length === 0) {
-          const empty = document.createElement('p');
-          empty.style.cssText = 'color:var(--text-muted);text-align:center;padding:30px 0;';
-          empty.textContent = 'Ainda não há fichas publicadas.';
-          betsListEl.appendChild(empty);
-          return;
-        }
-        filtered.forEach(bet => betsListEl.appendChild(createBetCard(bet)));
+        const box = $('betsList'); box.innerHTML = '';
+        const arr = fHouse === 'all' ? bets : bets.filter(b => b.house === fHouse);
+        if (!arr.length) { const p = mk('p', '', 'Ainda não há fichas publicadas.'); p.style.cssText = 'color:var(--mut);text-align:center;padding:28px 0;'; box.appendChild(p); return; }
+        arr.forEach(b => box.appendChild(makeCard(b)));
       }
 
-      function renderResults() {
-        const todayKey = getDateKey(0);
-        const yesterdayKey = getDateKey(-1);
-        const finishedBets = bets.filter(b => b.status === 'won' || b.status === 'lost');
-
-        document.getElementById('statWinsToday').textContent = finishedBets.filter(b => b.status === 'won' && b.date_key === todayKey).length;
-        document.getElementById('statWinsYesterday').textContent = finishedBets.filter(b => b.status === 'won' && b.date_key === yesterdayKey).length;
-        document.getElementById('statTotalLosses').textContent = finishedBets.filter(b => b.status === 'lost').length;
-
-        const filtered = currentResFilter === 'all' ? finishedBets : finishedBets.filter(b => b.status === currentResFilter);
-        resultsContainer.innerHTML = '';
-
-        function renderGroup(label, items) {
-          const group = document.createElement('div');
-          group.className = 'day-group';
-          const titleEl = document.createElement('div');
-          titleEl.className = 'day-title';
-          const spanText = document.createElement('span');
-          spanText.textContent = label;
-          const spanCount = document.createElement('span');
-          spanCount.className = 'day-count';
-          spanCount.textContent = `${items.filter(i => i.status === 'won').length} Vitória(s) • ${items.filter(i => i.status === 'lost').length} Derrota(s)`;
-          titleEl.append(spanText, spanCount);
-          group.appendChild(titleEl);
-          if (items.length === 0) {
-            const p = document.createElement('p');
-            p.style.cssText = 'color:var(--text-muted);font-size:0.85rem;padding:10px 0;';
-            p.textContent = 'Nenhum registo neste filtro.';
-            group.appendChild(p);
-          } else {
-            const list = document.createElement('div');
-            list.className = 'bets-list';
-            items.forEach(item => list.appendChild(createBetCard(item)));
-            group.appendChild(list);
-          }
-          resultsContainer.appendChild(group);
-        }
-
-        renderGroup('📅 Resultados de Hoje', filtered.filter(b => b.date_key === todayKey));
-        renderGroup('📅 Resultados de Ontem', filtered.filter(b => b.date_key === yesterdayKey));
-        const older = filtered.filter(b => b.date_key !== todayKey && b.date_key !== yesterdayKey);
-        if (older.length > 0) renderGroup('📁 Dias Anteriores', older);
+      function renderRes() {
+        const tk = dayKey(0), yk = dayKey(-1), fin = bets.filter(b => b.status === 'won' || b.status === 'lost');
+        $('sWT').textContent = fin.filter(b => b.status === 'won' && b.date_key === tk).length;
+        $('sWY').textContent = fin.filter(b => b.status === 'won' && b.date_key === yk).length;
+        $('sTL').textContent = fin.filter(b => b.status === 'lost').length;
+        const arr = fRes === 'all' ? fin : fin.filter(b => b.status === fRes), box = $('resBox'); box.innerHTML = '';
+        const grp = (lbl, items) => {
+          const g = mk('div', 'dgrp'), t = mk('div', 'dtit');
+          t.append(mk('span', '', lbl), mk('span', 'tm', `${items.filter(i=>i.status==='won').length}V • ${items.filter(i=>i.status==='lost').length}D`));
+          g.appendChild(t);
+          if (!items.length) g.appendChild(mk('p', 'live-sub', 'Nenhum registo neste filtro.'));
+          else { const l = mk('div', 'list'); items.forEach(i => l.appendChild(makeCard(i))); g.appendChild(l); }
+          box.appendChild(g);
+        };
+        grp('📅 Resultados de Hoje', arr.filter(b => b.date_key === tk));
+        grp('📅 Resultados de Ontem', arr.filter(b => b.date_key === yk));
+        const old = arr.filter(b => b.date_key !== tk && b.date_key !== yk);
+        if (old.length) grp('📁 Dias Anteriores', old);
       }
 
-      function updateAuthUI() {
-        if (canSeeContent()) {
-          registerView.classList.add('hidden');
-          chatView.classList.add('visible');
-          if (isAdmin) {
-            currentUserDisplay.textContent = '👑 Tipster Oficial';
-            logoutUserBtn.style.display = 'none';
-          } else {
-            currentUserDisplay.textContent = `👤 ${registeredUser.name}`;
-            logoutUserBtn.style.display = 'inline-block';
-          }
-        } else {
-          registerView.classList.remove('hidden');
-          chatView.classList.remove('visible');
-        }
-        trackPresence();
-        renderBets();
-        renderResults();
-        renderChat();
+      function syncUI() {
+        const ok = canSee();
+        $('regView').classList.toggle('hid', ok); $('chatView').classList.toggle('vis', ok);
+        if (ok) { $('uDisp').textContent = isAdm ? '👑 Tipster Oficial' : `👤 ${regUser.name}`; $('outBtn').style.display = isAdm ? 'none' : 'inline-block'; if (regUser && !$('mixName').value) $('mixName').value = regUser.name; }
+        track(); renderBets(); renderRes(); renderChat();
       }
 
-      function copyBetCode(code, btn) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code).catch(() => fallbackCopy(code));
-        } else {
-          fallbackCopy(code);
-        }
-        btn.textContent = '✔ Copiado!';
-        btn.classList.add('copied');
-        setTimeout(() => { btn.textContent = 'Copiar ID'; btn.classList.remove('copied'); }, 2000);
+      function goTab(id) {
+        document.querySelectorAll('.nitem').forEach(b => b.classList.toggle('act', b.dataset.t === id));
+        if (id !== 'secChat') document.querySelectorAll('.dtab').forEach(b => b.classList.toggle('act', b.dataset.t === id));
+        document.querySelectorAll('.sec').forEach(s => s.classList.remove('act'));
+        $(id).classList.add('act');
+        $('heroWrap').classList.toggle('hide-mob', id === 'secChat');
+        if (id === 'secChat') $('cMsgs').scrollTop = $('cMsgs').scrollHeight;
       }
 
-      function fallbackCopy(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
+      function compressImg(file) {
+        return new Promise((res, rej) => {
+          const rd = new FileReader(); rd.onerror = rej;
+          rd.onload = ev => {
+            const im = new Image(); im.onerror = rej;
+            im.onload = () => { let w = im.width, h = im.height; if (w > 900) { h = Math.round(h * 900 / w); w = 900; } const cv = mk('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h); res(cv.toDataURL('image/jpeg', 0.72)); };
+            im.src = ev.target.result;
+          }; rd.readAsDataURL(file);
+        });
       }
 
-      async function updateStatus(id, status) {
-        const { error } = await sb.from('bets').update({ status }).eq('id', id);
-        if (error) return alert('Erro ao atualizar: ' + error.message);
-        broadcastEvent('sync_bets', {});
-        loadBets();
-      }
+      $('pickBtn').onclick = () => $('bFile').click();
+      $('bFile').onchange = async e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        $('pickBtn').textContent = '⏳ A comprimir foto...';
+        try { photoUrl = await compressImg(f); $('prevImg').src = photoUrl; $('prevBox').classList.add('vis'); $('pickBtn').textContent = '📸 Trocar Foto da Ficha'; }
+        catch { alert('Erro ao ler a imagem.'); $('pickBtn').textContent = '📸 Escolher ou Tirar Foto da Ficha'; }
+      };
+      $('rmImgBtn').onclick = () => { photoUrl = ''; $('bFile').value = ''; $('prevImg').src = ''; $('prevBox').classList.remove('vis'); $('pickBtn').textContent = '📸 Escolher ou Tirar Foto da Ficha'; };
+      $('zoomClose').onclick = () => $('zoomMod').classList.remove('vis');
+      $('zoomMod').onclick = e => { if (e.target === $('zoomMod')) $('zoomMod').classList.remove('vis'); };
 
-      async function deleteBet(id) {
-        const { error } = await sb.from('bets').delete().eq('id', id);
-        if (error) return alert('Erro ao apagar: ' + error.message);
-        broadcastEvent('sync_bets', {});
-        loadBets();
-      }
+      // Envio de Comprovativo (Mixar o Administrador)
+      $('mixPickBtn').onclick = () => $('mixFile').click();
+      $('mixFile').onchange = async e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        if (f.size > 2.5 * 1024 * 1024 && f.type.includes('pdf')) { alert('O PDF é muito grande (máx 2.5 MB).'); $('mixFile').value = ''; return; }
+        $('mixPickBtn').textContent = '⏳ A carregar ficheiro...';
+        try {
+          let dataUrl = '';
+          if (f.type.startsWith('image/')) dataUrl = await compressImg(f);
+          else dataUrl = await new Promise((res, rej) => { const rd = new FileReader(); rd.onload = ev => res(ev.target.result); rd.onerror = rej; rd.readAsDataURL(f); });
+          mixFileObj = { name: f.name, type: f.type || 'application/pdf', data: dataUrl };
+          $('mixFileName').textContent = (mixFileObj.type.includes('pdf') ? '📄 ' : '🖼️ ') + f.name;
+          $('mixFilePill').classList.add('vis');
+          $('mixPickBtn').textContent = '📄 Trocar Comprovativo';
+        } catch { alert('Erro ao ler o comprovativo.'); $('mixPickBtn').textContent = '📄 Selecionar Comprovativo (PDF ou Foto)'; }
+      };
+      $('mixRmBtn').onclick = () => { mixFileObj = null; $('mixFile').value = ''; $('mixFilePill').classList.remove('vis'); $('mixPickBtn').textContent = '📄 Selecionar Comprovativo (PDF ou Foto)'; };
 
-      document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      $('mixForm').onsubmit = async e => {
         e.preventDefault();
-        const name = document.getElementById('regName').value.trim();
-        const phone = document.getElementById('regPhone').value.trim();
-        if (!name || !phone) return;
+        if (!mixFileObj) { alert('Por favor, seleciona o teu comprovativo (PDF ou foto) primeiro!'); return; }
+        const btn = $('mixSubBtn'); btn.disabled = true; btn.textContent = '⏳ A enviar...';
+        const { error } = await sb.from('comprovativos').insert({
+          sender_name: $('mixName').value.trim(),
+          note: $('mixNote').value.trim(),
+          file_name: mixFileObj.name,
+          file_type: mixFileObj.type,
+          file_data: mixFileObj.data
+        });
+        btn.disabled = false; btn.textContent = '📤 Enviar Comprovativo';
+        if (error) { alert('Erro ao enviar comprovativo: ' + error.message); return; }
+        e.target.reset(); $('mixRmBtn').click();
+        if (regUser) $('mixName').value = regUser.name;
+        $('mixOk').classList.add('show'); setTimeout(() => $('mixOk').classList.remove('show'), 6000);
+        bcast('sync_comp', {});
+        if (isAdm) loadComps();
+      };
 
+      $('betForm').onsubmit = async e => {
+        e.preventDefault();
+        const house = $('bHouse').value, code = $('bCode').value.trim().toUpperCase(), title = $('bTitle').value.trim(), odd = $('bOdd').value.trim(), descr = $('bDesc').value.trim();
+        if (!photoUrl && !descr && !title) { alert('Escolhe uma foto da ficha ou escreve uma descrição!'); return; }
+        const n = new Date(), hr = `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+        const obj = { house, odd, title: title || (house === 'elephant' ? 'Ficha Elephant Bet' : 'Ficha Premier Bet'), descr, code, status: $('bStat').value, date_key: $('bDay').value === 'yesterday' ? dayKey(-1) : dayKey(0), hour_text: hr, photo_url: photoUrl || null };
+        $('pubBtn').disabled = true; $('pubBtn').textContent = '⏳ A publicar...';
+        let { error } = await sb.from('bets').insert(obj);
+        if (error && !photoUrl && error.message.includes('photo_url')) { delete obj.photo_url; ({ error } = await sb.from('bets').insert(obj)); }
+        $('pubBtn').disabled = false; $('pubBtn').textContent = 'Publicar Ficha Agora';
+        if (error) alert('Erro: ' + error.message);
+        else { e.target.reset(); $('rmImgBtn').click(); bcast('sync_b', {}); loadBets(); }
+      };
+
+      $('regForm').onsubmit = async e => {
+        e.preventDefault();
+        const name = $('rName').value.trim(), phone = $('rPhone').value.trim();
         const { error } = await sb.from('registered_users').upsert({ name, phone }, { onConflict: 'phone' });
         if (error) { alert('Erro no registo: ' + error.message); return; }
+        regUser = { name, phone }; localStorage.setItem('angotips_registered_user', JSON.stringify(regUser));
+        bcast('sync_u', {}); $('okBar').classList.add('show'); setTimeout(() => $('okBar').classList.remove('show'), 4500); syncUI();
+      };
+      $('outBtn').onclick = () => { localStorage.removeItem('angotips_registered_user'); regUser = null; syncUI(); };
 
-        registeredUser = { name, phone };
-        localStorage.setItem('angotips_registered_user', JSON.stringify(registeredUser));
-        broadcastEvent('sync_users', {});
-
-        unlockToast.classList.add('show');
-        setTimeout(() => unlockToast.classList.remove('show'), 5000);
-        updateAuthUI();
-      });
-
-      logoutUserBtn.onclick = () => {
-        localStorage.removeItem('angotips_registered_user');
-        registeredUser = null;
-        updateAuthUI();
+      $('admBtn').onclick = () => { if (isAdm) { isAdm = false; $('admPanel').classList.remove('vis'); $('admBtn').classList.remove('act'); $('admBtn').textContent = '🔒 Admin'; syncUI(); } else { $('pinInp').value = ''; $('pinMod').classList.add('vis'); $('pinInp').focus(); } };
+      $('pinNo').onclick = () => $('pinMod').classList.remove('vis');
+      $('pinOk').onclick = () => { if ($('pinInp').value === PIN) { isAdm = true; $('pinMod').classList.remove('vis'); $('admPanel').classList.add('vis'); $('admBtn').classList.add('act'); $('admBtn').textContent = '🔓 Sair Admin'; renderOnline(); loadUsers(); loadComps(); syncUI(); } else alert('PIN incorreto!'); };
+      $('hideAdmBtn').onclick = () => { localStorage.removeItem('angotips_owner_device'); isAdm = false; $('admPanel').classList.remove('vis'); $('admBtn').classList.remove('vis','act'); syncUI(); };
+      $('diagBtn').onclick = async () => {
+        const d = $('diagOut'); d.style.display = 'block'; d.textContent = '⏳ A testar Supabase...';
+        const r1 = await sb.from('bets').select('id, photo_url').limit(1);
+        const r2 = await sb.from('chat_messages').select('id, reactions, reply_to').limit(1);
+        const r3 = await sb.from('registered_users').select('id').limit(1);
+        const r4 = await sb.from('comprovativos').select('id').limit(1);
+        const err = r1.error || r2.error || r3.error || r4.error;
+        d.textContent = err ? '❌ Erro: ' + err.message : '✅ Supabase ligado e todas as 4 tabelas (fichas, chat, utilizadores e comprovativos) estão 100% OK!';
       };
 
-      document.getElementById('betForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const btn = document.getElementById('publishBetBtn');
-        const house = document.getElementById('betHouse').value;
-        const titleVal = document.getElementById('betTitle').value.trim();
-        const oddVal = document.getElementById('betOdd').value.trim();
-        const descVal = document.getElementById('betDesc').value.trim();
-        const codeVal = document.getElementById('betCode').value.trim().toUpperCase();
+      document.querySelectorAll('.stab').forEach(t => t.onclick = () => { document.querySelectorAll('.stab').forEach(x => x.classList.remove('act')); document.querySelectorAll('.spane').forEach(x => x.classList.remove('act')); t.classList.add('act'); $(t.dataset.p).classList.add('act'); });
+      document.querySelectorAll('.fbtn:not(.rf)').forEach(b => b.onclick = () => { document.querySelectorAll('.fbtn:not(.rf)').forEach(x => x.classList.remove('act')); b.classList.add('act'); fHouse = b.dataset.f; renderBets(); });
+      document.querySelectorAll('.rf').forEach(b => b.onclick = () => { document.querySelectorAll('.rf').forEach(x => x.classList.remove('act')); b.classList.add('act'); fRes = b.dataset.rf; renderRes(); });
+      document.querySelectorAll('.nitem, .dtab').forEach(b => b.onclick = () => goTab(b.dataset.t));
 
-        if (!selectedPhotoDataUrl && !descVal && !titleVal) {
-          alert('Escolhe uma foto da ficha ou escreve uma descrição!');
-          return;
-        }
-
-        const now = new Date();
-        const hourStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-        const dayChoice = document.getElementById('betDay').value;
-
-        const newBet = {
-          house,
-          odd: oddVal,
-          title: titleVal || (house === 'elephant' ? 'Ficha Elephant Bet' : 'Ficha Premier Bet'),
-          descr: descVal,
-          code: codeVal,
-          status: document.getElementById('betStatusInit').value,
-          date_key: dayChoice === 'yesterday' ? getDateKey(-1) : getDateKey(0),
-          hour_text: hourStr,
-          photo_url: selectedPhotoDataUrl || null
-        };
-
-        btn.disabled = true;
-        btn.textContent = '⏳ A publicar...';
-        const { error } = await sb.from('bets').insert(newBet);
-        btn.disabled = false;
-        btn.textContent = 'Publicar Ficha Agora';
-
-        if (error) {
-          alert('Erro ao publicar: ' + error.message + '\n(Confirma se correste o SQL no Supabase!)');
-        } else {
-          e.target.reset();
-          removePhotoBtn.click();
-          broadcastEvent('sync_bets', {});
-          loadBets();
-        }
-      });
-
-      document.querySelectorAll('.admin-subtab').forEach(tab => {
-        tab.onclick = () => {
-          document.querySelectorAll('.admin-subtab').forEach(t => t.classList.remove('active'));
-          document.querySelectorAll('.admin-subpane').forEach(p => p.classList.remove('active'));
-          tab.classList.add('active');
-          document.getElementById(tab.dataset.pane).classList.add('active');
-        };
-      });
-
-      const pinModal = document.getElementById('pinModal');
-      const pinInput = document.getElementById('pinInput');
-
-      adminToggleBtn.onclick = () => {
-        if (isAdmin) {
-          isAdmin = false;
-          adminPanel.classList.remove('visible');
-          adminToggleBtn.classList.remove('active');
-          adminToggleBtn.textContent = '🔒 Admin';
-          updateAuthUI();
-        } else {
-          pinInput.value = '';
-          pinModal.classList.add('open');
-          pinInput.focus();
-        }
-      };
-
-      document.getElementById('cancelPinBtn').onclick = () => pinModal.classList.remove('open');
-      document.getElementById('confirmPinBtn').onclick = () => {
-        if (pinInput.value === PIN_ADMIN) {
-          isAdmin = true;
-          pinModal.classList.remove('open');
-          adminPanel.classList.add('visible');
-          adminToggleBtn.classList.add('active');
-          adminToggleBtn.textContent = '🔓 Sair Admin';
-          renderOnlineAdmin();
-          loadUsers();
-          updateAuthUI();
-        } else {
-          alert('PIN incorreto!');
-        }
-      };
-
-      document.getElementById('hideDeviceBtn').onclick = () => {
-        localStorage.removeItem('angotips_owner_device');
-        isAdmin = false;
-        adminPanel.classList.remove('visible');
-        adminToggleBtn.classList.remove('visible', 'active');
-        updateAuthUI();
-        alert('Modo Admin removido deste aparelho!');
-      };
-
-      document.querySelectorAll('.filter-btn:not(.res-filter)').forEach(btn => {
-        btn.onclick = () => {
-          document.querySelectorAll('.filter-btn:not(.res-filter)').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          currentFilter = btn.dataset.filter;
-          renderBets();
-        };
-      });
-
-      document.querySelectorAll('.res-filter').forEach(btn => {
-        btn.onclick = () => {
-          document.querySelectorAll('.res-filter').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          currentResFilter = btn.dataset.resfilter;
-          renderResults();
-        };
-      });
-
-      document.querySelectorAll('.nav-item, .desktop-tab-btn').forEach(btn => {
-        btn.onclick = () => switchLeftOrMobileTab(btn.dataset.target);
-      });
-
-      async function toggleReaction(msg, emoji) {
-        const myName = getMyDisplayName();
-        if (!myName || !msg.id) return;
-
-        const currentReactions = msg.reactions && typeof msg.reactions === 'object' ? { ...msg.reactions } : {};
-        const usersList = Array.isArray(currentReactions[emoji]) ? [...currentReactions[emoji]] : [];
-
-        const idx = usersList.indexOf(myName);
-        if (idx >= 0) usersList.splice(idx, 1);
-        else usersList.push(myName);
-
-        if (usersList.length === 0) delete currentReactions[emoji];
-        else currentReactions[emoji] = usersList;
-
-        openPickerMsgId = null;
-        messages = messages.map(m => m.id === msg.id ? { ...m, reactions: currentReactions } : m);
-        renderChat();
-
-        broadcastEvent('reaction_update', { id: msg.id, reactions: currentReactions });
-        const { error } = await sb.from('chat_messages').update({ reactions: currentReactions }).eq('id', msg.id);
-        if (error) showError('Erro reação: ' + error.message);
+      async function reactMsg(m, em) {
+        const me = myName(); if (!me || !m.id) return;
+        const r = m.reactions && typeof m.reactions === 'object' ? { ...m.reactions } : {};
+        const arr = Array.isArray(r[em]) ? [...r[em]] : [], i = arr.indexOf(me);
+        if (i >= 0) arr.splice(i, 1); else arr.push(me);
+        if (!arr.length) delete r[em]; else r[em] = arr;
+        openPick = null; msgs = msgs.map(x => x.id === m.id ? { ...x, reactions: r } : x); renderChat();
+        bcast('react', { id: m.id, reactions: r });
+        const { error } = await sb.from('chat_messages').update({ reactions: r }).eq('id', m.id);
+        if (error) showErr('Para reações: ' + error.message);
       }
 
-      function setReplyTarget(msg) {
-        replyTarget = { author: msg.author, text: msg.text.slice(0, 70) };
-        replyPreviewText.textContent = `↩️ A responder a ${msg.author}: "${replyTarget.text}${msg.text.length > 70 ? '...' : ''}"`;
-        replyPreview.classList.add('active');
-        chatInputEl.focus();
-      }
-
-      document.getElementById('cancelReplyBtn').onclick = () => {
-        replyTarget = null;
-        replyPreview.classList.remove('active');
-      };
-
-      function getMentionCandidates(filterStr = '') {
-        const myName = getMyDisplayName();
-        const set = new Set(['Tipster Oficial']);
-        onlineUsers.forEach(u => {
-          if (u.name && !u.name.startsWith('Visitante')) set.add(u.name.replace('👑 ', ''));
-        });
-        messages.forEach(m => { if (m.author) set.add(m.author); });
-        const term = filterStr.toLowerCase();
-        return Array.from(set).filter(n => n !== myName && n.toLowerCase().includes(term));
-      }
-
-      function openMentionMenu(filterStr = '', replaceAtQuery = false) {
-        const candidates = getMentionCandidates(filterStr);
-        mentionMenu.innerHTML = '';
-        if (candidates.length === 0) {
-          mentionMenu.classList.remove('open');
-          return;
-        }
-        candidates.slice(0, 8).forEach(name => {
-          const item = document.createElement('div');
-          item.className = 'mention-item';
-          const left = document.createElement('span');
-          left.textContent = `@${name}`;
-          left.style.cssText = 'color:#fbbf24;font-weight:700;';
-          const right = document.createElement('span');
-          right.textContent = 'Mencionar';
-          right.style.cssText = 'color:var(--text-muted);font-size:0.75rem;';
-          item.append(left, right);
-          item.onclick = () => {
-            const cleanTag = '@' + name.replace(/\s+/g, '_') + ' ';
-            if (replaceAtQuery) chatInputEl.value = chatInputEl.value.replace(/@[^\s]*$/, cleanTag);
-            else {
-              const cur = chatInputEl.value;
-              chatInputEl.value = (cur && !cur.endsWith(' ') ? cur + ' ' : cur) + cleanTag;
-            }
-            mentionMenu.classList.remove('open');
-            chatInputEl.focus();
+      function openMentions(q = '', rep = false) {
+        const me = myName(), set = new Set(['Tipster Oficial']);
+        onUsers.forEach(u => { if (u.name && !u.name.startsWith('Visitante')) set.add(u.name.replace('👑 ', '')); });
+        msgs.forEach(m => { if (m.author) set.add(m.author); });
+        const list = [...set].filter(n => n !== me && n.toLowerCase().includes(q.toLowerCase())).slice(0, 8);
+        const mm = $('mMenu'); mm.innerHTML = '';
+        if (!list.length) { mm.classList.remove('vis'); return; }
+        list.forEach(n => {
+          const it = mk('div', 'mitem'); it.append(mk('span', '', `@${n}`), mk('span', 'tm', 'Mencionar'));
+          it.firstChild.style.cssText = 'color:#fbbf24;font-weight:700;';
+          it.onclick = () => {
+            const tag = '@' + n.replace(/\s+/g, '_') + ' ';
+            $('cInp').value = rep ? $('cInp').value.replace(/@[^\s]*$/, tag) : (($('cInp').value && !$('cInp').value.endsWith(' ') ? $('cInp').value + ' ' : $('cInp').value) + tag);
+            mm.classList.remove('vis'); $('cInp').focus();
           };
-          mentionMenu.appendChild(item);
+          mm.appendChild(it);
         });
-        mentionMenu.classList.add('open');
+        mm.classList.add('vis');
       }
-
-      document.getElementById('atBtn').onclick = () => {
-        if (mentionMenu.classList.contains('open')) mentionMenu.classList.remove('open');
-        else openMentionMenu('', false);
-      };
-
-      function appendFormattedText(container, text) {
-        const parts = String(text || '').split(/(@[A-Za-zÀ-ÿ0-9_.-]+)/g);
-        parts.forEach(part => {
-          if (part.startsWith('@') && part.length > 1) {
-            const sp = document.createElement('span');
-            sp.className = 'mention-tag';
-            sp.textContent = part;
-            container.appendChild(sp);
-          } else {
-            container.appendChild(document.createTextNode(part));
-          }
-        });
-      }
+      $('atBtn').onclick = () => $('mMenu').classList.contains('vis') ? $('mMenu').classList.remove('vis') : openMentions('', false);
+      $('rCancel').onclick = () => { replyTo = null; $('rPrev').classList.remove('vis'); };
 
       function renderChat() {
-        const prevScroll = chatMessagesEl.scrollTop;
-        const nearBottom = chatMessagesEl.scrollHeight - chatMessagesEl.clientHeight - prevScroll < 90;
+        const box = $('cMsgs'), near = box.scrollHeight - box.clientHeight - box.scrollTop < 90;
+        box.innerHTML = '';
+        if (!msgs.length) { const p = mk('p', 'live-sub', 'Ainda não há mensagens. Seja o primeiro a falar!'); p.style.textAlign = 'center'; box.appendChild(p); return; }
+        const me = myName(), tag = me ? '@' + me.replace(/\s+/g, '_').toLowerCase() : '';
+        msgs.forEach(m => {
+          const mine = (isAdm && m.is_admin) || (!isAdm && m.author === me && !m.is_admin);
+          const mme = !mine && me && ((m.reply_to?.author === me) || (m.text && (m.text.toLowerCase().includes(tag) || m.text.toLowerCase().includes('@' + me.toLowerCase()))));
+          const div = mk('div', `msg${mine?' mine':''}${m.is_admin?' adm':''}${mme?' mme':''}`);
+          const ar = mk('div', 'mauth'), al = mk('span', '', m.author);
+          al.style.cssText = 'display:flex;align-items:center;gap:5px;';
+          if (m.is_admin) al.appendChild(mk('span', 'ttag', 'TIPSTER'));
+          const tools = mk('span', '', ''); tools.style.cssText = 'display:flex;gap:4px;';
+          const rb = mk('button', 'tbtn', '↩️'); rb.onclick = () => { replyTo = { author: m.author, text: m.text.slice(0, 65) }; $('rPrevTxt').textContent = `↩️ Para ${m.author}: "${replyTo.text}"`; $('rPrev').classList.add('vis'); $('cInp').focus(); };
+          tools.appendChild(rb);
+          if (isAdm && m.id) { const db = mk('button', 'tbtn', '🗑️'); db.style.color = '#f87171'; db.onclick = async () => { await sb.from('chat_messages').delete().eq('id', m.id); bcast('sync_c', {}); loadMsgs(); }; tools.appendChild(db); }
+          ar.append(al, tools); div.appendChild(ar);
 
-        chatMessagesEl.innerHTML = '';
-        if (messages.length === 0) {
-          const p = document.createElement('p');
-          p.style.cssText = 'color:var(--text-muted);font-size:0.85rem;text-align:center;margin-top:20px;';
-          p.textContent = 'Ainda não há mensagens. Seja o primeiro a falar!';
-          chatMessagesEl.appendChild(p);
-          return;
-        }
-
-        const myName = getMyDisplayName();
-        const myTag = myName ? '@' + myName.replace(/\s+/g, '_').toLowerCase() : '';
-
-        messages.forEach(m => {
-          const div = document.createElement('div');
-          const isMine = (isAdmin && m.is_admin) || (!isAdmin && m.author === myName && !m.is_admin);
-          const mentionedMe = Boolean(
-            !isMine && myName && (
-              (m.reply_to && m.reply_to.author === myName) ||
-              (m.text && (m.text.toLowerCase().includes(myTag) || m.text.toLowerCase().includes('@' + myName.toLowerCase())))
-            )
-          );
-
-          div.className = `msg ${isMine ? 'mine' : ''} ${m.is_admin ? 'admin-msg' : ''} ${mentionedMe ? 'mentioned-me' : ''}`;
-
-          const authorRow = document.createElement('div');
-          authorRow.className = 'msg-author';
-
-          const authorLeft = document.createElement('span');
-          authorLeft.style.cssText = 'display:flex;align-items:center;gap:6px;';
-          authorLeft.textContent = m.author;
-          if (m.is_admin) {
-            const tag = document.createElement('span');
-            tag.className = 'tipster-tag';
-            tag.textContent = 'TIPSTER';
-            authorLeft.appendChild(tag);
+          if (m.reply_to?.author) {
+            const q = mk('div', 'rquote'), st = mk('strong', '', `Para @${m.reply_to.author}: `);
+            st.style.color = '#fbbf24'; q.append(st, document.createTextNode(m.reply_to.text || '')); div.appendChild(q);
           }
-
-          const tools = document.createElement('span');
-          tools.className = 'msg-tools';
-          const replyBtn = document.createElement('button');
-          replyBtn.className = 'msg-tool-btn';
-          replyBtn.textContent = '↩️';
-          replyBtn.onclick = () => setReplyTarget(m);
-          tools.appendChild(replyBtn);
-
-          if (isAdmin && m.id) {
-            const delBtn = document.createElement('button');
-            delBtn.className = 'msg-del-btn';
-            delBtn.textContent = '🗑️';
-            delBtn.onclick = async () => {
-              await sb.from('chat_messages').delete().eq('id', m.id);
-              broadcastEvent('sync_chat', {});
-              loadMessages();
-            };
-            tools.appendChild(delBtn);
-          }
-
-          authorRow.append(authorLeft, tools);
-          div.appendChild(authorRow);
-
-          if (m.reply_to && m.reply_to.author) {
-            const q = document.createElement('div');
-            q.className = 'reply-quote';
-            const st = document.createElement('strong');
-            st.textContent = `Para @${m.reply_to.author}: `;
-            q.appendChild(st);
-            q.appendChild(document.createTextNode(m.reply_to.text || ''));
-            div.appendChild(q);
-          }
-
-          const textDiv = document.createElement('div');
-          textDiv.className = 'msg-text';
-          appendFormattedText(textDiv, m.text);
-          div.appendChild(textDiv);
+          const tx = mk('div', 'mtxt');
+          String(m.text || '').split(/(@[A-Za-zÀ-ÿ0-9_.-]+)/g).forEach(pt => tx.appendChild(pt.startsWith('@') && pt.length > 1 ? mk('span', 'mtag', pt) : document.createTextNode(pt)));
+          div.appendChild(tx);
 
           if (m.id) {
-            const reactsWrap = document.createElement('div');
-            reactsWrap.className = 'msg-reactions';
-            const reacts = m.reactions && typeof m.reactions === 'object' ? m.reactions : {};
-
-            Object.keys(reacts).forEach(emoji => {
-              const arr = Array.isArray(reacts[emoji]) ? reacts[emoji] : [];
-              if (arr.length === 0) return;
-              const pill = document.createElement('button');
-              pill.className = `react-pill ${myName && arr.includes(myName) ? 'reacted' : ''}`;
-              pill.textContent = `${emoji} ${arr.length}`;
-              pill.onclick = () => toggleReaction(m, emoji);
-              reactsWrap.appendChild(pill);
+            const rw = mk('div', 'reacts'), r = m.reactions && typeof m.reactions === 'object' ? m.reactions : {};
+            Object.keys(r).forEach(em => {
+              const a = Array.isArray(r[em]) ? r[em] : []; if (!a.length) return;
+              const p = mk('button', `rpill${me && a.includes(me) ? ' on' : ''}`, `${em} ${a.length}`);
+              p.onclick = () => reactMsg(m, em); rw.appendChild(p);
             });
-
-            const addBtn = document.createElement('button');
-            addBtn.className = 'react-add-btn';
-            addBtn.textContent = '😊+';
-            addBtn.onclick = () => {
-              openPickerMsgId = openPickerMsgId === m.id ? null : m.id;
-              renderChat();
-            };
-            reactsWrap.appendChild(addBtn);
-            div.appendChild(reactsWrap);
-
-            if (openPickerMsgId === m.id) {
-              const picker = document.createElement('div');
-              picker.className = 'react-picker';
-              REACTION_EMOJIS.forEach(em => {
-                const ch = document.createElement('button');
-                ch.className = 'react-choice';
-                ch.textContent = em;
-                ch.onclick = () => toggleReaction(m, em);
-                picker.appendChild(ch);
-              });
-              div.appendChild(picker);
+            const ab = mk('button', 'radd', '😊+'); ab.onclick = () => { openPick = openPick === m.id ? null : m.id; renderChat(); };
+            rw.appendChild(ab); div.appendChild(rw);
+            if (openPick === m.id) {
+              const pk = mk('div', 'rpick');
+              EMOJIS.forEach(em => { const c = mk('button', '', em); c.onclick = () => reactMsg(m, em); pk.appendChild(c); });
+              div.appendChild(pk);
             }
           }
-
-          chatMessagesEl.appendChild(div);
+          box.appendChild(div);
         });
-
-        if (nearBottom || prevScroll === 0) {
-          chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-        }
+        if (near || box.scrollTop === 0) box.scrollTop = box.scrollHeight;
       }
 
-      let lastTypingSent = 0;
-      let stopTypingTimer = null;
+      let lastT = 0, tTimer = null;
+      $('cInp').oninput = () => {
+        if (!canSee()) return;
+        const m = $('cInp').value.match(/@([^\s]*)$/);
+        if (m) openMentions(m[1], true); else $('mMenu').classList.remove('vis');
+        const me = myName(), now = Date.now();
+        if (now - lastT > 1200) { lastT = now; bcast('typing', { sessKey, name: me, stop: false }); }
+        clearTimeout(tTimer); tTimer = setTimeout(() => bcast('typing', { sessKey, name: me, stop: true }), 2200);
+      };
 
-      chatInputEl.addEventListener('input', () => {
-        if (!canSeeContent()) return;
-        const val = chatInputEl.value;
-        const atMatch = val.match(/@([^\s]*)$/);
-        if (atMatch) openMentionMenu(atMatch[1], true);
-        else mentionMenu.classList.remove('open');
-
-        const myName = getMyDisplayName();
-        const now = Date.now();
-        if (now - lastTypingSent > 1200) {
-          lastTypingSent = now;
-          broadcastEvent('typing', { sessKey, name: myName, stopped: false });
+      $('cForm').onsubmit = async e => {
+        e.preventDefault(); if (!canSee()) return;
+        const txt = $('cInp').value.trim(); if (!txt) return;
+        const me = myName(); clearTimeout(tTimer); bcast('typing', { sessKey, name: me, stop: true }); $('mMenu').classList.remove('vis');
+        const obj = { author: me, is_admin: isAdm, text: txt, reactions: {}, reply_to: replyTo };
+        $('cInp').value = ''; replyTo = null; $('rPrev').classList.remove('vis');
+        let { data, error } = await sb.from('chat_messages').insert(obj).select().single();
+        if (error && (error.message.includes('reactions') || error.message.includes('reply_to'))) {
+          ({ data, error } = await sb.from('chat_messages').insert({ author: me, is_admin: isAdm, text: txt }).select().single());
         }
-        clearTimeout(stopTypingTimer);
-        stopTypingTimer = setTimeout(() => {
-          broadcastEvent('typing', { sessKey, name: myName, stopped: true });
-        }, 2200);
-      });
+        if (error) { alert('Erro ao enviar: ' + error.message); return; }
+        if (data) { msgs.push(data); renderChat(); bcast('new_msg', { ...data, sessKey }); }
+        else { loadMsgs(); bcast('sync_c', {}); }
+      };
 
-      document.getElementById('chatForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!canSeeContent()) return;
-
-        const txt = chatInputEl.value.trim();
-        if (!txt) return;
-
-        const myName = getMyDisplayName();
-        clearTimeout(stopTypingTimer);
-        broadcastEvent('typing', { sessKey, name: myName, stopped: true });
-        mentionMenu.classList.remove('open');
-
-        const msgObj = {
-          author: myName,
-          is_admin: isAdmin,
-          text: txt,
-          reactions: {},
-          reply_to: replyTarget
-        };
-
-        chatInputEl.value = '';
-        replyTarget = null;
-        replyPreview.classList.remove('active');
-
-        const { data, error } = await sb.from('chat_messages').insert(msgObj).select().single();
-        if (error) {
-          alert('Erro ao enviar: ' + error.message);
-          return;
-        }
-
-        if (data) {
-          messages.push(data);
-          renderChat();
-          broadcastEvent('new_msg', { ...data, sessKey });
-        } else {
-          loadMessages();
-          broadcastEvent('sync_chat', {});
-        }
-      });
+      purgeExpiredComps(); syncUI(); loadBets(); loadMsgs();
     }
-
-    bootWithFallback();
+    boot();
   </script>
 </body>
 </html>
-      
