@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0b0f19">
   <title>AngoTips - Elephant Bet & Premier Bet</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="bannerr.jpg">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root { --bg:#0b0f19; --card:#151c2c; --inp:#1e273d; --txt:#f1f5f9; --mut:#94a3b8; --blue:#0057ff; --pink:#e6007a; --green:#00b359; --gold:#f59e0b; --red:#ef4444; --brd:#26314a; }
@@ -18,7 +18,8 @@
     .brand span { background:linear-gradient(90deg,var(--pink),var(--green)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
     .badge-on { font-size:.72rem; background:rgba(0,179,89,.15); color:#4ade80; padding:3px 8px; border-radius:20px; border:1px solid rgba(0,179,89,.35); font-weight:700; white-space:nowrap; }
     .hacts { display:flex; align-items:center; gap:6px; }
-    .dl-btn { background:linear-gradient(90deg,var(--green),#059669); color:#fff; border:none; padding:7px 11px; border-radius:8px; font-size:.78rem; font-weight:800; cursor:pointer; white-space:nowrap; }
+    .dl-btn { background:linear-gradient(90deg,var(--green),#059669); color:#fff; border:none; padding:7px 10px; border-radius:8px; font-size:.76rem; font-weight:800; cursor:pointer; white-space:nowrap; }
+    .in-btn { background:var(--blue); color:#fff; border:none; padding:7px 10px; border-radius:8px; font-size:.76rem; font-weight:800; cursor:pointer; white-space:nowrap; }
     .adm-btn { display:none; background:var(--inp); color:var(--txt); border:1px solid var(--brd); padding:7px 10px; border-radius:8px; font-size:.8rem; font-weight:700; cursor:pointer; }
     .adm-btn.vis { display:inline-block; } .adm-btn.act { background:var(--pink); border-color:var(--pink); }
 
@@ -124,11 +125,17 @@
     .file-pill { display:none; background:rgba(0,87,255,.15); border:1px solid var(--blue); color:#93c5fd; padding:8px 10px; border-radius:8px; font-size:.82rem; font-weight:600; justify-content:space-between; align-items:center; gap:8px; }
     .file-pill.vis { display:flex; }
 
+    /* Auth + Chat */
     .chatbox { background:var(--card); border:1px solid var(--brd); border-radius:14px; display:flex; flex-direction:column; height:76vh; max-height:640px; position:sticky; top:74px; overflow:hidden; }
     .chatbox.hl { border-color:var(--gold); box-shadow:0 0 18px rgba(245,158,11,.35); }
-    .regview { padding:22px 16px; display:flex; flex-direction:column; justify-content:center; height:100%; overflow-y:auto; }
+    .regview { padding:20px 16px; display:flex; flex-direction:column; justify-content:center; height:100%; overflow-y:auto; }
     .rbadge { align-self:flex-start; background:rgba(245,158,11,.15); color:#fbbf24; border:1px solid rgba(245,158,11,.35); padding:4px 10px; border-radius:20px; font-size:.74rem; font-weight:700; margin-bottom:10px; }
-    .regview h2 { font-size:1.2rem; margin-bottom:7px; } .regview p { font-size:.86rem; color:var(--mut); margin-bottom:16px; line-height:1.4; }
+    .regview h2 { font-size:1.15rem; margin-bottom:6px; } .regview p { font-size:.84rem; color:var(--mut); margin-bottom:12px; line-height:1.4; }
+    .atabs { display:flex; gap:6px; background:var(--bg); padding:4px; border-radius:10px; border:1px solid var(--brd); margin-bottom:12px; }
+    .atab { flex:1; border:none; background:transparent; color:var(--mut); padding:8px 6px; border-radius:7px; font-weight:800; font-size:.82rem; cursor:pointer; }
+    .atab.act { background:var(--blue); color:#fff; }
+    .aerr { display:none; background:rgba(239,68,68,.18); border:1px solid var(--red); color:#fca5a5; padding:8px 10px; border-radius:8px; font-size:.8rem; font-weight:600; margin-bottom:10px; text-align:center; }
+    .aerr.vis { display:block; }
     .rbtn { background:linear-gradient(90deg,var(--green),#059669); color:#fff; border:none; padding:12px; border-radius:10px; font-weight:800; font-size:.94rem; cursor:pointer; }
     .cview { display:none; flex-direction:column; height:100%; position:relative; }
     .cview.vis { display:flex; } .regview.hid { display:none; }
@@ -177,6 +184,7 @@
   <header>
     <div class="brand">⚽ <span>AngoTips</span> <div id="onBadge" class="badge-on">● A ligar...</div></div>
     <div class="hacts">
+      <button id="headLoginBtn" class="in-btn">🔑 Entrar</button>
       <button id="installBtn" class="dl-btn">📲 Baixar App</button>
       <button id="admBtn" class="adm-btn">🔒 Admin</button>
     </div>
@@ -184,8 +192,8 @@
 
   <div id="heroWrap" class="hero-wrap">
     <div class="hero-box">
-      <img src="banner.jpg" alt="Elephant Bet & Premier Bet Angola"
-           onerror="const a=['banner.png','banner.jpeg','banner','Banner.jpg','banner.jpg','banner.png'];const i=+this.dataset.i||0;if(i<a.length){this.dataset.i=i+1;this.src=a[i];}else{this.style.display='none';document.getElementById('heroFb').style.display='block';}">
+      <img src="bannerr.jpg" alt="Elephant Bet & Premier Bet Angola"
+           onerror="const a=['bannerr.png','bannerr.jpeg','bannerr','Bannerr.jpg','banner.jpg','banner.png'];const i=+this.dataset.i||0;if(i<a.length){this.dataset.i=i+1;this.src=a[i];}else{this.style.display='none';document.getElementById('heroFb').style.display='block';}">
       <div id="heroFb" class="hero-fb">🖼️ Envia a tua foto do topo para o GitHub com o nome <strong>bannerr.jpg</strong>.</div>
     </div>
   </div>
@@ -197,7 +205,7 @@
         <button class="dtab" data-t="secRes">🏆 Vitórias e Perdas</button>
         <button class="dtab mix" data-t="secMix">💸 Mixar o Administrador</button>
       </div>
-      <div id="okBar" class="banner-ok">✅ Registo concluído! Os IDs das fichas já estão desbloqueados.</div>
+      <div id="okBar" class="banner-ok">✅ Bem-vindo! Os IDs das fichas já estão desbloqueados.</div>
       <div id="errBar" class="banner-err"></div>
 
       <section id="secBets" class="sec act">
@@ -275,7 +283,7 @@
               <button type="button" class="cpbtn copy-val" data-v="10116">Copiar</button>
             </div>
             <div class="pay-row">
-              <div><span class="pay-sub"> Referência</span><div class="pay-val">932557220</div></div>
+              <div><span class="pay-sub">Número / Referência</span><div class="pay-val">932557220</div></div>
               <button type="button" class="cpbtn copy-val" data-v="932557220">Copiar</button>
             </div>
           </div>
@@ -300,18 +308,35 @@
       </section>
     </div>
 
+    <!-- ÁREA DE ENTRAR / CRIAR CONTA ÚNICA + CHAT -->
     <section id="secChat" class="sec">
       <div id="chatBox" class="chatbox">
         <div id="regView" class="regview">
-          <span class="rbadge">🔒 Acesso Gratuito</span>
-          <h2>Regista-te para Conversar e Ver os IDs</h2>
-          <p>Cria a tua conta rápida em 10 segundos para entrar no chat ao vivo e desbloquear todos os IDs das fichas.</p>
-          <form id="regForm" class="fgrid">
-            <input type="text" id="rName" placeholder="Teu Nome (ex: Carlos_Luanda)" maxlength="22" required>
-            <input type="tel" id="rPhone" placeholder="Nº Telemóvel / WhatsApp (ex: 923456789)" minlength="6" maxlength="18" required>
-            <button type="submit" class="rbtn">🔓 Registar e Desbloquear Tudo</button>
+          <span class="rbadge">🔐 Credenciais Únicas</span>
+          <div class="atabs">
+            <button type="button" id="tabLogin" class="atab act">🔑 Já tenho conta</button>
+            <button type="button" id="tabReg" class="atab">📝 Criar Conta</button>
+          </div>
+          <div id="authErr" class="aerr"></div>
+
+          <!-- FORMULÁRIO 1: ENTRAR -->
+          <form id="loginForm" class="fgrid">
+            <p style="margin-bottom:2px;">Entra com o teu <strong>Telemóvel (ou Nome)</strong> e a tua <strong>Senha/PIN</strong> única.</p>
+            <input type="text" id="lIdent" placeholder="Teu Telemóvel ou Nome" maxlength="25" required>
+            <input type="password" id="lPin" placeholder="Tua Senha / PIN" minlength="4" maxlength="15" required>
+            <button type="submit" id="loginSubBtn" class="rbtn" style="background:linear-gradient(90deg,var(--blue),#2563eb);">🔓 Entrar na Minha Conta</button>
+          </form>
+
+          <!-- FORMULÁRIO 2: CRIAR CONTA ÚNICA -->
+          <form id="regForm" class="fgrid" style="display:none;">
+            <p style="margin-bottom:2px;">Cria a tua conta única (nome e número não podem ser repetidos).</p>
+            <input type="text" id="rName" placeholder="Escolhe um Nome único (ex: Carlos_Luanda)" maxlength="22" required>
+            <input type="tel" id="rPhone" placeholder="Teu Nº Telemóvel / WhatsApp (ex: 923456789)" minlength="6" maxlength="18" required>
+            <input type="password" id="rPin" placeholder="Cria uma Senha / PIN (mín. 4 dígitos)" minlength="4" maxlength="15" required>
+            <button type="submit" id="regSubBtn" class="rbtn">✅ Criar Conta e Desbloquear</button>
           </form>
         </div>
+
         <div id="chatView" class="cview">
           <div class="cheader">
             <span>💬 Chat ao Vivo</span>
@@ -340,7 +365,7 @@
     <button class="nitem act" data-t="secBets">🎫<br>Apostas</button>
     <button class="nitem" data-t="secRes">🏆<br>Vitórias/Perdas</button>
     <button class="nitem" data-t="secMix">💸<br>Mixar</button>
-    <button class="nitem" data-t="secChat">💬<br>Conversar</button>
+    <button class="nitem" data-t="secChat">💬<br>Conta/Chat</button>
   </nav>
 
   <div id="pinMod" class="modal">
@@ -355,12 +380,11 @@
     </div>
   </div>
 
-  <!-- MODAL DE BAIXAR O APLICATIVO -->
   <div id="instMod" class="modal">
     <div class="mcard" style="text-align:center;">
       <div style="font-size:2.4rem;margin-bottom:6px;">📲</div>
       <h3 id="instTit" style="margin-bottom:6px;">Baixar Aplicativo AngoTips</h3>
-      <p id="instSub" style="font-size:.85rem;color:#cbd5e1;line-height:1.45;margin-bottom:14px;">Instala o aplicativo oficial no teu telemóvel para abrires com 1 toque, sem ocupar memória!</p>
+      <p id="instSub" style="font-size:.85rem;color:#cbd5e1;line-height:1.45;margin-bottom:14px;">Instala o aplicativo oficial no teu telemóvel para abrires com 1 toque!</p>
       <button type="button" id="instNowBtn" class="rbtn" style="width:100%;margin-bottom:8px;">📲 Baixar Aplicativo Agora</button>
       <div id="instGuide" class="inst-guide"></div>
       <button type="button" id="instCloseBtn" class="mini-lnk" style="margin-top:10px;padding:7px 14px;">Agora não, continuar</button>
@@ -398,19 +422,15 @@
     const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
     window.addEventListener('appinstalled', () => {
-      deferredPrompt = null;
-      $('installBtn').style.display = 'none';
-      $('instMod').classList.remove('vis');
-      $('okBar').textContent = '🎉 Aplicativo AngoTips instalado com sucesso no teu aparelho!';
-      $('okBar').classList.add('show');
+      deferredPrompt = null; $('installBtn').style.display = 'none'; $('instMod').classList.remove('vis');
+      $('okBar').textContent = '🎉 Aplicativo AngoTips instalado no teu aparelho!'; $('okBar').classList.add('show');
     });
 
     function boot() {
       if (window.supabase && window.supabase.createClient) { try { runApp(); } catch (e) { showErr(e.message); } return; }
-      const s = document.createElement('script');
-      s.src = 'https://unpkg.com/@supabase/supabase-js@2';
+      const s = document.createElement('script'); s.src = 'https://unpkg.com/@supabase/supabase-js@2';
       s.onload = () => { try { runApp(); } catch (e) { showErr(e.message); } };
-      s.onerror = () => { $('onBadge').textContent = '● Sem rede'; showErr('Sem ligação à biblioteca Supabase.'); };
+      s.onerror = () => { $('onBadge').textContent = '● Sem rede'; showErr('Sem ligação ao Supabase.'); };
       document.head.appendChild(s);
     }
 
@@ -425,11 +445,9 @@
         if (isStandalone()) return;
         $('instTit').textContent = firstReg ? '🎉 Conta Criada! Baixa o App' : '📲 Baixar Aplicativo AngoTips';
         $('instSub').textContent = firstReg
-          ? 'Os teus IDs já estão desbloqueados! Instala o aplicativo oficial AngoTips no teu telemóvel para entrar mais rápido.'
+          ? 'A tua conta única está ativa e os IDs foram desbloqueados! Baixa o aplicativo oficial para entrar mais rápido.'
           : 'Instala o aplicativo AngoTips no teu telemóvel ou computador com 1 toque.';
-        $('instGuide').style.display = 'none';
-        $('instNowBtn').style.display = 'block';
-        $('instMod').classList.add('vis');
+        $('instGuide').style.display = 'none'; $('instMod').classList.add('vis');
       }
 
       async function triggerAppDownload() {
@@ -437,17 +455,13 @@
           deferredPrompt.prompt();
           const res = await deferredPrompt.userChoice;
           if (res.outcome === 'accepted') $('instMod').classList.remove('vis');
-          deferredPrompt = null;
-          return;
+          deferredPrompt = null; return;
         }
-        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-        const guide = $('instGuide');
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent), guide = $('instGuide');
         guide.style.display = 'block';
-        if (isIOS) {
-          guide.innerHTML = '<strong>No iPhone / iPad (Safari):</strong><br>1. Toca no botão <strong>Partilhar</strong> (quadrado com seta ⬆️) lá embaixo.<br>2. Desce e toca em <strong>"Adicionar ao ecrã principal"</strong> ➕.';
-        } else {
-          guide.innerHTML = '<strong>Como instalar no teu navegador:</strong><br>1. Toca nos <strong>3 pontinhos (⋮)</strong> no canto superior direito do navegador.<br>2. Toca em <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar ao ecrã inicial"</strong>.';
-        }
+        guide.innerHTML = isIOS
+          ? '<strong>No iPhone / iPad (Safari):</strong><br>1. Toca em <strong>Partilhar</strong> (⬆️) lá embaixo.<br>2. Toca em <strong>"Adicionar ao ecrã principal"</strong> ➕.'
+          : '<strong>Como instalar no navegador:</strong><br>1. Toca nos <strong>3 pontinhos (⋮)</strong> no canto superior direito.<br>2. Clica em <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar ao ecrã inicial"</strong>.';
       }
 
       $('installBtn').onclick = () => openInstallModal(false);
@@ -476,6 +490,41 @@
       const fmtDay = (k, h) => k === dayKey(0) ? `Hoje, ${h}` : (k === dayKey(-1) ? `Ontem, ${h}` : `${k.split('-')[2]}/${k.split('-')[1]}, ${h}`);
       const myName = () => isAdm ? 'Tipster Oficial' : (regUser ? regUser.name : '');
       const canSee = () => Boolean(regUser) || isAdm;
+      const cleanPhone = p => String(p || '').replace(/\s+/g, '');
+
+      function setAuthErr(msg) {
+        const el = $('authErr');
+        if (!msg) { el.classList.remove('vis'); el.textContent = ''; }
+        else { el.textContent = '⚠️ ' + msg; el.classList.add('vis'); }
+      }
+
+      // Alternar entre Entrar e Criar Conta Única
+      function setAuthTab(mode) {
+        setAuthErr('');
+        const isLogin = mode === 'login';
+        $('tabLogin').classList.toggle('act', isLogin);
+        $('tabReg').classList.toggle('act', !isLogin);
+        $('loginForm').style.display = isLogin ? 'grid' : 'none';
+        $('regForm').style.display = isLogin ? 'none' : 'grid';
+      }
+      $('tabLogin').onclick = () => setAuthTab('login');
+      $('tabReg').onclick = () => setAuthTab('reg');
+      $('headLoginBtn').onclick = () => { goTab('secChat'); setAuthTab('login'); $('lIdent').focus(); };
+
+      // Verifica se a conta guardada ainda existe no Supabase (se o Admin apagou, desconecta!)
+      async function verifySavedAccount() {
+        if (!regUser || !regUser.phone) return;
+        const { data, error } = await sb.from('registered_users').select('id, name, phone, pin').eq('phone', regUser.phone).maybeSingle();
+        if (!error && !data) {
+          localStorage.removeItem('angotips_registered_user');
+          regUser = null;
+          syncUI();
+        } else if (data && regUser.pin && data.pin && data.pin !== regUser.pin) {
+          localStorage.removeItem('angotips_registered_user');
+          regUser = null;
+          syncUI();
+        }
+      }
 
       function doCopy(text, btn, origLabel) {
         (navigator.clipboard?.writeText(text) || Promise.reject()).catch(() => { const t = mk('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); });
@@ -483,16 +532,13 @@
       }
       document.querySelectorAll('.copy-val').forEach(b => { const orig = b.textContent; b.onclick = () => doCopy(b.dataset.v, b, orig); });
 
-      async function purgeExpiredComps() {
-        try { await sb.from('comprovativos').delete().lt('expires_at', new Date().toISOString()); } catch (_) {}
-      }
+      async function purgeExpiredComps() { try { await sb.from('comprovativos').delete().lt('expires_at', new Date().toISOString()); } catch (_) {} }
 
       async function loadBets() {
         const { data, error } = await sb.from('bets').select('*').order('created_at', { ascending: false }).limit(25);
         if (error) { showErr('Supabase: ' + error.message); return; }
         $('errBar').classList.remove('show');
-        bets = data || [];
-        lastSig = bets.map(x => `${x.id}:${x.status}`).join('|');
+        bets = data || []; lastSig = bets.map(x => `${x.id}:${x.status}`).join('|');
         if ($('onBadge').textContent.includes('ligar')) $('onBadge').textContent = '● Online';
         renderBets(); renderRes();
       }
@@ -516,8 +562,7 @@
         if (!error && data) {
           const now = Date.now();
           comps = data.filter(c => !c.expires_at || new Date(c.expires_at).getTime() > now);
-          $('cComp').textContent = comps.length;
-          renderComps();
+          $('cComp').textContent = comps.length; renderComps();
         }
       }
 
@@ -586,10 +631,8 @@
           const tit = mk('div', '', `🧾 ${c.sender_name}${c.note ? ' — ' + c.note : ''}`); tit.style.fontWeight = '700';
           l.append(tit, mk('div', 'live-sub', `${c.file_name} • ${hr} • ${statusTxt}`));
           const r = mk('div', ''); r.style.cssText = 'display:flex;gap:5px;';
-          const vb = mk('button', 'cpbtn', '👁️ Ver'); vb.style.padding = '5px 9px';
-          vb.onclick = () => openComp(c);
-          const db = mk('button', 'mbtn', '🗑️'); db.style.color = '#f87171';
-          db.onclick = async () => { await sb.from('comprovativos').delete().eq('id', c.id); loadComps(); };
+          const vb = mk('button', 'cpbtn', '👁️ Ver'); vb.style.padding = '5px 9px'; vb.onclick = () => openComp(c);
+          const db = mk('button', 'mbtn', '🗑️'); db.style.color = '#f87171'; db.onclick = async () => { await sb.from('comprovativos').delete().eq('id', c.id); loadComps(); };
           r.append(vb, db); row.append(l, r); el.appendChild(row);
         });
       }
@@ -597,23 +640,18 @@
       async function openComp(c) {
         let expAt = c.expires_at;
         if (!c.viewed_at) {
-          const nowIso = new Date().toISOString();
-          expAt = new Date(Date.now() + 86400000).toISOString();
-          await sb.from('comprovativos').update({ viewed_at: nowIso, expires_at: expAt }).eq('id', c.id);
-          loadComps();
+          const nowIso = new Date().toISOString(); expAt = new Date(Date.now() + 86400000).toISOString();
+          await sb.from('comprovativos').update({ viewed_at: nowIso, expires_at: expAt }).eq('id', c.id); loadComps();
         }
         $('compModTit').textContent = `🧾 ${c.sender_name}${c.note ? ' (' + c.note + ')' : ''}`;
         const body = $('compViewBody'); body.innerHTML = '';
         const isPdf = (c.file_type || '').includes('pdf') || (c.file_name || '').toLowerCase().endsWith('.pdf');
         if (isPdf) {
-          const fr = mk('iframe'); fr.src = c.file_data;
-          fr.style.cssText = 'width:100%;height:60vh;border:none;border-radius:8px;background:#fff;';
-          body.appendChild(fr);
-          $('compDl').textContent = '⬇️ Baixar / Abrir PDF';
+          const fr = mk('iframe'); fr.src = c.file_data; fr.style.cssText = 'width:100%;height:60vh;border:none;border-radius:8px;background:#fff;';
+          body.appendChild(fr); $('compDl').textContent = '⬇️ Baixar / Abrir PDF';
         } else {
           const im = mk('img', 'zimg'); im.src = c.file_data; im.style.maxHeight = '65vh';
-          body.appendChild(im);
-          $('compDl').textContent = '⬇️ Baixar Foto';
+          body.appendChild(im); $('compDl').textContent = '⬇️ Baixar Foto';
         }
         $('compDl').href = c.file_data; $('compDl').download = c.file_name || 'comprovativo';
         const leftMs = Math.max(0, new Date(expAt).getTime() - Date.now());
@@ -639,11 +677,14 @@
         if (!regUsers.length) { el.appendChild(mk('p', 'live-sub', 'Sem registos ainda.')); return; }
         regUsers.forEach(u => {
           const row = mk('div', 'live-item'), l = mk('div');
-          l.append(mk('div', '', `👤 ${u.name}`), mk('div', 'live-sub', `📞 ${u.phone}`));
+          l.append(mk('div', '', `👤 ${u.name}`), mk('div', 'live-sub', `📞 ${u.phone}${u.pin ? ' • 🔑 PIN: ' + u.pin : ''}`));
           l.firstChild.style.fontWeight = '700';
+          const r = mk('div', ''); r.style.cssText = 'display:flex;gap:5px;align-items:center;';
           const dig = String(u.phone || '').replace(/\D/g, ''), wa = mk('a', 'wa-lnk', 'WhatsApp');
           wa.href = `https://wa.me/${dig.length === 9 ? '244' + dig : dig}`; wa.target = '_blank'; wa.rel = 'noopener';
-          row.append(l, wa); el.appendChild(row);
+          const db = mk('button', 'mbtn', '🗑️'); db.style.color = '#f87171';
+          db.onclick = async () => { if (confirm(`Apagar conta de ${u.name}?`)) { await sb.from('registered_users').delete().eq('id', u.id); loadUsers(); } };
+          r.append(wa, db); row.append(l, r); el.appendChild(row);
         });
       }
 
@@ -672,8 +713,8 @@
           btn.onclick = () => doCopy(b.code, btn, 'Copiar ID');
           cbox.append(cleft, btn);
         } else {
-          const btn = mk('button', 'ulbtn', '🔒 Registar p/ Ver');
-          btn.onclick = () => { goTab('secChat'); $('chatBox').classList.add('hl'); setTimeout(() => $('chatBox').classList.remove('hl'), 2000); $('rName').focus(); };
+          const btn = mk('button', 'ulbtn', '🔒 Entrar p/ Ver');
+          btn.onclick = () => { goTab('secChat'); $('chatBox').classList.add('hl'); setTimeout(() => $('chatBox').classList.remove('hl'), 2000); $('lIdent').focus(); };
           cbox.append(cleft, btn);
         }
         card.appendChild(cbox);
@@ -720,6 +761,7 @@
       function syncUI() {
         const ok = canSee();
         $('regView').classList.toggle('hid', ok); $('chatView').classList.toggle('vis', ok);
+        $('headLoginBtn').style.display = ok ? 'none' : 'inline-block';
         if (ok) { $('uDisp').textContent = isAdm ? '👑 Tipster Oficial' : `👤 ${regUser.name}`; $('outBtn').style.display = isAdm ? 'none' : 'inline-block'; if (regUser && !$('mixName').value) $('mixName').value = regUser.name; }
         track(); renderBets(); renderRes(); renderChat();
       }
@@ -766,8 +808,7 @@
           else dataUrl = await new Promise((res, rej) => { const rd = new FileReader(); rd.onload = ev => res(ev.target.result); rd.onerror = rej; rd.readAsDataURL(f); });
           mixFileObj = { name: f.name, type: f.type || 'application/pdf', data: dataUrl };
           $('mixFileName').textContent = (mixFileObj.type.includes('pdf') ? '📄 ' : '🖼️ ') + f.name;
-          $('mixFilePill').classList.add('vis');
-          $('mixPickBtn').textContent = '📄 Trocar Comprovativo';
+          $('mixFilePill').classList.add('vis'); $('mixPickBtn').textContent = '📄 Trocar Comprovativo';
         } catch { alert('Erro ao ler o comprovativo.'); $('mixPickBtn').textContent = '📄 Selecionar Comprovativo (PDF ou Foto)'; }
       };
       $('mixRmBtn').onclick = () => { mixFileObj = null; $('mixFile').value = ''; $('mixFilePill').classList.remove('vis'); $('mixPickBtn').textContent = '📄 Selecionar Comprovativo (PDF ou Foto)'; };
@@ -776,20 +817,13 @@
         e.preventDefault();
         if (!mixFileObj) { alert('Por favor, seleciona o teu comprovativo (PDF ou foto) primeiro!'); return; }
         const btn = $('mixSubBtn'); btn.disabled = true; btn.textContent = '⏳ A enviar...';
-        const { error } = await sb.from('comprovativos').insert({
-          sender_name: $('mixName').value.trim(),
-          note: $('mixNote').value.trim(),
-          file_name: mixFileObj.name,
-          file_type: mixFileObj.type,
-          file_data: mixFileObj.data
-        });
+        const { error } = await sb.from('comprovativos').insert({ sender_name: $('mixName').value.trim(), note: $('mixNote').value.trim(), file_name: mixFileObj.name, file_type: mixFileObj.type, file_data: mixFileObj.data });
         btn.disabled = false; btn.textContent = '📤 Enviar Comprovativo';
         if (error) { alert('Erro ao enviar comprovativo: ' + error.message); return; }
         e.target.reset(); $('mixRmBtn').click();
         if (regUser) $('mixName').value = regUser.name;
         $('mixOk').classList.add('show'); setTimeout(() => $('mixOk').classList.remove('show'), 6000);
-        bcast('sync_comp', {});
-        if (isAdm) loadComps();
+        bcast('sync_comp', {}); if (isAdm) loadComps();
       };
 
       $('betForm').onsubmit = async e => {
@@ -806,18 +840,64 @@
         else { e.target.reset(); $('rmImgBtn').click(); bcast('sync_b', {}); loadBets(); }
       };
 
+      // ENTRAR (LOGIN COM CREDENCIAIS ÚNICAS)
+      $('loginForm').onsubmit = async e => {
+        e.preventDefault(); setAuthErr('');
+        const raw = $('lIdent').value.trim(), identClean = cleanPhone(raw), pin = $('lPin').value.trim();
+        const btn = $('loginSubBtn'); btn.disabled = true; btn.textContent = '⏳ A verificar...';
+
+        let { data, error } = await sb.from('registered_users').select('*').eq('phone', identClean).maybeSingle();
+        if (!data && !error) {
+          ({ data, error } = await sb.from('registered_users').select('*').ilike('name', raw).maybeSingle());
+        }
+        btn.disabled = false; btn.textContent = '🔓 Entrar na Minha Conta';
+
+        if (error) { setAuthErr('Erro ao ligar: ' + error.message); return; }
+        if (!data) { setAuthErr('Conta não encontrada! Confirma o número/nome ou vai em "📝 Criar Conta".'); return; }
+        if (String(data.pin || '1234') !== pin) { setAuthErr('Senha / PIN incorreta! Sem a senha certa não entras.'); return; }
+
+        regUser = { id: data.id, name: data.name, phone: data.phone, pin: data.pin };
+        localStorage.setItem('angotips_registered_user', JSON.stringify(regUser));
+        $('okBar').textContent = `✅ Bem-vindo de volta, ${data.name}!`; $('okBar').classList.add('show');
+        setTimeout(() => $('okBar').classList.remove('show'), 4500);
+        e.target.reset(); syncUI();
+      };
+
+      // CRIAR CONTA ÚNICA (BLOQUEIA NOME E NÚMERO REPETIDOS)
       $('regForm').onsubmit = async e => {
-        e.preventDefault();
-        const name = $('rName').value.trim(), phone = $('rPhone').value.trim();
-        const { error } = await sb.from('registered_users').upsert({ name, phone }, { onConflict: 'phone' });
-        if (error) { alert('Erro no registo: ' + error.message); return; }
+        e.preventDefault(); setAuthErr('');
+        const name = $('rName').value.trim(), phone = cleanPhone($('rPhone').value), pin = $('rPin').value.trim();
+        if (phone.length < 6) { setAuthErr('Escreve um número de telemóvel válido.'); return; }
+        if (pin.length < 4) { setAuthErr('A Senha / PIN deve ter pelo menos 4 dígitos.'); return; }
+
+        const btn = $('regSubBtn'); btn.disabled = true; btn.textContent = '⏳ A verificar dados...';
+
+        const { data: exPhone } = await sb.from('registered_users').select('id').eq('phone', phone).maybeSingle();
+        if (exPhone) { btn.disabled = false; btn.textContent = '✅ Criar Conta e Desbloquear'; setAuthErr('Este número já tem uma conta! Clica em "🔑 Já tenho conta" para entrar.'); return; }
+
+        const { data: exName } = await sb.from('registered_users').select('id').ilike('name', name).maybeSingle();
+        if (exName) { btn.disabled = false; btn.textContent = '✅ Criar Conta e Desbloquear'; setAuthErr('Este nome já está a ser usado por outra pessoa! Escolhe outro nome.'); return; }
+
+        const { data, error } = await sb.from('registered_users').insert({ name, phone, pin, name_lower: name.toLowerCase() }).select().single();
+        btn.disabled = false; btn.textContent = '✅ Criar Conta e Desbloquear';
+
+        if (error) {
+          if (error.message.includes('duplicate') || error.message.includes('unique')) setAuthErr('Este nome ou número já existe! Usa "🔑 Já tenho conta" ou escolhe outro.');
+          else setAuthErr('Erro ao criar conta: ' + error.message);
+          return;
+        }
+
         const isFirstReg = !localStorage.getItem('angotips_app_prompted');
         localStorage.setItem('angotips_app_prompted', '1');
-        regUser = { name, phone }; localStorage.setItem('angotips_registered_user', JSON.stringify(regUser));
-        bcast('sync_u', {}); $('okBar').classList.add('show'); setTimeout(() => $('okBar').classList.remove('show'), 4500); syncUI();
+        regUser = { id: data.id, name: data.name, phone: data.phone, pin: data.pin };
+        localStorage.setItem('angotips_registered_user', JSON.stringify(regUser));
+        bcast('sync_u', {}); $('okBar').textContent = `✅ Conta única criada, ${data.name}!`; $('okBar').classList.add('show');
+        setTimeout(() => $('okBar').classList.remove('show'), 4500);
+        e.target.reset(); syncUI();
         if (isFirstReg && !isStandalone()) openInstallModal(true);
       };
-      $('outBtn').onclick = () => { localStorage.removeItem('angotips_registered_user'); regUser = null; syncUI(); };
+
+      $('outBtn').onclick = () => { localStorage.removeItem('angotips_registered_user'); regUser = null; setAuthTab('login'); syncUI(); };
 
       $('admBtn').onclick = () => { if (isAdm) { isAdm = false; $('admPanel').classList.remove('vis'); $('admBtn').classList.remove('act'); $('admBtn').textContent = '🔒 Admin'; syncUI(); } else { $('pinInp').value = ''; $('pinMod').classList.add('vis'); $('pinInp').focus(); } };
       $('pinNo').onclick = () => $('pinMod').classList.remove('vis');
@@ -827,10 +907,10 @@
         const d = $('diagOut'); d.style.display = 'block'; d.textContent = '⏳ A testar Supabase...';
         const r1 = await sb.from('bets').select('id, photo_url').limit(1);
         const r2 = await sb.from('chat_messages').select('id, reactions, reply_to').limit(1);
-        const r3 = await sb.from('registered_users').select('id').limit(1);
+        const r3 = await sb.from('registered_users').select('id, pin, name_lower').limit(1);
         const r4 = await sb.from('comprovativos').select('id').limit(1);
         const err = r1.error || r2.error || r3.error || r4.error;
-        d.textContent = err ? '❌ Erro: ' + err.message : '✅ Supabase ligado e todas as 4 tabelas (fichas, chat, utilizadores e comprovativos) estão 100% OK!';
+        d.textContent = err ? '❌ Erro: ' + err.message : '✅ Supabase ligado e todas as 4 tabelas estão 100% OK!';
       };
 
       document.querySelectorAll('.stab').forEach(t => t.onclick = () => { document.querySelectorAll('.stab').forEach(x => x.classList.remove('act')); document.querySelectorAll('.spane').forEach(x => x.classList.remove('act')); t.classList.add('act'); $(t.dataset.p).classList.add('act'); });
@@ -943,7 +1023,7 @@
         else { loadMsgs(); bcast('sync_c', {}); }
       };
 
-      purgeExpiredComps(); syncUI(); loadBets(); loadMsgs();
+      verifySavedAccount(); purgeExpiredComps(); syncUI(); loadBets(); loadMsgs();
     }
     boot();
   </script>
