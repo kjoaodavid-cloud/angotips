@@ -23,18 +23,22 @@
     .adm-btn { display:none; background:var(--inp); color:var(--txt); border:1px solid var(--brd); padding:7px 10px; border-radius:8px; font-size:.8rem; font-weight:700; cursor:pointer; }
     .adm-btn.vis { display:inline-block; } .adm-btn.act { background:var(--pink); border-color:var(--pink); }
 
-    .stories-strip { width:100%; background:#101624; border-bottom:1px solid var(--brd); padding:10px 14px; }
-    .stories-inner { max-width:1200px; margin:0 auto; display:flex; align-items:center; gap:12px; overflow-x:auto; scrollbar-width:none; }
+    /* ÁREA VISÍVEL DE STORIES A RODAR NO TOPO DE TODA A PÁGINA */
+    .stories-strip { width:100%; background:linear-gradient(180deg,#121a2d,#0e1422); border-bottom:1px solid var(--brd); padding:10px 14px 12px; }
+    .stories-top { max-width:1200px; margin:0 auto 8px; display:flex; justify-content:space-between; align-items:center; font-size:.76rem; font-weight:800; color:#fbbf24; letter-spacing:.3px; }
+    .stories-live-pill { background:rgba(230,0,122,.18); color:#f472b6; border:1px solid rgba(230,0,122,.4); padding:2px 8px; border-radius:12px; font-size:.66rem; }
+    .stories-inner { max-width:1200px; margin:0 auto; display:flex; align-items:stretch; gap:10px; overflow-x:auto; scroll-behavior:smooth; scrollbar-width:none; padding:2px 0; }
     .stories-inner::-webkit-scrollbar { display:none; }
-    .st-item { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:68px; max-width:72px; cursor:pointer; flex-shrink:0; }
-    .st-ring { width:60px; height:60px; border-radius:50%; padding:2.5px; background:linear-gradient(45deg,var(--gold),var(--pink),var(--blue),var(--green)); display:flex; align-items:center; justify-content:center; }
-    .st-ring.seen { background:#334155; }
-    .st-ring.add { background:none; border:2px dashed var(--blue); }
-    .st-ava { width:100%; height:100%; border-radius:50%; background:var(--card); border:2px solid #101624; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:1.35rem; font-weight:800; color:#fff; }
-    .st-ava img { width:100%; height:100%; object-fit:cover; display:block; }
-    .st-lbl { font-size:.7rem; color:#cbd5e1; font-weight:600; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%; }
-    .st-empty { font-size:.8rem; color:var(--mut); padding:6px 4px; display:flex; align-items:center; gap:8px; }
+    .st-card { position:relative; width:88px; height:120px; border-radius:13px; overflow:hidden; flex-shrink:0; cursor:pointer; border:2px solid var(--brd); background:var(--card); transition:transform .25s, border-color .25s, box-shadow .25s; display:flex; flex-direction:column; justify-content:flex-end; }
+    .st-card.unseen { border-color:var(--pink); box-shadow:0 0 12px rgba(230,0,122,.32); }
+    .st-card.rolling { transform:scale(1.04); border-color:var(--gold); box-shadow:0 0 16px rgba(245,158,11,.55); }
+    .st-card.add { border:2px dashed var(--blue); background:rgba(0,87,255,.1); justify-content:center; align-items:center; text-align:center; padding:8px; gap:5px; }
+    .st-card.placeholder { border:1.5px dashed #334155; background:linear-gradient(160deg,#151c2c,#0b0f19); opacity:.85; }
+    .st-card img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .st-card-bg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:1.7rem; padding-bottom:16px; }
+    .st-card-lbl { position:relative; z-index:2; background:linear-gradient(transparent,rgba(0,0,0,.92) 45%); color:#fff; font-size:.69rem; font-weight:700; padding:18px 6px 6px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
+    /* VISUALIZADOR DE STORIES */
     .st-modal { position:fixed; inset:0; background:#05070c; z-index:120; display:none; flex-direction:column; }
     .st-modal.vis { display:flex; }
     .st-prog-row { display:flex; gap:5px; padding:12px 12px 6px; z-index:5; }
@@ -215,6 +219,10 @@
   </header>
 
   <div class="stories-strip">
+    <div class="stories-top">
+      <span>🎬 ÁREA DE STORIES (24H)</span>
+      <span id="stLivePill" class="stories-live-pill">● A RODAR</span>
+    </div>
     <div id="storiesBar" class="stories-inner"></div>
   </div>
 
@@ -271,7 +279,6 @@
             </form>
           </div>
 
-          <!-- ÁREA DEDICADA PARA COLOCAR STORIES E FOTOS DAS STORIES -->
           <div id="pSt" class="spane">
             <form id="stForm" class="fgrid" style="margin-bottom:14px;">
               <input type="text" id="stTitle" placeholder="Título curto (ex: Green!, Aviso VIP)" maxlength="14">
@@ -557,7 +564,7 @@
       let seenStories = []; try { seenStories = JSON.parse(localStorage.getItem('at_seen_stories') || '[]'); } catch (_) {}
       let regUser = null; try { regUser = JSON.parse(localStorage.getItem('angotips_registered_user')); } catch (_) {}
       let fHouse = 'all', fRes = 'all', isAdm = false, subOK = false, poll = null;
-      let stCurIdx = 0, stTimer = null;
+      let stCurIdx = 0, stTimer = null, rollIdx = 0, userScrolledBar = 0;
 
       const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
       const fmtDay = (k, h) => k === dayKey(0) ? `Hoje, ${h}` : (k === dayKey(-1) ? `Ontem, ${h}` : `${k.split('-')[2]}/${k.split('-')[1]}, ${h}`);
@@ -618,28 +625,50 @@
       function renderStoriesBar() {
         const bar = $('storiesBar'); bar.innerHTML = '';
         if (isAdm) {
-          const add = mk('div', 'st-item'), ring = mk('div', 'st-ring add'), ava = mk('div', 'st-ava', '➕');
-          ava.style.color = '#60a5fa'; ring.appendChild(ava);
-          add.append(ring, mk('span', 'st-lbl', 'Nova Story'));
+          const add = mk('div', 'st-card add');
+          add.append(mk('div', '', '➕'), mk('div', '', 'Colocar Story'));
+          add.firstChild.style.fontSize = '1.5rem'; add.lastChild.style.cssText = 'font-size:.72rem;font-weight:800;color:#93c5fd;';
           add.onclick = openAdminStoryTab;
           bar.appendChild(add);
         }
         if (!stories.length) {
-          bar.appendChild(mk('div', 'st-empty', '✨ Stories 24h • Novidades e greens de hoje aparecem aqui!'));
+          const placeholders = [
+            { ico: '🔥', txt: 'Greens 24h', bg: 'linear-gradient(160deg,#1e3a8a,#0b0f19)' },
+            { ico: '📸', txt: 'Fichas do Dia', bg: 'linear-gradient(160deg,#064e3b,#0b0f19)' },
+            { ico: '📢', txt: 'Avisos VIP', bg: 'linear-gradient(160deg,#701a75,#0b0f19)' }
+          ];
+          placeholders.forEach(p => {
+            const c = mk('div', 'st-card placeholder'), bg = mk('div', 'st-card-bg', p.ico);
+            bg.style.background = p.bg;
+            c.append(bg, mk('div', 'st-card-lbl', p.txt));
+            if (isAdm) c.onclick = openAdminStoryTab;
+            bar.appendChild(c);
+          });
           return;
         }
         stories.forEach((s, idx) => {
-          const it = mk('div', 'st-item');
-          const ring = mk('div', `st-ring${seenStories.includes(s.id) ? ' seen' : ''}`);
-          const ava = mk('div', 'st-ava');
-          if (s.photo_url) { const im = mk('img'); im.src = s.photo_url; im.alt = s.title; ava.appendChild(im); }
-          else { ava.style.background = s.bg_color || 'linear-gradient(135deg,#0057ff,#e6007a)'; ava.textContent = '🔥'; }
-          ring.appendChild(ava);
-          it.append(ring, mk('span', 'st-lbl', s.title || 'Story'));
-          it.onclick = () => openStory(idx);
-          bar.appendChild(it);
+          const c = mk('div', `st-card${seenStories.includes(s.id) ? '' : ' unseen'}`);
+          c.dataset.sidx = String(idx);
+          if (s.photo_url) { const im = mk('img'); im.src = s.photo_url; im.alt = s.title; c.appendChild(im); }
+          else { const bg = mk('div', 'st-card-bg', '🔥'); bg.style.background = s.bg_color || 'linear-gradient(135deg,#0057ff,#e6007a)'; c.appendChild(bg); }
+          c.appendChild(mk('div', 'st-card-lbl', s.title || 'Story'));
+          c.onclick = () => openStory(idx);
+          bar.appendChild(c);
         });
       }
+
+      // Faz a área de Stories no topo rodar automaticamente!
+      $('storiesBar').addEventListener('touchstart', () => { userScrolledBar = Date.now(); }, { passive: true });
+      setInterval(() => {
+        if (stories.length < 2 || $('stViewMod').classList.contains('vis') || Date.now() - userScrolledBar < 6000) return;
+        const cards = $('storiesBar').querySelectorAll('.st-card[data-sidx]');
+        if (!cards.length) return;
+        cards.forEach(c => c.classList.remove('rolling'));
+        rollIdx = (rollIdx + 1) % cards.length;
+        const cur = cards[rollIdx];
+        cur.classList.add('rolling');
+        $('storiesBar').scrollTo({ left: Math.max(0, cur.offsetLeft - 24), behavior: 'smooth' });
+      }, 3200);
 
       function renderStoriesAdm() {
         const el = $('stAdmList'); el.innerHTML = '';
@@ -979,7 +1008,6 @@
         });
       }
 
-      // Upload Foto(s) para Story (Admin)
       $('stPickBtn').onclick = () => $('stFile').click();
       $('stFile').onchange = async e => {
         const files = Array.from(e.target.files || []); if (!files.length) return;
