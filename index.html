@@ -23,6 +23,33 @@
     .adm-btn { display:none; background:var(--inp); color:var(--txt); border:1px solid var(--brd); padding:7px 10px; border-radius:8px; font-size:.8rem; font-weight:700; cursor:pointer; }
     .adm-btn.vis { display:inline-block; } .adm-btn.act { background:var(--pink); border-color:var(--pink); }
 
+    /* ÁREA DE STORIES EM TODA A PÁGINA */
+    .stories-strip { width:100%; background:#101624; border-bottom:1px solid var(--brd); padding:10px 14px; }
+    .stories-inner { max-width:1200px; margin:0 auto; display:flex; align-items:center; gap:12px; overflow-x:auto; scrollbar-width:none; }
+    .stories-inner::-webkit-scrollbar { display:none; }
+    .st-item { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:68px; max-width:72px; cursor:pointer; flex-shrink:0; }
+    .st-ring { width:60px; height:60px; border-radius:50%; padding:2.5px; background:linear-gradient(45deg,var(--gold),var(--pink),var(--blue),var(--green)); display:flex; align-items:center; justify-content:center; }
+    .st-ring.seen { background:#334155; }
+    .st-ring.add { background:none; border:2px dashed var(--blue); }
+    .st-ava { width:100%; height:100%; border-radius:50%; background:var(--card); border:2px solid #101624; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:1.35rem; font-weight:800; color:#fff; }
+    .st-ava img { width:100%; height:100%; object-fit:cover; display:block; }
+    .st-lbl { font-size:.7rem; color:#cbd5e1; font-weight:600; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%; }
+    .st-empty { font-size:.8rem; color:var(--mut); padding:6px 4px; display:flex; align-items:center; gap:8px; }
+
+    /* VISUALIZADOR DE STORIES */
+    .st-modal { position:fixed; inset:0; background:#05070c; z-index:120; display:none; flex-direction:column; }
+    .st-modal.vis { display:flex; }
+    .st-prog-row { display:flex; gap:5px; padding:12px 12px 6px; z-index:5; }
+    .st-prog-bg { flex:1; height:3.5px; background:rgba(255,255,255,.25); border-radius:4px; overflow:hidden; }
+    .st-prog-fill { height:100%; width:0%; background:#fff; }
+    .st-head { display:flex; justify-content:space-between; align-items:center; padding:6px 14px; z-index:5; }
+    .st-body { flex:1; position:relative; display:flex; align-items:center; justify-content:center; padding:14px; overflow:hidden; }
+    .st-media { max-width:100%; max-height:76vh; border-radius:14px; object-fit:contain; box-shadow:0 12px 32px rgba(0,0,0,.6); }
+    .st-text-card { width:100%; max-width:440px; min-height:280px; border-radius:18px; padding:26px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:1.35rem; font-weight:800; line-height:1.4; color:#fff; box-shadow:0 12px 32px rgba(0,0,0,.5); word-break:break-word; }
+    .st-caption { position:absolute; bottom:18px; left:16px; right:16px; background:rgba(0,0,0,.72); padding:10px 14px; border-radius:12px; font-size:.92rem; text-align:center; line-height:1.35; }
+    .st-tap-l { position:absolute; top:0; bottom:0; left:0; width:35%; z-index:4; cursor:pointer; }
+    .st-tap-r { position:absolute; top:0; bottom:0; right:0; width:65%; z-index:4; cursor:pointer; }
+
     .hero-wrap { width:100%; max-width:1200px; margin:12px auto 0; padding:0 14px; }
     .hero-wrap.hide-mob { display:none; }
     .hero-box { border-radius:14px; overflow:hidden; border:2px solid transparent; background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,var(--blue),var(--pink),var(--green)) border-box; box-shadow:0 8px 24px rgba(0,0,0,.5); }
@@ -125,7 +152,6 @@
     .file-pill { display:none; background:rgba(0,87,255,.15); border:1px solid var(--blue); color:#93c5fd; padding:8px 10px; border-radius:8px; font-size:.82rem; font-weight:600; justify-content:space-between; align-items:center; gap:8px; }
     .file-pill.vis { display:flex; }
 
-    /* Auth + Chat */
     .chatbox { background:var(--card); border:1px solid var(--brd); border-radius:14px; display:flex; flex-direction:column; height:76vh; max-height:640px; position:sticky; top:74px; overflow:hidden; }
     .chatbox.hl { border-color:var(--gold); box-shadow:0 0 18px rgba(245,158,11,.35); }
     .regview { padding:20px 16px; display:flex; flex-direction:column; justify-content:center; height:100%; overflow-y:auto; }
@@ -190,6 +216,11 @@
     </div>
   </header>
 
+  <!-- ÁREA DE STORIES NO TOPO DE TODA A PÁGINA -->
+  <div class="stories-strip">
+    <div id="storiesBar" class="stories-inner"></div>
+  </div>
+
   <div id="heroWrap" class="hero-wrap">
     <div class="hero-box">
       <img src="bannerr.jpg" alt="Elephant Bet & Premier Bet Angola"
@@ -213,6 +244,7 @@
           <div class="adm-top">
             <h3>👑 Painel do Dono</h3>
             <div style="display:flex;gap:6px;">
+              <button type="button" id="admAddStoryBtn" class="mini-lnk" style="border-color:var(--gold);color:#fbbf24;">➕ Story</button>
               <button type="button" id="diagBtn" class="mini-lnk">🩺 Testar</button>
               <button type="button" id="hideAdmBtn" class="mini-lnk">Esconder</button>
             </div>
@@ -308,7 +340,6 @@
       </section>
     </div>
 
-    <!-- ÁREA DE ENTRAR / CRIAR CONTA ÚNICA + CHAT -->
     <section id="secChat" class="sec">
       <div id="chatBox" class="chatbox">
         <div id="regView" class="regview">
@@ -318,16 +349,12 @@
             <button type="button" id="tabReg" class="atab">📝 Criar Conta</button>
           </div>
           <div id="authErr" class="aerr"></div>
-
-          <!-- FORMULÁRIO 1: ENTRAR -->
           <form id="loginForm" class="fgrid">
             <p style="margin-bottom:2px;">Entra com o teu <strong>Telemóvel (ou Nome)</strong> e a tua <strong>Senha/PIN</strong> única.</p>
             <input type="text" id="lIdent" placeholder="Teu Telemóvel ou Nome" maxlength="25" required>
             <input type="password" id="lPin" placeholder="Tua Senha / PIN" minlength="4" maxlength="15" required>
             <button type="submit" id="loginSubBtn" class="rbtn" style="background:linear-gradient(90deg,var(--blue),#2563eb);">🔓 Entrar na Minha Conta</button>
           </form>
-
-          <!-- FORMULÁRIO 2: CRIAR CONTA ÚNICA -->
           <form id="regForm" class="fgrid" style="display:none;">
             <p style="margin-bottom:2px;">Cria a tua conta única (nome e número não podem ser repetidos).</p>
             <input type="text" id="rName" placeholder="Escolhe um Nome único (ex: Carlos_Luanda)" maxlength="22" required>
@@ -367,6 +394,54 @@
     <button class="nitem" data-t="secMix">💸<br>Mixar</button>
     <button class="nitem" data-t="secChat">💬<br>Conta/Chat</button>
   </nav>
+
+  <!-- MODAL CRIAR STORY (ADMIN) -->
+  <div id="stAddMod" class="modal">
+    <div class="mcard">
+      <h3 style="margin-bottom:10px;color:#fbbf24;">✨ Publicar Nova Story (24h)</h3>
+      <form id="stForm" class="fgrid">
+        <input type="text" id="stTitle" placeholder="Título curto (ex: Green!, Aviso)" maxlength="14">
+        <textarea id="stCap" rows="2" placeholder="Texto na Story (opcional se puseres foto)" maxlength="160"></textarea>
+        <select id="stBg">
+          <option value="linear-gradient(135deg,#0057ff,#e6007a)">🎨 Fundo Azul & Rosa</option>
+          <option value="linear-gradient(135deg,#00b359,#047857)">🎨 Fundo Verde (Green)</option>
+          <option value="linear-gradient(135deg,#d97706,#b45309)">🎨 Fundo Dourado</option>
+          <option value="linear-gradient(135deg,#1e273d,#0b0f19)">🎨 Fundo Escuro</option>
+        </select>
+        <input type="file" id="stFile" accept="image/*" style="display:none;">
+        <button type="button" id="stPickBtn" class="up-btn">📸 Escolher Foto (Opcional)</button>
+        <div id="stPrevBox" class="prev-box"><img id="stPrevImg" src="" alt="Prévia"><div><button type="button" id="stRmImg" class="rm-btn">🗑️ Tirar Foto</button></div></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+          <button type="button" id="stAddNo" class="mbtn">Cancelar</button>
+          <button type="submit" id="stPubBtn" class="cpbtn">🚀 Publicar Story</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL VER STORIES (ECRÃ INTEIRO A PASSAR) -->
+  <div id="stViewMod" class="st-modal">
+    <div id="stProgRow" class="st-prog-row"></div>
+    <div class="st-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:1.2rem;">👑</span>
+        <div>
+          <div id="stViewTit" style="font-weight:800;font-size:.95rem;">Tipster Oficial</div>
+          <div id="stViewMeta" style="font-size:.72rem;color:var(--mut);"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" id="stDelBtn" class="mbtn" style="display:none;color:#f87171;">🗑️</button>
+        <button type="button" id="stCloseBtn" class="mbtn" style="font-weight:800;">✕ Fechar</button>
+      </div>
+    </div>
+    <div id="stBody" class="st-body">
+      <div id="stTapL" class="st-tap-l"></div>
+      <div id="stTapR" class="st-tap-r"></div>
+      <div id="stContent"></div>
+      <div id="stCapShow" class="st-caption" style="display:none;"></div>
+    </div>
+  </div>
 
   <div id="pinMod" class="modal">
     <div class="mcard">
@@ -430,7 +505,7 @@
       if (window.supabase && window.supabase.createClient) { try { runApp(); } catch (e) { showErr(e.message); } return; }
       const s = document.createElement('script'); s.src = 'https://unpkg.com/@supabase/supabase-js@2';
       s.onload = () => { try { runApp(); } catch (e) { showErr(e.message); } };
-      s.onerror = () => { $('onBadge').textContent = '● Sem rede'; showErr('Sem ligação ao Supabase.'); };
+      s.onerror = () => { $('onBadge').textContent = '● Sem rede'; showErr('Sem ligação à biblioteca Supabase.'); };
       document.head.appendChild(s);
     }
 
@@ -481,10 +556,12 @@
       const sessKey = sessionStorage.getItem('at_sess') || ('u_' + Math.random().toString(36).slice(2, 10));
       sessionStorage.setItem('at_sess', sessKey);
 
-      let bets = [], msgs = [], onUsers = [], regUsers = [], comps = [], typing = new Map();
-      let replyTo = null, openPick = null, photoUrl = '', mixFileObj = null, lastSig = '', lastMCnt = -1;
+      let bets = [], msgs = [], onUsers = [], regUsers = [], comps = [], stories = [], typing = new Map();
+      let replyTo = null, openPick = null, photoUrl = '', stPhotoUrl = '', mixFileObj = null, lastSig = '', lastMCnt = -1;
+      let seenStories = []; try { seenStories = JSON.parse(localStorage.getItem('at_seen_stories') || '[]'); } catch (_) {}
       let regUser = null; try { regUser = JSON.parse(localStorage.getItem('angotips_registered_user')); } catch (_) {}
       let fHouse = 'all', fRes = 'all', isAdm = false, subOK = false, poll = null;
+      let stCurIdx = 0, stTimer = null;
 
       const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
       const fmtDay = (k, h) => k === dayKey(0) ? `Hoje, ${h}` : (k === dayKey(-1) ? `Ontem, ${h}` : `${k.split('-')[2]}/${k.split('-')[1]}, ${h}`);
@@ -498,31 +575,20 @@
         else { el.textContent = '⚠️ ' + msg; el.classList.add('vis'); }
       }
 
-      // Alternar entre Entrar e Criar Conta Única
       function setAuthTab(mode) {
-        setAuthErr('');
-        const isLogin = mode === 'login';
-        $('tabLogin').classList.toggle('act', isLogin);
-        $('tabReg').classList.toggle('act', !isLogin);
-        $('loginForm').style.display = isLogin ? 'grid' : 'none';
-        $('regForm').style.display = isLogin ? 'none' : 'grid';
+        setAuthErr(''); const isLogin = mode === 'login';
+        $('tabLogin').classList.toggle('act', isLogin); $('tabReg').classList.toggle('act', !isLogin);
+        $('loginForm').style.display = isLogin ? 'grid' : 'none'; $('regForm').style.display = isLogin ? 'none' : 'grid';
       }
       $('tabLogin').onclick = () => setAuthTab('login');
       $('tabReg').onclick = () => setAuthTab('reg');
       $('headLoginBtn').onclick = () => { goTab('secChat'); setAuthTab('login'); $('lIdent').focus(); };
 
-      // Verifica se a conta guardada ainda existe no Supabase (se o Admin apagou, desconecta!)
       async function verifySavedAccount() {
         if (!regUser || !regUser.phone) return;
         const { data, error } = await sb.from('registered_users').select('id, name, phone, pin').eq('phone', regUser.phone).maybeSingle();
-        if (!error && !data) {
-          localStorage.removeItem('angotips_registered_user');
-          regUser = null;
-          syncUI();
-        } else if (data && regUser.pin && data.pin && data.pin !== regUser.pin) {
-          localStorage.removeItem('angotips_registered_user');
-          regUser = null;
-          syncUI();
+        if (!error && (!data || (regUser.pin && data.pin && data.pin !== regUser.pin))) {
+          localStorage.removeItem('angotips_registered_user'); regUser = null; syncUI();
         }
       }
 
@@ -533,6 +599,116 @@
       document.querySelectorAll('.copy-val').forEach(b => { const orig = b.textContent; b.onclick = () => doCopy(b.dataset.v, b, orig); });
 
       async function purgeExpiredComps() { try { await sb.from('comprovativos').delete().lt('expires_at', new Date().toISOString()); } catch (_) {} }
+      async function purgeExpiredStories() { try { await sb.from('stories').delete().lt('expires_at', new Date().toISOString()); } catch (_) {} }
+
+      // --- STORIES (TODA A PÁGINA) ---
+      async function loadStories() {
+        await purgeExpiredStories();
+        const { data, error } = await sb.from('stories').select('*').order('created_at', { ascending: true }).limit(20);
+        if (!error && data) {
+          const now = Date.now();
+          stories = data.filter(s => new Date(s.expires_at).getTime() > now);
+        } else { stories = []; }
+        renderStoriesBar();
+      }
+
+      function renderStoriesBar() {
+        const bar = $('storiesBar'); bar.innerHTML = '';
+        if (isAdm) {
+          const add = mk('div', 'st-item'), ring = mk('div', 'st-ring add'), ava = mk('div', 'st-ava', '➕');
+          ava.style.color = '#60a5fa'; ring.appendChild(ava);
+          add.append(ring, mk('span', 'st-lbl', 'Nova Story'));
+          add.onclick = () => { $('stForm').reset(); $('stRmImg').click(); $('stAddMod').classList.add('vis'); };
+          bar.appendChild(add);
+        }
+        if (!stories.length) {
+          const emp = mk('div', 'st-empty', '✨ Stories 24h • Novidades e greens de hoje aparecem aqui!');
+          bar.appendChild(emp);
+          return;
+        }
+        stories.forEach((s, idx) => {
+          const it = mk('div', 'st-item');
+          const ring = mk('div', `st-ring${seenStories.includes(s.id) ? ' seen' : ''}`);
+          const ava = mk('div', 'st-ava');
+          if (s.photo_url) { const im = mk('img'); im.src = s.photo_url; im.alt = s.title; ava.appendChild(im); }
+          else { ava.style.background = s.bg_color || 'linear-gradient(135deg,#0057ff,#e6007a)'; ava.textContent = '🔥'; }
+          ring.appendChild(ava);
+          it.append(ring, mk('span', 'st-lbl', s.title || 'Story'));
+          it.onclick = () => openStory(idx);
+          bar.appendChild(it);
+        });
+      }
+
+      function closeStory() {
+        clearInterval(stTimer); stTimer = null;
+        $('stViewMod').classList.remove('vis');
+        renderStoriesBar();
+      }
+
+      async function openStory(idx) {
+        if (idx < 0 || idx >= stories.length) { closeStory(); return; }
+        clearInterval(stTimer);
+        stCurIdx = idx;
+        const s = stories[idx];
+        $('stViewMod').classList.add('vis');
+
+        // Barras de progresso lá em cima
+        const pRow = $('stProgRow'); pRow.innerHTML = '';
+        stories.forEach((_, i) => {
+          const bg = mk('div', 'st-prog-bg'), fill = mk('div', 'st-prog-fill');
+          if (i < idx) fill.style.width = '100%';
+          if (i === idx) fill.id = 'activeProgFill';
+          bg.appendChild(fill); pRow.appendChild(bg);
+        });
+
+        const diffMin = Math.max(1, Math.floor((Date.now() - new Date(s.created_at).getTime()) / 60000));
+        const ago = diffMin < 60 ? `há ${diffMin} min` : `há ${Math.floor(diffMin / 60)}h`;
+        $('stViewTit').textContent = s.title || 'Tipster Oficial';
+        $('stViewMeta').textContent = `${ago} • 👁️ ${s.views || 0} visualizações`;
+        $('stDelBtn').style.display = isAdm ? 'inline-block' : 'none';
+
+        const cont = $('stContent'), cap = $('stCapShow');
+        cont.innerHTML = ''; cap.style.display = 'none';
+        if (s.photo_url) {
+          const im = mk('img', 'st-media'); im.src = s.photo_url; cont.appendChild(im);
+          if (s.caption) { cap.textContent = s.caption; cap.style.display = 'block'; }
+        } else {
+          const tc = mk('div', 'st-text-card', s.caption || s.title);
+          tc.style.background = s.bg_color || 'linear-gradient(135deg,#0057ff,#e6007a)';
+          cont.appendChild(tc);
+        }
+
+        // Marcar como vista + contar visualização única
+        if (!seenStories.includes(s.id)) {
+          seenStories.push(s.id);
+          localStorage.setItem('at_seen_stories', JSON.stringify(seenStories.slice(-50)));
+        }
+        const vKey = 'st_v_' + s.id;
+        if (!sessionStorage.getItem(vKey) && !isAdm) {
+          sessionStorage.setItem(vKey, '1');
+          const nv = (s.views || 0) + 1; s.views = nv;
+          $('stViewMeta').textContent = `${ago} • 👁️ ${nv} visualizações`;
+          sb.from('stories').update({ views: nv }).eq('id', s.id).then(() => {});
+        }
+
+        // Animação da barra de progresso (5 segundos - passa sozinho!)
+        let pct = 0;
+        stTimer = setInterval(() => {
+          pct += 2;
+          const af = $('activeProgFill');
+          if (af) af.style.width = pct + '%';
+          if (pct >= 100) { clearInterval(stTimer); openStory(stCurIdx + 1); }
+        }, 100);
+      }
+
+      $('stCloseBtn').onclick = closeStory;
+      $('stTapL').onclick = () => openStory(stCurIdx > 0 ? stCurIdx - 1 : 0);
+      $('stTapR').onclick = () => openStory(stCurIdx + 1);
+      $('stDelBtn').onclick = async () => {
+        const s = stories[stCurIdx]; if (!s) return;
+        await sb.from('stories').delete().eq('id', s.id);
+        bcast('sync_st', {}); closeStory(); loadStories();
+      };
 
       async function loadBets() {
         const { data, error } = await sb.from('bets').select('*').order('created_at', { ascending: false }).limit(25);
@@ -582,6 +758,7 @@
           if (data && data.map(x => `${x.id}:${x.status}`).join('|') !== lastSig) loadBets();
           const { count } = await sb.from('chat_messages').select('id', { count: 'exact', head: true });
           if (typeof count === 'number' && count !== lastMCnt) loadMsgs();
+          loadStories();
           if (isAdm) { loadUsers(); loadComps(); }
         }, 4500);
       }
@@ -605,10 +782,12 @@
         .on('broadcast', { event: 'new_msg' }, ({ payload: p }) => { if (!p) return; typing.delete(p.sessKey); drawTyping(); if (!msgs.some(m => m.id && p.id && m.id === p.id)) { msgs.push(p); renderChat(); } })
         .on('broadcast', { event: 'react' }, ({ payload: p }) => { if (!p) return; msgs = msgs.map(m => m.id === p.id ? { ...m, reactions: p.reactions } : m); renderChat(); })
         .on('broadcast', { event: 'sync_c' }, loadMsgs).on('broadcast', { event: 'sync_b' }, loadBets)
+        .on('broadcast', { event: 'sync_st' }, loadStories)
         .on('broadcast', { event: 'sync_u' }, () => { if (isAdm) loadUsers(); })
         .on('broadcast', { event: 'sync_comp' }, () => { if (isAdm) loadComps(); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'bets' }, loadBets)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, loadMsgs)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'stories' }, loadStories)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'registered_users' }, () => { if (isAdm) loadUsers(); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'comprovativos' }, () => { if (isAdm) loadComps(); })
         .subscribe(s => {
@@ -763,7 +942,7 @@
         $('regView').classList.toggle('hid', ok); $('chatView').classList.toggle('vis', ok);
         $('headLoginBtn').style.display = ok ? 'none' : 'inline-block';
         if (ok) { $('uDisp').textContent = isAdm ? '👑 Tipster Oficial' : `👤 ${regUser.name}`; $('outBtn').style.display = isAdm ? 'none' : 'inline-block'; if (regUser && !$('mixName').value) $('mixName').value = regUser.name; }
-        track(); renderBets(); renderRes(); renderChat();
+        track(); renderStoriesBar(); renderBets(); renderRes(); renderChat();
       }
 
       function goTab(id) {
@@ -785,6 +964,32 @@
           }; rd.readAsDataURL(file);
         });
       }
+
+      // Upload Foto Story (Admin)
+      $('admAddStoryBtn').onclick = () => { $('stForm').reset(); $('stRmImg').click(); $('stAddMod').classList.add('vis'); };
+      $('stAddNo').onclick = () => $('stAddMod').classList.remove('vis');
+      $('stPickBtn').onclick = () => $('stFile').click();
+      $('stFile').onchange = async e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        $('stPickBtn').textContent = '⏳ A comprimir...';
+        try { stPhotoUrl = await compressImg(f); $('stPrevImg').src = stPhotoUrl; $('stPrevBox').classList.add('vis'); $('stPickBtn').textContent = '📸 Trocar Foto'; }
+        catch { alert('Erro ao ler imagem.'); $('stPickBtn').textContent = '📸 Escolher Foto (Opcional)'; }
+      };
+      $('stRmImg').onclick = () => { stPhotoUrl = ''; $('stFile').value = ''; $('stPrevImg').src = ''; $('stPrevBox').classList.remove('vis'); $('stPickBtn').textContent = '📸 Escolher Foto (Opcional)'; };
+
+      $('stForm').onsubmit = async e => {
+        e.preventDefault();
+        const title = $('stTitle').value.trim() || 'Novidade', caption = $('stCap').value.trim();
+        if (!stPhotoUrl && !caption) { alert('Escreve um texto ou escolhe uma foto para a Story!'); return; }
+        const btn = $('stPubBtn'); btn.disabled = true; btn.textContent = '⏳ A publicar...';
+        const { error } = await sb.from('stories').insert({
+          title, caption, bg_color: $('stBg').value, photo_url: stPhotoUrl || null,
+          expires_at: new Date(Date.now() + 86400000).toISOString()
+        });
+        btn.disabled = false; btn.textContent = '🚀 Publicar Story';
+        if (error) { alert('Erro: ' + error.message); return; }
+        $('stAddMod').classList.remove('vis'); bcast('sync_st', {}); loadStories();
+      };
 
       $('pickBtn').onclick = () => $('bFile').click();
       $('bFile').onchange = async e => {
@@ -840,22 +1045,16 @@
         else { e.target.reset(); $('rmImgBtn').click(); bcast('sync_b', {}); loadBets(); }
       };
 
-      // ENTRAR (LOGIN COM CREDENCIAIS ÚNICAS)
       $('loginForm').onsubmit = async e => {
         e.preventDefault(); setAuthErr('');
         const raw = $('lIdent').value.trim(), identClean = cleanPhone(raw), pin = $('lPin').value.trim();
         const btn = $('loginSubBtn'); btn.disabled = true; btn.textContent = '⏳ A verificar...';
-
         let { data, error } = await sb.from('registered_users').select('*').eq('phone', identClean).maybeSingle();
-        if (!data && !error) {
-          ({ data, error } = await sb.from('registered_users').select('*').ilike('name', raw).maybeSingle());
-        }
+        if (!data && !error) ({ data, error } = await sb.from('registered_users').select('*').ilike('name', raw).maybeSingle());
         btn.disabled = false; btn.textContent = '🔓 Entrar na Minha Conta';
-
         if (error) { setAuthErr('Erro ao ligar: ' + error.message); return; }
         if (!data) { setAuthErr('Conta não encontrada! Confirma o número/nome ou vai em "📝 Criar Conta".'); return; }
         if (String(data.pin || '1234') !== pin) { setAuthErr('Senha / PIN incorreta! Sem a senha certa não entras.'); return; }
-
         regUser = { id: data.id, name: data.name, phone: data.phone, pin: data.pin };
         localStorage.setItem('angotips_registered_user', JSON.stringify(regUser));
         $('okBar').textContent = `✅ Bem-vindo de volta, ${data.name}!`; $('okBar').classList.add('show');
@@ -863,30 +1062,19 @@
         e.target.reset(); syncUI();
       };
 
-      // CRIAR CONTA ÚNICA (BLOQUEIA NOME E NÚMERO REPETIDOS)
       $('regForm').onsubmit = async e => {
         e.preventDefault(); setAuthErr('');
         const name = $('rName').value.trim(), phone = cleanPhone($('rPhone').value), pin = $('rPin').value.trim();
         if (phone.length < 6) { setAuthErr('Escreve um número de telemóvel válido.'); return; }
         if (pin.length < 4) { setAuthErr('A Senha / PIN deve ter pelo menos 4 dígitos.'); return; }
-
         const btn = $('regSubBtn'); btn.disabled = true; btn.textContent = '⏳ A verificar dados...';
-
         const { data: exPhone } = await sb.from('registered_users').select('id').eq('phone', phone).maybeSingle();
         if (exPhone) { btn.disabled = false; btn.textContent = '✅ Criar Conta e Desbloquear'; setAuthErr('Este número já tem uma conta! Clica em "🔑 Já tenho conta" para entrar.'); return; }
-
         const { data: exName } = await sb.from('registered_users').select('id').ilike('name', name).maybeSingle();
-        if (exName) { btn.disabled = false; btn.textContent = '✅ Criar Conta e Desbloquear'; setAuthErr('Este nome já está a ser usado por outra pessoa! Escolhe outro nome.'); return; }
-
+        if (exName) { btn.disabled = false; btn.textContent = '✅ Criar Conta e Desbloquear'; setAuthErr('Este nome já está a ser usado! Escolhe outro nome.'); return; }
         const { data, error } = await sb.from('registered_users').insert({ name, phone, pin, name_lower: name.toLowerCase() }).select().single();
         btn.disabled = false; btn.textContent = '✅ Criar Conta e Desbloquear';
-
-        if (error) {
-          if (error.message.includes('duplicate') || error.message.includes('unique')) setAuthErr('Este nome ou número já existe! Usa "🔑 Já tenho conta" ou escolhe outro.');
-          else setAuthErr('Erro ao criar conta: ' + error.message);
-          return;
-        }
-
+        if (error) { setAuthErr(error.message.includes('duplicate') || error.message.includes('unique') ? 'Nome ou número já existe!' : 'Erro: ' + error.message); return; }
         const isFirstReg = !localStorage.getItem('angotips_app_prompted');
         localStorage.setItem('angotips_app_prompted', '1');
         regUser = { id: data.id, name: data.name, phone: data.phone, pin: data.pin };
@@ -898,7 +1086,6 @@
       };
 
       $('outBtn').onclick = () => { localStorage.removeItem('angotips_registered_user'); regUser = null; setAuthTab('login'); syncUI(); };
-
       $('admBtn').onclick = () => { if (isAdm) { isAdm = false; $('admPanel').classList.remove('vis'); $('admBtn').classList.remove('act'); $('admBtn').textContent = '🔒 Admin'; syncUI(); } else { $('pinInp').value = ''; $('pinMod').classList.add('vis'); $('pinInp').focus(); } };
       $('pinNo').onclick = () => $('pinMod').classList.remove('vis');
       $('pinOk').onclick = () => { if ($('pinInp').value === PIN) { isAdm = true; $('pinMod').classList.remove('vis'); $('admPanel').classList.add('vis'); $('admBtn').classList.add('act'); $('admBtn').textContent = '🔓 Sair Admin'; renderOnline(); loadUsers(); loadComps(); syncUI(); } else alert('PIN incorreto!'); };
@@ -909,8 +1096,9 @@
         const r2 = await sb.from('chat_messages').select('id, reactions, reply_to').limit(1);
         const r3 = await sb.from('registered_users').select('id, pin, name_lower').limit(1);
         const r4 = await sb.from('comprovativos').select('id').limit(1);
-        const err = r1.error || r2.error || r3.error || r4.error;
-        d.textContent = err ? '❌ Erro: ' + err.message : '✅ Supabase ligado e todas as 4 tabelas estão 100% OK!';
+        const r5 = await sb.from('stories').select('id').limit(1);
+        const err = r1.error || r2.error || r3.error || r4.error || r5.error;
+        d.textContent = err ? '❌ Erro: ' + err.message : '✅ Supabase ligado e todas as 5 tabelas (fichas, chat, contas, comprovativos e stories) estão 100% OK!';
       };
 
       document.querySelectorAll('.stab').forEach(t => t.onclick = () => { document.querySelectorAll('.stab').forEach(x => x.classList.remove('act')); document.querySelectorAll('.spane').forEach(x => x.classList.remove('act')); t.classList.add('act'); $(t.dataset.p).classList.add('act'); });
@@ -1023,7 +1211,7 @@
         else { loadMsgs(); bcast('sync_c', {}); }
       };
 
-      verifySavedAccount(); purgeExpiredComps(); syncUI(); loadBets(); loadMsgs();
+      verifySavedAccount(); purgeExpiredComps(); loadStories(); syncUI(); loadBets(); loadMsgs();
     }
     boot();
   </script>
