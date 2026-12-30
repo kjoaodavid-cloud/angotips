@@ -23,7 +23,6 @@
     .adm-btn { display:none; background:var(--inp); color:var(--txt); border:1px solid var(--brd); padding:7px 10px; border-radius:8px; font-size:.8rem; font-weight:700; cursor:pointer; }
     .adm-btn.vis { display:inline-block; } .adm-btn.act { background:var(--pink); border-color:var(--pink); }
 
-    /* ÁREA DE STORIES EM TODA A PÁGINA */
     .stories-strip { width:100%; background:#101624; border-bottom:1px solid var(--brd); padding:10px 14px; }
     .stories-inner { max-width:1200px; margin:0 auto; display:flex; align-items:center; gap:12px; overflow-x:auto; scrollbar-width:none; }
     .stories-inner::-webkit-scrollbar { display:none; }
@@ -36,7 +35,6 @@
     .st-lbl { font-size:.7rem; color:#cbd5e1; font-weight:600; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%; }
     .st-empty { font-size:.8rem; color:var(--mut); padding:6px 4px; display:flex; align-items:center; gap:8px; }
 
-    /* VISUALIZADOR DE STORIES */
     .st-modal { position:fixed; inset:0; background:#05070c; z-index:120; display:none; flex-direction:column; }
     .st-modal.vis { display:flex; }
     .st-prog-row { display:flex; gap:5px; padding:12px 12px 6px; z-index:5; }
@@ -80,7 +78,7 @@
     .adm-top h3 { font-size:.98rem; color:#f472b6; }
     .mini-lnk { background:transparent; color:var(--mut); border:1px solid var(--brd); padding:4px 8px; border-radius:6px; font-size:.72rem; cursor:pointer; }
     .subtabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
-    .stab { background:var(--bg); color:var(--mut); border:1px solid var(--brd); padding:6px 10px; border-radius:8px; font-size:.76rem; font-weight:700; cursor:pointer; }
+    .stab { background:var(--bg); color:var(--mut); border:1px solid var(--brd); padding:6px 10px; border-radius:8px; font-size:.75rem; font-weight:700; cursor:pointer; }
     .stab.act { background:var(--pink); color:#fff; border-color:var(--pink); }
     .spane { display:none; } .spane.act { display:block; }
 
@@ -91,6 +89,7 @@
     .prev-box { display:none; background:var(--bg); border:1px solid var(--brd); border-radius:10px; padding:8px; text-align:center; }
     .prev-box.vis { display:block; }
     .prev-box img { max-width:100%; max-height:210px; border-radius:8px; object-fit:contain; }
+    .prev-grid { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
     .rm-btn { margin-top:6px; background:rgba(239,68,68,.2); color:#fca5a5; border:1px solid var(--red); padding:5px 10px; border-radius:6px; font-size:.76rem; font-weight:700; cursor:pointer; }
 
     .live-list { max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:7px; }
@@ -156,7 +155,6 @@
     .chatbox.hl { border-color:var(--gold); box-shadow:0 0 18px rgba(245,158,11,.35); }
     .regview { padding:20px 16px; display:flex; flex-direction:column; justify-content:center; height:100%; overflow-y:auto; }
     .rbadge { align-self:flex-start; background:rgba(245,158,11,.15); color:#fbbf24; border:1px solid rgba(245,158,11,.35); padding:4px 10px; border-radius:20px; font-size:.74rem; font-weight:700; margin-bottom:10px; }
-    .regview h2 { font-size:1.15rem; margin-bottom:6px; } .regview p { font-size:.84rem; color:var(--mut); margin-bottom:12px; line-height:1.4; }
     .atabs { display:flex; gap:6px; background:var(--bg); padding:4px; border-radius:10px; border:1px solid var(--brd); margin-bottom:12px; }
     .atab { flex:1; border:none; background:transparent; color:var(--mut); padding:8px 6px; border-radius:7px; font-weight:800; font-size:.82rem; cursor:pointer; }
     .atab.act { background:var(--blue); color:#fff; }
@@ -216,7 +214,6 @@
     </div>
   </header>
 
-  <!-- ÁREA DE STORIES NO TOPO DE TODA A PÁGINA -->
   <div class="stories-strip">
     <div id="storiesBar" class="stories-inner"></div>
   </div>
@@ -244,7 +241,6 @@
           <div class="adm-top">
             <h3>👑 Painel do Dono</h3>
             <div style="display:flex;gap:6px;">
-              <button type="button" id="admAddStoryBtn" class="mini-lnk" style="border-color:var(--gold);color:#fbbf24;">➕ Story</button>
               <button type="button" id="diagBtn" class="mini-lnk">🩺 Testar</button>
               <button type="button" id="hideAdmBtn" class="mini-lnk">Esconder</button>
             </div>
@@ -252,6 +248,7 @@
           <div id="diagOut" style="display:none;font-size:.78rem;padding:8px;border-radius:8px;background:var(--bg);margin-bottom:10px;border:1px solid var(--brd);"></div>
           <div class="subtabs">
             <button type="button" class="stab act" data-p="pPost">📢 Postar</button>
+            <button type="button" class="stab" data-p="pSt" style="border-color:var(--gold);color:#fbbf24;">✨ Stories (<span id="cSt">0</span>)</button>
             <button type="button" class="stab" data-p="pComp">🧾 Comprovativos (<span id="cComp">0</span>)</button>
             <button type="button" class="stab" data-p="pOn">👀 Online (<span id="cOn">0</span>)</button>
             <button type="button" class="stab" data-p="pUsr">👥 Registados (<span id="cUsr">0</span>)</button>
@@ -273,6 +270,30 @@
               <button type="submit" id="pubBtn" class="btn-pub">Publicar Ficha Agora</button>
             </form>
           </div>
+
+          <!-- ÁREA DEDICADA PARA COLOCAR STORIES E FOTOS DAS STORIES -->
+          <div id="pSt" class="spane">
+            <form id="stForm" class="fgrid" style="margin-bottom:14px;">
+              <input type="text" id="stTitle" placeholder="Título curto (ex: Green!, Aviso VIP)" maxlength="14">
+              <input type="file" id="stFile" accept="image/*" multiple style="display:none;">
+              <button type="button" id="stPickBtn" class="up-btn" style="border-color:var(--gold);color:#fbbf24;">📸 Escolher Foto(s) para a Story</button>
+              <div id="stPrevBox" class="prev-box">
+                <div id="stPrevGrid" class="prev-grid"></div>
+                <div><button type="button" id="stRmImg" class="rm-btn">🗑️ Limpar Fotos</button></div>
+              </div>
+              <textarea id="stCap" rows="2" placeholder="Texto na Story (opcional se puseres foto)" maxlength="160"></textarea>
+              <select id="stBg">
+                <option value="linear-gradient(135deg,#0057ff,#e6007a)">🎨 Fundo Azul & Rosa (para texto)</option>
+                <option value="linear-gradient(135deg,#00b359,#047857)">🎨 Fundo Verde (Green)</option>
+                <option value="linear-gradient(135deg,#d97706,#b45309)">🎨 Fundo Dourado</option>
+                <option value="linear-gradient(135deg,#1e273d,#0b0f19)">🎨 Fundo Escuro</option>
+              </select>
+              <button type="submit" id="stPubBtn" class="btn-pub" style="background:linear-gradient(90deg,var(--gold),var(--pink));">🚀 Publicar Story (24h)</button>
+            </form>
+            <div style="font-size:.76rem;color:#fbbf24;font-weight:700;margin-bottom:6px;">Stories Ativas Agora (apagam após 24h):</div>
+            <div id="stAdmList" class="live-list"></div>
+          </div>
+
           <div id="pComp" class="spane"><div id="compList" class="live-list"></div></div>
           <div id="pOn" class="spane"><div id="onList" class="live-list"></div></div>
           <div id="pUsr" class="spane"><div id="usrList" class="live-list"></div></div>
@@ -395,31 +416,6 @@
     <button class="nitem" data-t="secChat">💬<br>Conta/Chat</button>
   </nav>
 
-  <!-- MODAL CRIAR STORY (ADMIN) -->
-  <div id="stAddMod" class="modal">
-    <div class="mcard">
-      <h3 style="margin-bottom:10px;color:#fbbf24;">✨ Publicar Nova Story (24h)</h3>
-      <form id="stForm" class="fgrid">
-        <input type="text" id="stTitle" placeholder="Título curto (ex: Green!, Aviso)" maxlength="14">
-        <textarea id="stCap" rows="2" placeholder="Texto na Story (opcional se puseres foto)" maxlength="160"></textarea>
-        <select id="stBg">
-          <option value="linear-gradient(135deg,#0057ff,#e6007a)">🎨 Fundo Azul & Rosa</option>
-          <option value="linear-gradient(135deg,#00b359,#047857)">🎨 Fundo Verde (Green)</option>
-          <option value="linear-gradient(135deg,#d97706,#b45309)">🎨 Fundo Dourado</option>
-          <option value="linear-gradient(135deg,#1e273d,#0b0f19)">🎨 Fundo Escuro</option>
-        </select>
-        <input type="file" id="stFile" accept="image/*" style="display:none;">
-        <button type="button" id="stPickBtn" class="up-btn">📸 Escolher Foto (Opcional)</button>
-        <div id="stPrevBox" class="prev-box"><img id="stPrevImg" src="" alt="Prévia"><div><button type="button" id="stRmImg" class="rm-btn">🗑️ Tirar Foto</button></div></div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
-          <button type="button" id="stAddNo" class="mbtn">Cancelar</button>
-          <button type="submit" id="stPubBtn" class="cpbtn">🚀 Publicar Story</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL VER STORIES (ECRÃ INTEIRO A PASSAR) -->
   <div id="stViewMod" class="st-modal">
     <div id="stProgRow" class="st-prog-row"></div>
     <div class="st-head">
@@ -557,7 +553,7 @@
       sessionStorage.setItem('at_sess', sessKey);
 
       let bets = [], msgs = [], onUsers = [], regUsers = [], comps = [], stories = [], typing = new Map();
-      let replyTo = null, openPick = null, photoUrl = '', stPhotoUrl = '', mixFileObj = null, lastSig = '', lastMCnt = -1;
+      let replyTo = null, openPick = null, photoUrl = '', stPhotos = [], mixFileObj = null, lastSig = '', lastMCnt = -1;
       let seenStories = []; try { seenStories = JSON.parse(localStorage.getItem('at_seen_stories') || '[]'); } catch (_) {}
       let regUser = null; try { regUser = JSON.parse(localStorage.getItem('angotips_registered_user')); } catch (_) {}
       let fHouse = 'all', fRes = 'all', isAdm = false, subOK = false, poll = null;
@@ -601,7 +597,6 @@
       async function purgeExpiredComps() { try { await sb.from('comprovativos').delete().lt('expires_at', new Date().toISOString()); } catch (_) {} }
       async function purgeExpiredStories() { try { await sb.from('stories').delete().lt('expires_at', new Date().toISOString()); } catch (_) {} }
 
-      // --- STORIES (TODA A PÁGINA) ---
       async function loadStories() {
         await purgeExpiredStories();
         const { data, error } = await sb.from('stories').select('*').order('created_at', { ascending: true }).limit(20);
@@ -609,7 +604,15 @@
           const now = Date.now();
           stories = data.filter(s => new Date(s.expires_at).getTime() > now);
         } else { stories = []; }
+        $('cSt').textContent = stories.length;
         renderStoriesBar();
+        if (isAdm) renderStoriesAdm();
+      }
+
+      function openAdminStoryTab() {
+        goTab('secBets');
+        document.querySelector('[data-p="pSt"]').click();
+        $('admPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
 
       function renderStoriesBar() {
@@ -618,12 +621,11 @@
           const add = mk('div', 'st-item'), ring = mk('div', 'st-ring add'), ava = mk('div', 'st-ava', '➕');
           ava.style.color = '#60a5fa'; ring.appendChild(ava);
           add.append(ring, mk('span', 'st-lbl', 'Nova Story'));
-          add.onclick = () => { $('stForm').reset(); $('stRmImg').click(); $('stAddMod').classList.add('vis'); };
+          add.onclick = openAdminStoryTab;
           bar.appendChild(add);
         }
         if (!stories.length) {
-          const emp = mk('div', 'st-empty', '✨ Stories 24h • Novidades e greens de hoje aparecem aqui!');
-          bar.appendChild(emp);
+          bar.appendChild(mk('div', 'st-empty', '✨ Stories 24h • Novidades e greens de hoje aparecem aqui!'));
           return;
         }
         stories.forEach((s, idx) => {
@@ -639,20 +641,41 @@
         });
       }
 
-      function closeStory() {
-        clearInterval(stTimer); stTimer = null;
-        $('stViewMod').classList.remove('vis');
-        renderStoriesBar();
+      function renderStoriesAdm() {
+        const el = $('stAdmList'); el.innerHTML = '';
+        if (!stories.length) { el.appendChild(mk('p', 'live-sub', 'Nenhuma Story publicada agora.')); return; }
+        stories.forEach((s, idx) => {
+          const row = mk('div', 'live-item'), l = mk('div');
+          l.style.cssText = 'display:flex;align-items:center;gap:8px;';
+          if (s.photo_url) {
+            const th = mk('img'); th.src = s.photo_url;
+            th.style.cssText = 'width:36px;height:36px;border-radius:6px;object-fit:cover;flex-shrink:0;';
+            l.appendChild(th);
+          } else {
+            const bx = mk('div', '', '🔥');
+            bx.style.cssText = `width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:${s.bg_color};flex-shrink:0;`;
+            l.appendChild(bx);
+          }
+          const leftMs = Math.max(0, new Date(s.expires_at).getTime() - Date.now());
+          const info = mk('div');
+          const tit = mk('div', '', s.title || 'Story'); tit.style.fontWeight = '700';
+          info.append(tit, mk('div', 'live-sub', `👁️ ${s.views || 0} views • Expira em ${Math.floor(leftMs / 3600000)}h ${Math.floor((leftMs % 3600000) / 60000)}m`));
+          l.appendChild(info);
+
+          const r = mk('div', ''); r.style.cssText = 'display:flex;gap:5px;';
+          const vb = mk('button', 'mbtn', '👁️'); vb.onclick = () => openStory(idx);
+          const db = mk('button', 'mbtn', '🗑️'); db.style.color = '#f87171';
+          db.onclick = async () => { await sb.from('stories').delete().eq('id', s.id); bcast('sync_st', {}); loadStories(); };
+          r.append(vb, db); row.append(l, r); el.appendChild(row);
+        });
       }
+
+      function closeStory() { clearInterval(stTimer); stTimer = null; $('stViewMod').classList.remove('vis'); renderStoriesBar(); }
 
       async function openStory(idx) {
         if (idx < 0 || idx >= stories.length) { closeStory(); return; }
-        clearInterval(stTimer);
-        stCurIdx = idx;
-        const s = stories[idx];
-        $('stViewMod').classList.add('vis');
-
-        // Barras de progresso lá em cima
+        clearInterval(stTimer); stCurIdx = idx;
+        const s = stories[idx]; $('stViewMod').classList.add('vis');
         const pRow = $('stProgRow'); pRow.innerHTML = '';
         stories.forEach((_, i) => {
           const bg = mk('div', 'st-prog-bg'), fill = mk('div', 'st-prog-fill');
@@ -660,15 +683,13 @@
           if (i === idx) fill.id = 'activeProgFill';
           bg.appendChild(fill); pRow.appendChild(bg);
         });
-
         const diffMin = Math.max(1, Math.floor((Date.now() - new Date(s.created_at).getTime()) / 60000));
         const ago = diffMin < 60 ? `há ${diffMin} min` : `há ${Math.floor(diffMin / 60)}h`;
         $('stViewTit').textContent = s.title || 'Tipster Oficial';
         $('stViewMeta').textContent = `${ago} • 👁️ ${s.views || 0} visualizações`;
         $('stDelBtn').style.display = isAdm ? 'inline-block' : 'none';
 
-        const cont = $('stContent'), cap = $('stCapShow');
-        cont.innerHTML = ''; cap.style.display = 'none';
+        const cont = $('stContent'), cap = $('stCapShow'); cont.innerHTML = ''; cap.style.display = 'none';
         if (s.photo_url) {
           const im = mk('img', 'st-media'); im.src = s.photo_url; cont.appendChild(im);
           if (s.caption) { cap.textContent = s.caption; cap.style.display = 'block'; }
@@ -677,11 +698,8 @@
           tc.style.background = s.bg_color || 'linear-gradient(135deg,#0057ff,#e6007a)';
           cont.appendChild(tc);
         }
-
-        // Marcar como vista + contar visualização única
         if (!seenStories.includes(s.id)) {
-          seenStories.push(s.id);
-          localStorage.setItem('at_seen_stories', JSON.stringify(seenStories.slice(-50)));
+          seenStories.push(s.id); localStorage.setItem('at_seen_stories', JSON.stringify(seenStories.slice(-50)));
         }
         const vKey = 'st_v_' + s.id;
         if (!sessionStorage.getItem(vKey) && !isAdm) {
@@ -690,13 +708,9 @@
           $('stViewMeta').textContent = `${ago} • 👁️ ${nv} visualizações`;
           sb.from('stories').update({ views: nv }).eq('id', s.id).then(() => {});
         }
-
-        // Animação da barra de progresso (5 segundos - passa sozinho!)
         let pct = 0;
         stTimer = setInterval(() => {
-          pct += 2;
-          const af = $('activeProgFill');
-          if (af) af.style.width = pct + '%';
+          pct += 2; const af = $('activeProgFill'); if (af) af.style.width = pct + '%';
           if (pct >= 100) { clearInterval(stTimer); openStory(stCurIdx + 1); }
         }, 100);
       }
@@ -942,7 +956,7 @@
         $('regView').classList.toggle('hid', ok); $('chatView').classList.toggle('vis', ok);
         $('headLoginBtn').style.display = ok ? 'none' : 'inline-block';
         if (ok) { $('uDisp').textContent = isAdm ? '👑 Tipster Oficial' : `👤 ${regUser.name}`; $('outBtn').style.display = isAdm ? 'none' : 'inline-block'; if (regUser && !$('mixName').value) $('mixName').value = regUser.name; }
-        track(); renderStoriesBar(); renderBets(); renderRes(); renderChat();
+        track(); renderStoriesBar(); if (isAdm) renderStoriesAdm(); renderBets(); renderRes(); renderChat();
       }
 
       function goTab(id) {
@@ -965,30 +979,38 @@
         });
       }
 
-      // Upload Foto Story (Admin)
-      $('admAddStoryBtn').onclick = () => { $('stForm').reset(); $('stRmImg').click(); $('stAddMod').classList.add('vis'); };
-      $('stAddNo').onclick = () => $('stAddMod').classList.remove('vis');
+      // Upload Foto(s) para Story (Admin)
       $('stPickBtn').onclick = () => $('stFile').click();
       $('stFile').onchange = async e => {
-        const f = e.target.files?.[0]; if (!f) return;
-        $('stPickBtn').textContent = '⏳ A comprimir...';
-        try { stPhotoUrl = await compressImg(f); $('stPrevImg').src = stPhotoUrl; $('stPrevBox').classList.add('vis'); $('stPickBtn').textContent = '📸 Trocar Foto'; }
-        catch { alert('Erro ao ler imagem.'); $('stPickBtn').textContent = '📸 Escolher Foto (Opcional)'; }
+        const files = Array.from(e.target.files || []); if (!files.length) return;
+        $('stPickBtn').textContent = `⏳ A preparar ${files.length} foto(s)...`;
+        stPhotos = []; const grid = $('stPrevGrid'); grid.innerHTML = '';
+        for (const f of files.slice(0, 8)) {
+          try {
+            const url = await compressImg(f); stPhotos.push(url);
+            const im = mk('img'); im.src = url;
+            im.style.cssText = 'width:62px;height:62px;object-fit:cover;border-radius:8px;border:1px solid var(--brd);';
+            grid.appendChild(im);
+          } catch (_) {}
+        }
+        if (stPhotos.length) { $('stPrevBox').classList.add('vis'); $('stPickBtn').textContent = `📸 ${stPhotos.length} foto(s) pronta(s) • Trocar`; }
+        else { $('stPickBtn').textContent = '📸 Escolher Foto(s) para a Story'; }
       };
-      $('stRmImg').onclick = () => { stPhotoUrl = ''; $('stFile').value = ''; $('stPrevImg').src = ''; $('stPrevBox').classList.remove('vis'); $('stPickBtn').textContent = '📸 Escolher Foto (Opcional)'; };
+      $('stRmImg').onclick = () => { stPhotos = []; $('stFile').value = ''; $('stPrevGrid').innerHTML = ''; $('stPrevBox').classList.remove('vis'); $('stPickBtn').textContent = '📸 Escolher Foto(s) para a Story'; };
 
       $('stForm').onsubmit = async e => {
         e.preventDefault();
         const title = $('stTitle').value.trim() || 'Novidade', caption = $('stCap').value.trim();
-        if (!stPhotoUrl && !caption) { alert('Escreve um texto ou escolhe uma foto para a Story!'); return; }
+        if (!stPhotos.length && !caption) { alert('Escolhe pelo menos 1 foto ou escreve um texto para a Story!'); return; }
         const btn = $('stPubBtn'); btn.disabled = true; btn.textContent = '⏳ A publicar...';
-        const { error } = await sb.from('stories').insert({
-          title, caption, bg_color: $('stBg').value, photo_url: stPhotoUrl || null,
-          expires_at: new Date(Date.now() + 86400000).toISOString()
-        });
-        btn.disabled = false; btn.textContent = '🚀 Publicar Story';
-        if (error) { alert('Erro: ' + error.message); return; }
-        $('stAddMod').classList.remove('vis'); bcast('sync_st', {}); loadStories();
+        const exp = new Date(Date.now() + 86400000).toISOString();
+        const rows = stPhotos.length
+          ? stPhotos.map((p, i) => ({ title: stPhotos.length > 1 ? `${title} (${i + 1})` : title, caption, bg_color: $('stBg').value, photo_url: p, expires_at: exp }))
+          : [{ title, caption, bg_color: $('stBg').value, photo_url: null, expires_at: exp }];
+        const { error } = await sb.from('stories').insert(rows);
+        btn.disabled = false; btn.textContent = '🚀 Publicar Story (24h)';
+        if (error) { alert('Erro ao publicar Story: ' + error.message); return; }
+        e.target.reset(); $('stRmImg').click(); bcast('sync_st', {}); loadStories();
       };
 
       $('pickBtn').onclick = () => $('bFile').click();
@@ -1088,7 +1110,7 @@
       $('outBtn').onclick = () => { localStorage.removeItem('angotips_registered_user'); regUser = null; setAuthTab('login'); syncUI(); };
       $('admBtn').onclick = () => { if (isAdm) { isAdm = false; $('admPanel').classList.remove('vis'); $('admBtn').classList.remove('act'); $('admBtn').textContent = '🔒 Admin'; syncUI(); } else { $('pinInp').value = ''; $('pinMod').classList.add('vis'); $('pinInp').focus(); } };
       $('pinNo').onclick = () => $('pinMod').classList.remove('vis');
-      $('pinOk').onclick = () => { if ($('pinInp').value === PIN) { isAdm = true; $('pinMod').classList.remove('vis'); $('admPanel').classList.add('vis'); $('admBtn').classList.add('act'); $('admBtn').textContent = '🔓 Sair Admin'; renderOnline(); loadUsers(); loadComps(); syncUI(); } else alert('PIN incorreto!'); };
+      $('pinOk').onclick = () => { if ($('pinInp').value === PIN) { isAdm = true; $('pinMod').classList.remove('vis'); $('admPanel').classList.add('vis'); $('admBtn').classList.add('act'); $('admBtn').textContent = '🔓 Sair Admin'; renderOnline(); loadUsers(); loadComps(); loadStories(); syncUI(); } else alert('PIN incorreto!'); };
       $('hideAdmBtn').onclick = () => { localStorage.removeItem('angotips_owner_device'); isAdm = false; $('admPanel').classList.remove('vis'); $('admBtn').classList.remove('vis','act'); syncUI(); };
       $('diagBtn').onclick = async () => {
         const d = $('diagOut'); d.style.display = 'block'; d.textContent = '⏳ A testar Supabase...';
