@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b0f19">
-  <title>AngoTips - Elephant Bet & Premier Bet</title>
+  <title>AngoTips - Elephant, Premier, Kwanza & Bantu Bet</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --bg:#0b0f19; --card:#151c2c; --inp:#1e273d; --txt:#f1f5f9; --mut:#94a3b8; --blue:#0057ff; --pink:#e6007a; --green:#00b359; --gold:#f59e0b; --red:#ef4444; --brd:#26314a; }
+    :root { --bg:#0b0f19; --card:#151c2c; --inp:#1e273d; --txt:#f1f5f9; --mut:#94a3b8; --blue:#0057ff; --pink:#e6007a; --green:#00b359; --gold:#f59e0b; --purp:#8b5cf6; --red:#ef4444; --brd:#26314a; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
     body { background:var(--bg); color:var(--txt); min-height:100vh; display:flex; flex-direction:column; padding-bottom:74px; }
     header { background:#101624; border-bottom:1px solid var(--brd); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; gap:8px; }
@@ -29,7 +29,6 @@
     .hero-box img { width:100%; height:auto; display:block; }
     .hero-fb { display:none; padding:24px 14px; text-align:center; font-size:.88rem; color:var(--txt); }
 
-    /* STORIES POR BAIXO DA FOTO PRINCIPAL (ESCONDIDA QUANDO VAZIA) */
     .stories-strip { display:none; width:100%; max-width:1200px; margin:12px auto 0; padding:0 14px; }
     .stories-inner { display:flex; align-items:stretch; gap:10px; overflow-x:auto; scroll-behavior:smooth; scrollbar-width:none; padding:4px 0; }
     .stories-inner::-webkit-scrollbar { display:none; }
@@ -69,6 +68,8 @@
     .fbtn.act { background:var(--txt); color:var(--bg); border-color:var(--txt); }
     .fbtn.ele.act { background:var(--blue); color:#fff; border-color:var(--blue); }
     .fbtn.pre.act,.fbtn.win.act { background:var(--green); color:#fff; border-color:var(--green); }
+    .fbtn.kwa.act { background:var(--gold); color:#0b0f19; border-color:var(--gold); font-weight:800; }
+    .fbtn.ban.act { background:var(--purp); color:#fff; border-color:var(--purp); }
     .fbtn.loss.act { background:var(--red); color:#fff; border-color:var(--red); }
 
     .adm-panel { display:none; background:#192136; border:1px solid var(--pink); border-radius:12px; padding:14px; margin-bottom:16px; }
@@ -98,11 +99,13 @@
 
     .list { display:flex; flex-direction:column; gap:14px; }
     .card { background:var(--card); border:1px solid var(--brd); border-radius:14px; padding:14px; }
-    .card.elephant { border-left:4px solid var(--pink); } .card.premier { border-left:4px solid var(--green); }
+    .card.elephant { border-left:4px solid var(--pink); } .card.premier { border-left:4px solid var(--green); } .card.kwanza { border-left:4px solid var(--gold); } .card.bantu { border-left:4px solid var(--purp); }
     .chead { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap; }
     .hbadge { font-size:.74rem; font-weight:800; padding:4px 9px; border-radius:6px; text-transform:uppercase; }
     .hbadge.elephant { background:rgba(0,87,255,.2); color:#60a5fa; border:1px solid rgba(0,87,255,.4); }
     .hbadge.premier { background:rgba(0,179,89,.2); color:#4ade80; border:1px solid rgba(0,179,89,.4); }
+    .hbadge.kwanza { background:rgba(245,158,11,.2); color:#fbbf24; border:1px solid rgba(245,158,11,.45); }
+    .hbadge.bantu { background:rgba(139,92,246,.22); color:#c4b5fd; border:1px solid rgba(139,92,246,.48); }
     .sbadge { font-size:.74rem; font-weight:700; padding:4px 9px; border-radius:6px; }
     .st-p { background:rgba(245,158,11,.15); color:#fbbf24; } .st-w { background:rgba(0,179,89,.2); color:#4ade80; } .st-l { background:rgba(239,68,68,.2); color:#f87171; }
     .ctitle { font-size:1rem; font-weight:700; margin-bottom:5px; }
@@ -215,13 +218,12 @@
 
   <div id="heroWrap" class="hero-wrap">
     <div class="hero-box">
-      <img src="banner.jpg" alt="Elephant Bet & Premier Bet Angola"
+      <img src="banner.jpg" alt="Elephant Bet, Premier Bet, Kwanza Bet & Bantu Bet Angola"
            onerror="const a=['banner.png','banner.jpeg','banner','Banner.jpg','Banner.png'];const i=+this.dataset.i||0;if(i<a.length){this.dataset.i=i+1;this.src=a[i];}else{this.style.display='none';document.getElementById('heroFb').style.display='block';}">
       <div id="heroFb" class="hero-fb">🖼️ Envia a tua foto do topo para o GitHub com o nome <strong>banner.jpg</strong>.</div>
     </div>
   </div>
 
-  <!-- STORIES POR BAIXO DA FOTO PRINCIPAL (SÓ APARECE QUANDO O ADMIN ADICIONAR) -->
   <div id="storiesStrip" class="stories-strip">
     <div id="storiesBar" class="stories-inner"></div>
   </div>
@@ -257,7 +259,12 @@
           <div id="pPost" class="spane act">
             <form id="betForm" class="fgrid">
               <div class="frow">
-                <select id="bHouse"><option value="elephant">Elephant Bet</option><option value="premier">Premier Bet</option></select>
+                <select id="bHouse">
+                  <option value="elephant">Elephant Bet</option>
+                  <option value="premier">Premier Bet</option>
+                  <option value="kwanza">Kwanza Bet</option>
+                  <option value="bantu">Bantu Bet</option>
+                </select>
                 <select id="bDay"><option value="today">📅 Dia: Hoje</option><option value="yesterday">📅 Dia: Ontem</option></select>
               </div>
               <select id="bStat"><option value="pending">🟡 Estado: Em Curso</option><option value="won">🟢 Estado: Ganho (Vitória)</option><option value="lost">🔴 Estado: Perdido (Derrota)</option></select>
@@ -302,6 +309,8 @@
           <button class="fbtn act" data-f="all">Todas</button>
           <button class="fbtn ele" data-f="elephant">Elephant Bet</button>
           <button class="fbtn pre" data-f="premier">Premier Bet</button>
+          <button class="fbtn kwa" data-f="kwanza">Kwanza Bet</button>
+          <button class="fbtn ban" data-f="bantu">Bantu Bet</button>
         </div>
         <div id="betsList" class="list"></div>
       </section>
@@ -882,7 +891,9 @@
       function makeCard(b) {
         const ul = canSee(), card = mk('div', `card ${b.house}`);
         const hd = mk('div', 'chead'), smap = { pending: ['st-p','🟡 Em Curso'], won: ['st-w','🟢 Ganho'], lost: ['st-l','🔴 Perdido'] }[b.status] || ['st-p','🟡 Em Curso'];
-        hd.append(mk('span', `hbadge ${b.house}`, b.house === 'elephant' ? 'Elephant Bet' : 'Premier Bet'), mk('span', `sbadge ${smap[0]}`, smap[1]));
+        const hMap = { elephant: 'Elephant Bet', premier: 'Premier Bet', kwanza: 'Kwanza Bet', bantu: 'Bantu Bet' };
+        const hLbl = hMap[b.house] || b.house;
+        hd.append(mk('span', `hbadge ${b.house}`, hLbl), mk('span', `sbadge ${smap[0]}`, smap[1]));
         card.appendChild(hd);
         if (b.title) card.appendChild(mk('div', 'ctitle', b.title));
         if (b.descr) card.appendChild(mk('div', 'cdesc', b.descr));
@@ -1055,7 +1066,8 @@
         const house = $('bHouse').value, code = $('bCode').value.trim().toUpperCase(), title = $('bTitle').value.trim(), odd = $('bOdd').value.trim(), descr = $('bDesc').value.trim();
         if (!photoUrl && !descr && !title) { alert('Escolhe uma foto da ficha ou escreve uma descrição!'); return; }
         const n = new Date(), hr = `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
-        const obj = { house, odd, title: title || (house === 'elephant' ? 'Ficha Elephant Bet' : 'Ficha Premier Bet'), descr, code, status: $('bStat').value, date_key: $('bDay').value === 'yesterday' ? dayKey(-1) : dayKey(0), hour_text: hr, photo_url: photoUrl || null };
+        const tMap = { elephant: 'Ficha Elephant Bet', premier: 'Ficha Premier Bet', kwanza: 'Ficha Kwanza Bet', bantu: 'Ficha Bantu Bet' };
+        const obj = { house, odd, title: title || tMap[house] || 'Ficha', descr, code, status: $('bStat').value, date_key: $('bDay').value === 'yesterday' ? dayKey(-1) : dayKey(0), hour_text: hr, photo_url: photoUrl || null };
         $('pubBtn').disabled = true; $('pubBtn').textContent = '⏳ A publicar...';
         let { error } = await sb.from('bets').insert(obj);
         if (error && !photoUrl && error.message.includes('photo_url')) { delete obj.photo_url; ({ error } = await sb.from('bets').insert(obj)); }
