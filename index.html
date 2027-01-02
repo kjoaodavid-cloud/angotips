@@ -1246,4 +1246,239 @@
         if (!list.length) { mm.classList.remove('vis'); return; }
         list.forEach(n => {
           const it = mk('div', 'mitem'); it.append(mk('span', '', `@${n}`), mk('span', 'tm', 'Mencionar'));
-          it.firstChild
+          it.firstChild.style.fontWeight = '700';
+          it.onclick = () => {
+            const inp = $('cInp'), v = inp.value;
+            if (rep && /@[^\s@]*$/.test(v)) inp.value = v.replace(/@[^\s@]*$/, `@${n} `);
+            else inp.value = (v && !/\s$/.test(v) ? v + ' ' : v) + `@${n} `;
+            mm.classList.remove('vis');
+            inp.focus();
+          };
+          mm.appendChild(it);
+        });
+        mm.classList.add('vis');
+      }
+
+      const msgTextOf = m => (m && (m.text ?? m.body ?? m.message ?? m.content)) || '';
+      const msgTimeOf = m => {
+        if (m && m.hour_text) return m.hour_text;
+        if (m && m.created_at) {
+          const d = new Date(m.created_at);
+          if (!isNaN(d.getTime())) return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        }
+        return '';
+      };
+
+      function appendTextWithMentions(el, text) {
+        const str = String(text || '');
+        const re = /(@(?:Tipster Oficial|[A-Za-zÀ-ÿ0-9_.-]+))/g;
+        let last = 0, match;
+        while ((match = re.exec(str)) !== null) {
+          if (match.index > last) el.appendChild(document.createTextNode(str.slice(last, match.index)));
+          el.appendChild(mk('span', 'mtag', match[1]));
+          last = re.lastIndex;
+        }
+        if (last < str.length) el.appendChild(document.createTextNode(str.slice(last)));
+      }
+
+      function setReply(m) {
+        const author = m.author || 'Utilizador';
+        const snippet = String(msgTextOf(m)).slice(0, 70);
+        replyTo = { id: m.id, author, text: snippet };
+        $('rPrevTxt').textContent = `↩️ A responder a ${author}: "${snippet}"`;
+        $('rPrev').classList.add('vis');
+        $('cInp').focus();
+      }
+
+      function renderChat() {
+        const box = $('cMsgs');
+        if (!box) return;
+        const nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80 || box.children.length === 0;
+        box.innerHTML = '';
+        if (!msgs.length) {
+          const empty = mk('p', 'live-sub', 'Ainda não há mensagens. Sê o primeiro a falar!');
+          empty.style.cssText = 'text-align:center;margin:auto;padding:20px;';
+          box.appendChild(empty);
+          return;
+        }
+        const me = myName();
+        msgs.forEach(m => {
+          const author = m.author || 'Utilizador';
+          const text = msgTextOf(m);
+          const isMine = Boolean(me && author === me);
+          const isOwner = Boolean(m.is_admin || author === 'Tipster Oficial');
+          const mentionsMe = Boolean(me && !isMine && text.toLowerCase().includes(`@${me.toLowerCase()}`));
+
+          const wrap = mk('div', `msg${isMine ? ' mine' : ''}${isOwner ? ' adm' : ''}${mentionsMe ? ' mme' : ''}`);
+
+          const head = mk('div', 'mauth');
+          const left = mk('span');
+          left.style.cssText = 'display:flex;align-items:center;gap:5px;flex-wrap:wrap;';
+          left.appendChild(document.createTextNode(isOwner ? `👑 ${author}` : author));
+          if (isOwner) left.appendChild(mk('span', 'ttag', 'ADMIN'));
+          const hr = msgTimeOf(m);
+          if (hr) {
+            const tm = mk('span', 'tm', hr);
+            tm.style.fontWeight = '500';
+            left.appendChild(tm);
+          }
+
+          const right = mk('span');
+          right.style.cssText = 'display:flex;align-items:center;gap:4px;';
+          if (me) {
+            const rb = mk('button', 'tbtn', '↩️');
+            rb.type = 'button'; rb.title = 'Responder';
+            rb.onclick = () => setReply(m);
+            right.appendChild(rb);
+          }
+          if (isAdm && m.id) {
+            const db = mk('button', 'tbtn', '🗑️');
+            db.type = 'button'; db.title = 'Apagar mensagem'; db.style.color = '#fca5a5';
+            db.onclick = async () => {
+              const { error } = await sb.from('chat_messages').delete().eq('id', m.id);
+              if (error) showErr('Erro ao apagar: ' + error.message);
+              else { msgs = msgs.filter(x => x.id !== m.id); lastMCnt = msgs.length; renderChat(); bcast('sync_c', {}); }
+            };
+            right.appendChild(db);
+          }
+          head.append(left, right);
+          wrap.appendChild(head);
+
+          let repObj = m.reply_to;
+          if (typeof repObj === 'string') { try { repObj = JSON.parse(repObj); } catch (_) { repObj = null; } }
+          if (repObj && (repObj.author || repObj.text)) {
+            const rq = mk('div', 'rquote');
+            const ra = mk('strong', '', (repObj.author || 'Utilizador') + ': ');
+            rq.append(ra, document.createTextNode(String(repObj.text || '').slice(0, 70)));
+            wrap.appendChild(rq);
+          }
+
+          const body = mk('div', 'mtxt');
+          appendTextWithMentions(body, text);
+          wrap.appendChild(body);
+
+          const reacts = m.reactions && typeof m.reactions === 'object' ? m.reactions : {};
+          const rBar = mk('div', 'reacts');
+          Object.keys(reacts).forEach(em => {
+            const users = Array.isArray(reacts[em]) ? reacts[em] : [];
+            if (!users.length) return;
+            const pill = mk('button', `rpill${me && users.includes(me) ? ' on' : ''}`, `${em} ${users.length}`);
+            pill.type = 'button';
+            pill.onclick = () => reactMsg(m, em);
+            rBar.appendChild(pill);
+          });
+          if (me && m.id) {
+            const add = mk('button', 'radd', '+😊');
+            add.type = 'button';
+            add.onclick = () => { openPick = openPick === m.id ? null : m.id; renderChat(); };
+            rBar.appendChild(add);
+          }
+          if (rBar.children.length) wrap.appendChild(rBar);
+
+          if (me && m.id && openPick === m.id) {
+            const pk = mk('div', 'rpick');
+            EMOJIS.forEach(em => {
+              const eb = mk('button', '', em);
+              eb.type = 'button';
+              eb.onclick = () => reactMsg(m, em);
+              pk.appendChild(eb);
+            });
+            wrap.appendChild(pk);
+          }
+
+          box.appendChild(wrap);
+        });
+        if (nearBottom) box.scrollTop = box.scrollHeight;
+      }
+
+      let typingStopTimer = null, lastTypingSent = 0;
+      $('cInp').addEventListener('input', () => {
+        const val = $('cInp').value;
+        const mAt = val.match(/@([^\s@]*)$/);
+        if (mAt) openMentions(mAt[1], true);
+        else $('mMenu').classList.remove('vis');
+
+        const me = myName();
+        if (!me) return;
+        const now = Date.now();
+        if (now - lastTypingSent > 1800) {
+          lastTypingSent = now;
+          bcast('typing', { sessKey, name: me, stop: false });
+        }
+        clearTimeout(typingStopTimer);
+        typingStopTimer = setTimeout(() => bcast('typing', { sessKey, name: me, stop: true }), 2600);
+      });
+
+      $('atBtn').onclick = () => {
+        const mm = $('mMenu');
+        if (mm.classList.contains('vis')) mm.classList.remove('vis');
+        else openMentions('', false);
+      };
+
+      $('rCancel').onclick = () => {
+        replyTo = null;
+        $('rPrev').classList.remove('vis');
+        $('rPrevTxt').textContent = '';
+      };
+
+      document.addEventListener('click', e => {
+        const mm = $('mMenu');
+        if (mm.classList.contains('vis') && !mm.contains(e.target) && e.target !== $('atBtn') && e.target !== $('cInp')) {
+          mm.classList.remove('vis');
+        }
+      });
+
+      $('cForm').onsubmit = async e => {
+        e.preventDefault();
+        const me = myName();
+        if (!me) { setAuthTab('login'); return; }
+        const inp = $('cInp'), text = inp.value.trim();
+        if (!text) return;
+        const n = new Date(), hr = `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+        const payload = { author: me, text, is_admin: isAdm, hour_text: hr, reply_to: replyTo || null, reactions: {} };
+        inp.value = '';
+        $('mMenu').classList.remove('vis');
+        replyTo = null;
+        $('rPrev').classList.remove('vis');
+        clearTimeout(typingStopTimer);
+        bcast('typing', { sessKey, name: me, stop: true });
+
+        let data = null, error = null;
+        const tryInsert = async obj => sb.from('chat_messages').insert(obj).select().single();
+        ({ data, error } = await tryInsert(payload));
+        for (const optCol of ['reply_to', 'reactions', 'hour_text', 'is_admin']) {
+          if (error && String(error.message || '').includes(optCol)) {
+            delete payload[optCol];
+            ({ data, error } = await tryInsert(payload));
+          }
+        }
+        if (error) {
+          showErr('Erro ao enviar mensagem: ' + error.message);
+          inp.value = text;
+          return;
+        }
+        if (data) {
+          if (!msgs.some(m => m.id && data.id && m.id === data.id)) msgs.push(data);
+          lastMCnt = msgs.length;
+          renderChat();
+          const b = $('cMsgs'); b.scrollTop = b.scrollHeight;
+          bcast('new_msg', { ...data, sessKey });
+        } else {
+          bcast('sync_c', {});
+          loadMsgs();
+        }
+      };
+
+      verifySavedAccount();
+      syncUI();
+      loadBets();
+      loadMsgs();
+      loadStories();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  </script>
+</body>
+</html>
+          
