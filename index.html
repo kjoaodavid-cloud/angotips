@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --bg:#0b0f19; --card:#151c2c; --inp:#1e273d; --txt:#f1f5f9; --mut:#94a3b8; --blue:#0057ff; --pink:#e6007a; --green:#00b359; --gold:#f59e0b; --purp:#8b5cf6; --red:#ef4444; --brd:#26314a; }
+    :root { --bg:#0b0f19; --card:#151c2c; --inp:#1e273d; --txt:#f1f5f9; --mut:#94a3b8; --blue:#0057ff; --pink:#e6007a; --green:#00b359; --gold:#f59e0b; --purp:#8b5cf6; --cyan:#0891b2; --red:#ef4444; --brd:#26314a; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
     html, body { max-width:100%; overflow-x:hidden; background:var(--bg); color:var(--txt); }
     body { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; padding-bottom:calc(68px + env(safe-area-inset-bottom,0px)); }
@@ -70,14 +70,16 @@
     .banner-err { display:none; background:rgba(239,68,68,.18); border:1px solid var(--red); color:#fca5a5; padding:10px; border-radius:10px; margin-bottom:12px; font-size:.83rem; text-align:center; }
     .show { display:block!important; }
 
-    .filters { display:flex; gap:7px; margin-bottom:12px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+    .filters { display:flex; gap:7px; margin-bottom:10px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
     .filters::-webkit-scrollbar { display:none; }
-    .fbtn { background:var(--card); color:var(--mut); border:1px solid var(--brd); padding:8px 13px; border-radius:20px; font-size:.82rem; font-weight:600; cursor:pointer; white-space:nowrap; flex-shrink:0; }
+    .fbtn { background:var(--card); color:var(--mut); border:1px solid var(--brd); padding:7px 13px; border-radius:20px; font-size:.81rem; font-weight:600; cursor:pointer; white-space:nowrap; flex-shrink:0; }
     .fbtn.act { background:var(--txt); color:var(--bg); border-color:var(--txt); }
     .fbtn.ele.act { background:var(--blue); color:#fff; border-color:var(--blue); }
     .fbtn.pre.act,.fbtn.win.act { background:var(--green); color:#fff; border-color:var(--green); }
     .fbtn.kwa.act { background:var(--gold); color:#0b0f19; border-color:var(--gold); font-weight:800; }
     .fbtn.ban.act { background:var(--purp); color:#fff; border-color:var(--purp); }
+    .fbtn.fis.act { background:#d97706; color:#fff; border-color:#d97706; }
+    .fbtn.onl.act { background:var(--cyan); color:#fff; border-color:var(--cyan); }
     .fbtn.loss.act { background:var(--red); color:#fff; border-color:var(--red); }
 
     .adm-panel { display:none; background:#192136; border:1px solid var(--pink); border-radius:12px; padding:12px; margin-bottom:14px; }
@@ -109,16 +111,20 @@
     .live-sub { font-size:.73rem; color:var(--mut); margin-top:2px; word-break:break-word; }
     .wa-lnk { background:rgba(0,179,89,.2); color:#4ade80; border:1px solid rgba(0,179,89,.4); padding:5px 9px; border-radius:6px; text-decoration:none; font-size:.74rem; font-weight:700; }
 
-    .list { display:flex; flex-direction:column; gap:13px; }
+    .list { display:flex; flex-direction:column; gap:13px; margin-top:4px; }
     .card { background:var(--card); border:1px solid var(--brd); border-radius:14px; padding:13px; }
     .card.elephant { border-left:4px solid var(--pink); } .card.premier { border-left:4px solid var(--green); } .card.kwanza { border-left:4px solid var(--gold); } .card.bantu { border-left:4px solid var(--purp); }
-    .chead { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap; }
-    .hbadge { font-size:.73rem; font-weight:800; padding:4px 9px; border-radius:6px; text-transform:uppercase; }
+    .chead { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px; flex-wrap:wrap; }
+    .hbadges { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+    .hbadge { font-size:.72rem; font-weight:800; padding:4px 8px; border-radius:6px; text-transform:uppercase; }
     .hbadge.elephant { background:rgba(0,87,255,.2); color:#60a5fa; border:1px solid rgba(0,87,255,.4); }
     .hbadge.premier { background:rgba(0,179,89,.2); color:#4ade80; border:1px solid rgba(0,179,89,.4); }
     .hbadge.kwanza { background:rgba(245,158,11,.2); color:#fbbf24; border:1px solid rgba(245,158,11,.45); }
     .hbadge.bantu { background:rgba(139,92,246,.22); color:#c4b5fd; border:1px solid rgba(139,92,246,.48); }
-    .sbadge { font-size:.73rem; font-weight:700; padding:4px 9px; border-radius:6px; }
+    .tbadge { font-size:.69rem; font-weight:700; padding:3px 7px; border-radius:6px; }
+    .tbadge.fis { background:rgba(245,158,11,.14); color:#fcd34d; border:1px solid rgba(245,158,11,.35); }
+    .tbadge.onl { background:rgba(8,145,178,.2); color:#67e8f9; border:1px solid rgba(8,145,178,.45); }
+    .sbadge { font-size:.72rem; font-weight:700; padding:4px 8px; border-radius:6px; }
     .st-p { background:rgba(245,158,11,.15); color:#fbbf24; } .st-w { background:rgba(0,179,89,.2); color:#4ade80; } .st-l { background:rgba(239,68,68,.2); color:#f87171; }
     .ctitle { font-size:.98rem; font-weight:700; margin-bottom:5px; word-break:break-word; }
     .cdesc { font-size:.86rem; color:var(--mut); margin-bottom:9px; white-space:pre-line; line-height:1.4; word-break:break-word; }
@@ -278,13 +284,19 @@
                   <option value="kwanza">Kwanza Bet</option>
                   <option value="bantu">Bantu Bet</option>
                 </select>
-                <select id="bDay"><option value="today">📅 Dia: Hoje</option><option value="yesterday">📅 Dia: Ontem</option></select>
+                <select id="bType">
+                  <option value="fisica">📄 Ficha Física</option>
+                  <option value="online">🌐 Ficha Online</option>
+                </select>
               </div>
-              <select id="bStat"><option value="pending">🟡 Estado: Em Curso</option><option value="won">🟢 Estado: Ganho (Vitória)</option><option value="lost">🔴 Estado: Perdido (Derrota)</option></select>
+              <div class="frow">
+                <select id="bDay"><option value="today">📅 Dia: Hoje</option><option value="yesterday">📅 Dia: Ontem</option></select>
+                <select id="bStat"><option value="pending">🟡 Em Curso</option><option value="won">🟢 Ganho</option><option value="lost">🔴 Perdido</option></select>
+              </div>
               <input type="file" id="bFile" accept="image/*" style="display:none;">
-              <button type="button" id="pickBtn" class="up-btn">📸 Escolher ou Tirar Foto da Ficha</button>
+              <button type="button" id="pickBtn" class="up-btn">📸 Escolher Foto da Ficha Física</button>
               <div id="prevBox" class="prev-box"><img id="prevImg" src="" alt="Prévia"><div><button type="button" id="rmImgBtn" class="rm-btn">🗑️ Remover Foto</button></div></div>
-              <input type="text" id="bCode" placeholder="ID da Ficha (ex: EB849201)" required>
+              <input type="text" id="bCode" placeholder="ID da Ficha Física (ex: 849201)" required>
               <div class="frow"><input type="text" id="bTitle" placeholder="Título (opcional)"><input type="text" id="bOdd" placeholder="Odd (opcional)"></div>
               <textarea id="bDesc" rows="2" placeholder="Observação ou jogos (opcional)"></textarea>
               <button type="submit" id="pubBtn" class="btn-pub">Publicar Ficha Agora</button>
@@ -324,6 +336,11 @@
           <button class="fbtn pre" data-f="premier">Premier Bet</button>
           <button class="fbtn kwa" data-f="kwanza">Kwanza Bet</button>
           <button class="fbtn ban" data-f="bantu">Bantu Bet</button>
+        </div>
+        <div class="filters" style="margin-bottom:14px;">
+          <button class="fbtn tf act" data-tf="all">Todos Tipos</button>
+          <button class="fbtn tf fis" data-tf="fisica">📄 Ficha Física</button>
+          <button class="fbtn tf onl" data-tf="online">🌐 Ficha Online</button>
         </div>
         <div id="betsList" class="list"></div>
       </section>
@@ -577,7 +594,7 @@
       let replyTo = null, openPick = null, photoUrl = '', stPhotos = [], mixFileObj = null, lastSig = '', lastMCnt = -1, activeBlobUrl = null;
       let seenStories = []; try { seenStories = JSON.parse(localStorage.getItem('at_seen_stories') || '[]'); } catch (_) {}
       let regUser = null; try { regUser = JSON.parse(localStorage.getItem('angotips_registered_user')); } catch (_) {}
-      let fHouse = 'all', fRes = 'all', isAdm = false, subOK = false, poll = null;
+      let fHouse = 'all', fType = 'all', fRes = 'all', isAdm = false, subOK = false, poll = null;
       let stCurIdx = 0, stTimer = null, rollIdx = 0, userScrolledBar = 0;
 
       const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
@@ -585,6 +602,14 @@
       const myName = () => isAdm ? 'Tipster Oficial' : (regUser ? regUser.name : '');
       const canSee = () => Boolean(regUser) || isAdm;
       const cleanPhone = p => String(p || '').replace(/\s+/g, '');
+
+      // Atualiza texto do formulário consoante Ficha Física ou Online
+      function updateTypeLabels() {
+        const isOnl = $('bType').value === 'online';
+        $('bCode').placeholder = isOnl ? 'Código da Ficha Online (ex: EB849201)' : 'ID da Ficha Física (ex: 849201)';
+        if (!photoUrl) $('pickBtn').textContent = isOnl ? '📸 Print da Ficha Online (opcional)' : '📸 Escolher Foto da Ficha Física';
+      }
+      $('bType').onchange = updateTypeLabels;
 
       function setAuthErr(msg) {
         const el = $('authErr');
@@ -928,10 +953,15 @@
 
       function makeCard(b) {
         const ul = canSee(), card = mk('div', `card ${b.house}`);
-        const hd = mk('div', 'chead'), smap = { pending: ['st-p','🟡 Em Curso'], won: ['st-w','🟢 Ganho'], lost: ['st-l','🔴 Perdido'] }[b.status] || ['st-p','🟡 Em Curso'];
+        const stype = b.slip_type === 'online' ? 'online' : 'fisica';
+        const hd = mk('div', 'chead'), leftBadges = mk('div', 'hbadges');
+        const smap = { pending: ['st-p','🟡 Em Curso'], won: ['st-w','🟢 Ganho'], lost: ['st-l','🔴 Perdido'] }[b.status] || ['st-p','🟡 Em Curso'];
         const hMap = { elephant: 'Elephant Bet', premier: 'Premier Bet', kwanza: 'Kwanza Bet', bantu: 'Bantu Bet' };
-        const hLbl = hMap[b.house] || b.house;
-        hd.append(mk('span', `hbadge ${b.house}`, hLbl), mk('span', `sbadge ${smap[0]}`, smap[1]));
+        leftBadges.append(
+          mk('span', `hbadge ${b.house}`, hMap[b.house] || b.house),
+          mk('span', stype === 'online' ? 'tbadge onl' : 'tbadge fis', stype === 'online' ? '🌐 Online' : '📄 Física')
+        );
+        hd.append(leftBadges, mk('span', `sbadge ${smap[0]}`, smap[1]));
         card.appendChild(hd);
         if (b.title) card.appendChild(mk('div', 'ctitle', b.title));
         if (b.descr) card.appendChild(mk('div', 'cdesc', b.descr));
@@ -947,7 +977,10 @@
         card.appendChild(meta);
 
         const cbox = mk('div', 'cbox'), cleft = mk('div');
-        cleft.append(mk('span', 'clbl', 'ID da Ficha'), mk('span', ul ? 'ctxt' : 'ctxt blur', ul ? b.code : 'XX-849201'));
+        cleft.append(
+          mk('span', 'clbl', stype === 'online' ? 'Código da Ficha Online' : 'ID da Ficha Física'),
+          mk('span', ul ? 'ctxt' : 'ctxt blur', ul ? b.code : 'XX-849201')
+        );
         if (ul) {
           const btn = mk('button', 'cpbtn', 'Copiar ID');
           btn.onclick = () => doCopy(b.code, btn, 'Copiar ID');
@@ -973,8 +1006,11 @@
 
       function renderBets() {
         const box = $('betsList'); box.innerHTML = '';
-        const arr = fHouse === 'all' ? bets : bets.filter(b => b.house === fHouse);
-        if (!arr.length) { const p = mk('p', '', 'Ainda não há fichas publicadas.'); p.style.cssText = 'color:var(--mut);text-align:center;padding:28px 0;'; box.appendChild(p); return; }
+        const arr = bets.filter(b =>
+          (fHouse === 'all' || b.house === fHouse) &&
+          (fType === 'all' || (b.slip_type || 'fisica') === fType)
+        );
+        if (!arr.length) { const p = mk('p', '', 'Ainda não há fichas nesta categoria.'); p.style.cssText = 'color:var(--mut);text-align:center;padding:28px 0;'; box.appendChild(p); return; }
         arr.forEach(b => box.appendChild(makeCard(b)));
       }
 
@@ -1072,9 +1108,9 @@
         const f = e.target.files?.[0]; if (!f) return;
         $('pickBtn').textContent = '⏳ A comprimir foto...';
         try { photoUrl = await compressImg(f); $('prevImg').src = photoUrl; $('prevBox').classList.add('vis'); $('pickBtn').textContent = '📸 Trocar Foto da Ficha'; }
-        catch { alert('Erro ao ler a imagem.'); $('pickBtn').textContent = '📸 Escolher ou Tirar Foto da Ficha'; }
+        catch { alert('Erro ao ler a imagem.'); updateTypeLabels(); }
       };
-      $('rmImgBtn').onclick = () => { photoUrl = ''; $('bFile').value = ''; $('prevImg').src = ''; $('prevBox').classList.remove('vis'); $('pickBtn').textContent = '📸 Escolher ou Tirar Foto da Ficha'; };
+      $('rmImgBtn').onclick = () => { photoUrl = ''; $('bFile').value = ''; $('prevImg').src = ''; $('prevBox').classList.remove('vis'); updateTypeLabels(); };
       $('zoomClose').onclick = () => $('zoomMod').classList.remove('vis');
       $('zoomMod').onclick = e => { if (e.target === $('zoomMod')) $('zoomMod').classList.remove('vis'); };
 
@@ -1109,17 +1145,22 @@
 
       $('betForm').onsubmit = async e => {
         e.preventDefault();
-        const house = $('bHouse').value, code = $('bCode').value.trim().toUpperCase(), title = $('bTitle').value.trim(), odd = $('bOdd').value.trim(), descr = $('bDesc').value.trim();
-        if (!photoUrl && !descr && !title) { alert('Escolhe uma foto da ficha ou escreve uma descrição!'); return; }
+        const house = $('bHouse').value, slip_type = $('bType').value, code = $('bCode').value.trim().toUpperCase(), title = $('bTitle').value.trim(), odd = $('bOdd').value.trim(), descr = $('bDesc').value.trim();
+        if (!photoUrl && !descr && !title && !code) { alert('Preenche o ID ou escolhe uma foto da ficha!'); return; }
         const n = new Date(), hr = `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
-        const tMap = { elephant: 'Ficha Elephant Bet', premier: 'Ficha Premier Bet', kwanza: 'Ficha Kwanza Bet', bantu: 'Ficha Bantu Bet' };
-        const obj = { house, odd, title: title || tMap[house] || 'Ficha', descr, code, status: $('bStat').value, date_key: $('bDay').value === 'yesterday' ? dayKey(-1) : dayKey(0), hour_text: hr, photo_url: photoUrl || null };
+        const tMap = { elephant: 'Elephant Bet', premier: 'Premier Bet', kwanza: 'Kwanza Bet', bantu: 'Bantu Bet' };
+        const defTit = `${slip_type === 'online' ? 'Ficha Online' : 'Ficha Física'} ${tMap[house] || ''}`;
+        const obj = { house, slip_type, odd, title: title || defTit, descr, code, status: $('bStat').value, date_key: $('bDay').value === 'yesterday' ? dayKey(-1) : dayKey(0), hour_text: hr, photo_url: photoUrl || null };
         $('pubBtn').disabled = true; $('pubBtn').textContent = '⏳ A publicar...';
         let { error } = await sb.from('bets').insert(obj);
+        if (error && error.message.includes('slip_type')) {
+          delete obj.slip_type;
+          ({ error } = await sb.from('bets').insert(obj));
+        }
         if (error && !photoUrl && error.message.includes('photo_url')) { delete obj.photo_url; ({ error } = await sb.from('bets').insert(obj)); }
         $('pubBtn').disabled = false; $('pubBtn').textContent = 'Publicar Ficha Agora';
         if (error) alert('Erro: ' + error.message);
-        else { e.target.reset(); $('rmImgBtn').click(); bcast('sync_b', {}); loadBets(); }
+        else { e.target.reset(); $('rmImgBtn').click(); updateTypeLabels(); bcast('sync_b', {}); loadBets(); }
       };
 
       $('loginForm').onsubmit = async e => {
@@ -1169,7 +1210,7 @@
       $('hideAdmBtn').onclick = () => { localStorage.removeItem('angotips_owner_device'); isAdm = false; $('admPanel').classList.remove('vis'); $('admBtn').classList.remove('vis','act'); syncUI(); };
       $('diagBtn').onclick = async () => {
         const d = $('diagOut'); d.style.display = 'block'; d.textContent = '⏳ A testar Supabase...';
-        const r1 = await sb.from('bets').select('id, photo_url').limit(1);
+        const r1 = await sb.from('bets').select('id, photo_url, slip_type').limit(1);
         const r2 = await sb.from('chat_messages').select('id, reactions, reply_to').limit(1);
         const r3 = await sb.from('registered_users').select('id, pin, name_lower').limit(1);
         const r4 = await sb.from('comprovativos').select('id').limit(1);
@@ -1179,7 +1220,8 @@
       };
 
       document.querySelectorAll('.stab').forEach(t => t.onclick = () => { document.querySelectorAll('.stab').forEach(x => x.classList.remove('act')); document.querySelectorAll('.spane').forEach(x => x.classList.remove('act')); t.classList.add('act'); $(t.dataset.p).classList.add('act'); });
-      document.querySelectorAll('.fbtn:not(.rf)').forEach(b => b.onclick = () => { document.querySelectorAll('.fbtn:not(.rf)').forEach(x => x.classList.remove('act')); b.classList.add('act'); fHouse = b.dataset.f; renderBets(); });
+      document.querySelectorAll('.fbtn:not(.rf):not(.tf)').forEach(b => b.onclick = () => { document.querySelectorAll('.fbtn:not(.rf):not(.tf)').forEach(x => x.classList.remove('act')); b.classList.add('act'); fHouse = b.dataset.f; renderBets(); });
+      document.querySelectorAll('.tf').forEach(b => b.onclick = () => { document.querySelectorAll('.tf').forEach(x => x.classList.remove('act')); b.classList.add('act'); fType = b.dataset.tf; renderBets(); });
       document.querySelectorAll('.rf').forEach(b => b.onclick = () => { document.querySelectorAll('.rf').forEach(x => x.classList.remove('act')); b.classList.add('act'); fRes = b.dataset.rf; renderRes(); });
       document.querySelectorAll('.nitem, .dtab').forEach(b => b.onclick = () => goTab(b.dataset.t));
 
@@ -1204,93 +1246,4 @@
         if (!list.length) { mm.classList.remove('vis'); return; }
         list.forEach(n => {
           const it = mk('div', 'mitem'); it.append(mk('span', '', `@${n}`), mk('span', 'tm', 'Mencionar'));
-          it.firstChild.style.cssText = 'color:#fbbf24;font-weight:700;';
-          it.onclick = () => {
-            const tag = '@' + n.replace(/\s+/g, '_') + ' ';
-            $('cInp').value = rep ? $('cInp').value.replace(/@[^\s]*$/, tag) : (($('cInp').value && !$('cInp').value.endsWith(' ') ? $('cInp').value + ' ' : $('cInp').value) + tag);
-            mm.classList.remove('vis'); $('cInp').focus();
-          };
-          mm.appendChild(it);
-        });
-        mm.classList.add('vis');
-      }
-      $('atBtn').onclick = () => $('mMenu').classList.contains('vis') ? $('mMenu').classList.remove('vis') : openMentions('', false);
-      $('rCancel').onclick = () => { replyTo = null; $('rPrev').classList.remove('vis'); };
-
-      function renderChat() {
-        const box = $('cMsgs'), near = box.scrollHeight - box.clientHeight - box.scrollTop < 90;
-        box.innerHTML = '';
-        if (!msgs.length) { const p = mk('p', 'live-sub', 'Ainda não há mensagens. Seja o primeiro a falar!'); p.style.textAlign = 'center'; box.appendChild(p); return; }
-        const me = myName(), tag = me ? '@' + me.replace(/\s+/g, '_').toLowerCase() : '';
-        msgs.forEach(m => {
-          const mine = (isAdm && m.is_admin) || (!isAdm && m.author === me && !m.is_admin);
-          const mme = !mine && me && ((m.reply_to?.author === me) || (m.text && (m.text.toLowerCase().includes(tag) || m.text.toLowerCase().includes('@' + me.toLowerCase()))));
-          const div = mk('div', `msg${mine?' mine':''}${m.is_admin?' adm':''}${mme?' mme':''}`);
-          const ar = mk('div', 'mauth'), al = mk('span', '', m.author);
-          al.style.cssText = 'display:flex;align-items:center;gap:5px;';
-          if (m.is_admin) al.appendChild(mk('span', 'ttag', 'TIPSTER'));
-          const tools = mk('span', '', ''); tools.style.cssText = 'display:flex;gap:4px;';
-          const rb = mk('button', 'tbtn', '↩️'); rb.onclick = () => { replyTo = { author: m.author, text: m.text.slice(0, 65) }; $('rPrevTxt').textContent = `↩️ Para ${m.author}: "${replyTo.text}"`; $('rPrev').classList.add('vis'); $('cInp').focus(); };
-          tools.appendChild(rb);
-          if (isAdm && m.id) { const db = mk('button', 'tbtn', '🗑️'); db.style.color = '#f87171'; db.onclick = async () => { await sb.from('chat_messages').delete().eq('id', m.id); bcast('sync_c', {}); loadMsgs(); }; tools.appendChild(db); }
-          ar.append(al, tools); div.appendChild(ar);
-
-          if (m.reply_to?.author) {
-            const q = mk('div', 'rquote'), st = mk('strong', '', `Para @${m.reply_to.author}: `);
-            st.style.color = '#fbbf24'; q.append(st, document.createTextNode(m.reply_to.text || '')); div.appendChild(q);
-          }
-          const tx = mk('div', 'mtxt');
-          String(m.text || '').split(/(@[A-Za-zÀ-ÿ0-9_.-]+)/g).forEach(pt => tx.appendChild(pt.startsWith('@') && pt.length > 1 ? mk('span', 'mtag', pt) : document.createTextNode(pt)));
-          div.appendChild(tx);
-
-          if (m.id) {
-            const rw = mk('div', 'reacts'), r = m.reactions && typeof m.reactions === 'object' ? m.reactions : {};
-            Object.keys(r).forEach(em => {
-              const a = Array.isArray(r[em]) ? r[em] : []; if (!a.length) return;
-              const p = mk('button', `rpill${me && a.includes(me) ? ' on' : ''}`, `${em} ${a.length}`);
-              p.onclick = () => reactMsg(m, em); rw.appendChild(p);
-            });
-            const ab = mk('button', 'radd', '😊+'); ab.onclick = () => { openPick = openPick === m.id ? null : m.id; renderChat(); };
-            rw.appendChild(ab); div.appendChild(rw);
-            if (openPick === m.id) {
-              const pk = mk('div', 'rpick');
-              EMOJIS.forEach(em => { const c = mk('button', '', em); c.onclick = () => reactMsg(m, em); pk.appendChild(c); });
-              div.appendChild(pk);
-            }
-          }
-          box.appendChild(div);
-        });
-        if (near || box.scrollTop === 0) box.scrollTop = box.scrollHeight;
-      }
-
-      let lastT = 0, tTimer = null;
-      $('cInp').oninput = () => {
-        if (!canSee()) return;
-        const m = $('cInp').value.match(/@([^\s]*)$/);
-        if (m) openMentions(m[1], true); else $('mMenu').classList.remove('vis');
-        const me = myName(), now = Date.now();
-        if (now - lastT > 1200) { lastT = now; bcast('typing', { sessKey, name: me, stop: false }); }
-        clearTimeout(tTimer); tTimer = setTimeout(() => bcast('typing', { sessKey, name: me, stop: true }), 2200);
-      };
-
-      $('cForm').onsubmit = async e => {
-        e.preventDefault(); if (!canSee()) return;
-        const txt = $('cInp').value.trim(); if (!txt) return;
-        const me = myName(); clearTimeout(tTimer); bcast('typing', { sessKey, name: me, stop: true }); $('mMenu').classList.remove('vis');
-        const obj = { author: me, is_admin: isAdm, text: txt, reactions: {}, reply_to: replyTo };
-        $('cInp').value = ''; replyTo = null; $('rPrev').classList.remove('vis');
-        let { data, error } = await sb.from('chat_messages').insert(obj).select().single();
-        if (error && (error.message.includes('reactions') || error.message.includes('reply_to'))) {
-          ({ data, error } = await sb.from('chat_messages').insert({ author: me, is_admin: isAdm, text: txt }).select().single());
-        }
-        if (error) { alert('Erro ao enviar: ' + error.message); return; }
-        if (data) { msgs.push(data); renderChat(); bcast('new_msg', { ...data, sessKey }); }
-        else { loadMsgs(); bcast('sync_c', {}); }
-      };
-
-      verifySavedAccount(); purgeExpiredComps(); loadStories(); syncUI(); loadBets(); loadMsgs();
-    }
-    boot();
-  </script>
-</body>
-</html>
+          it.firstChild
