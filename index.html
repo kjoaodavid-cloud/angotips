@@ -133,8 +133,23 @@
     .tm { color:var(--mut); font-size:.75rem; }
 
     .pwrap { position:relative; background:#090d16; border:1px solid var(--brd); border-radius:10px; overflow:hidden; margin-bottom:9px; cursor:pointer; text-align:center; }
+    .pwrap.split { cursor:default; }
     .pwrap img { width:100%; max-height:58vh; object-fit:contain; display:block; margin:0 auto; }
-    .zhint { position:absolute; bottom:7px; right:7px; background:rgba(11,15,25,.85); color:#fff; border:1px solid var(--brd); padding:3px 8px; border-radius:12px; font-size:.7rem; font-weight:700; }
+    .pwrap.split img { max-height:none; width:100%; height:auto; }
+    .slip-bar { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:6px 9px; background:#101624; border-bottom:1px solid var(--brd); }
+    .slip-info { font-size:.72rem; font-weight:800; color:#fbbf24; white-space:nowrap; }
+    .slip-nav { display:flex; align-items:center; gap:4px; }
+    .slip-arrow { background:var(--inp); color:#fff; border:1px solid var(--brd); border-radius:6px; padding:3px 9px; font-size:.76rem; font-weight:800; cursor:pointer; min-height:28px; }
+    .slip-arrow:disabled { opacity:.35; cursor:default; }
+    .slip-tabs { display:flex; gap:5px; padding:6px 8px; background:#0d1320; border-bottom:1px solid var(--brd); overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+    .slip-tabs::-webkit-scrollbar { display:none; }
+    .slip-tab { flex-shrink:0; background:var(--inp); color:var(--mut); border:1px solid var(--brd); border-radius:7px; padding:4px 10px; font-size:.73rem; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .slip-tab.act { background:var(--gold); color:#0b0f19; border-color:var(--gold); font-weight:800; }
+    .slip-stage { position:relative; background:#090d16; cursor:zoom-in; }
+    .slip-stage.full { max-height:66vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+    .slip-prev-note { display:none; margin-top:6px; font-size:.75rem; font-weight:700; color:#fbbf24; background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.35); border-radius:7px; padding:5px 8px; }
+    .slip-prev-note.vis { display:block; }
+    .zhint { position:absolute; bottom:7px; right:7px; background:rgba(11,15,25,.85); color:#fff; border:1px solid var(--brd); padding:3px 8px; border-radius:12px; font-size:.7rem; font-weight:700; pointer-events:none; }
 
     .cbox { background:var(--bg); border:1px dashed var(--brd); border-radius:10px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     .clbl { font-size:.67rem; color:var(--mut); font-weight:700; text-transform:uppercase; display:block; }
@@ -220,7 +235,12 @@
     .modal.vis { display:flex; }
     .mcard { background:var(--card); border:1px solid var(--brd); border-radius:14px; padding:18px; width:100%; max-width:360px; max-height:90dvh; overflow-y:auto; }
     .comp-card { background:var(--card); border:1px solid var(--brd); border-radius:14px; padding:14px; width:100%; max-width:680px; max-height:90dvh; display:flex; flex-direction:column; gap:10px; }
-    .zimg { max-width:94vw; max-height:78dvh; border-radius:12px; border:2px solid var(--brd); object-fit:contain; background:#090d16; }
+    .zwrap { display:flex; flex-direction:column; align-items:center; gap:9px; width:100%; max-width:96vw; max-height:94dvh; }
+    .zctrl { display:none; align-items:center; justify-content:space-between; gap:6px; width:100%; max-width:560px; background:#101624; border:1px solid var(--brd); border-radius:10px; padding:6px 9px; flex-wrap:wrap; }
+    .zctrl.vis { display:flex; }
+    .zscroll { max-width:96vw; max-height:74dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; border-radius:12px; border:2px solid var(--brd); background:#090d16; text-align:center; }
+    .zimg { max-width:94vw; max-height:74dvh; border-radius:12px; border:2px solid var(--brd); object-fit:contain; background:#090d16; display:block; margin:0 auto; }
+    .zscroll.full .zimg { border:none; max-height:none; width:100%; max-width:560px; height:auto; }
     .inst-guide { display:none; background:var(--bg); border:1px solid var(--brd); border-radius:10px; padding:12px; font-size:.83rem; color:#cbd5e1; line-height:1.5; margin-top:10px; text-align:left; }
     footer { text-align:center; padding:14px; font-size:.74rem; color:var(--mut); border-top:1px solid var(--brd); margin-top:16px; }
   </style>
@@ -295,7 +315,7 @@
               </div>
               <input type="file" id="bFile" accept="image/*" style="display:none;">
               <button type="button" id="pickBtn" class="up-btn">📸 Escolher Foto da Ficha Física</button>
-              <div id="prevBox" class="prev-box"><img id="prevImg" src="" alt="Prévia"><div><button type="button" id="rmImgBtn" class="rm-btn">🗑️ Remover Foto</button></div></div>
+              <div id="prevBox" class="prev-box"><img id="prevImg" src="" alt="Prévia"><div id="prevSplitNote" class="slip-prev-note"></div><div><button type="button" id="rmImgBtn" class="rm-btn">🗑️ Remover Foto</button></div></div>
               <input type="text" id="bCode" placeholder="ID da Ficha Física (ex: 849201)" required>
               <div class="frow"><input type="text" id="bTitle" placeholder="Título (opcional)"><input type="text" id="bOdd" placeholder="Odd (opcional)"></div>
               <textarea id="bDesc" rows="2" placeholder="Observação ou jogos (opcional)"></textarea>
@@ -501,8 +521,18 @@
   </div>
 
   <div id="zoomMod" class="modal">
-    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
-      <img id="zoomImg" class="zimg" src="" alt="Ficha Ampliada">
+    <div class="zwrap">
+      <div id="zoomCtrl" class="zctrl">
+        <span id="zoomInfo" class="slip-info"></span>
+        <div class="slip-nav">
+          <button type="button" id="zoomPrev" class="slip-arrow">◀</button>
+          <button type="button" id="zoomNext" class="slip-arrow">▶</button>
+          <button type="button" id="zoomMode" class="slip-tab">Ver inteira</button>
+        </div>
+      </div>
+      <div id="zoomScroll" class="zscroll">
+        <img id="zoomImg" class="zimg" src="" alt="Ficha Ampliada">
+      </div>
       <button type="button" id="zoomClose" class="cpbtn" style="background:var(--red);">✕ Fechar Foto</button>
     </div>
   </div>
@@ -520,7 +550,6 @@
       </div>
     </div>
   </div>
-
   <script>
     const $ = id => document.getElementById(id);
     const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
@@ -592,7 +621,7 @@
 
       let bets = [], msgs = [], onUsers = [], regUsers = [], comps = [], stories = [], typing = new Map();
       let replyTo = null, openPick = null, photoUrl = '', stPhotos = [], mixFileObj = null, lastSig = '', lastMCnt = -1, activeBlobUrl = null;
-      let seenStories = []; try { seenStories = JSON.parse(localStorage.getItem('at_seen_stories') || '[]'); } catch (_) {}
+      let seenStories = []; try { const _ss = JSON.parse(localStorage.getItem('at_seen_stories') || '[]'); seenStories = Array.isArray(_ss) ? _ss : []; } catch (_) { seenStories = []; }
       let regUser = null; try { regUser = JSON.parse(localStorage.getItem('angotips_registered_user')); } catch (_) {}
       let fHouse = 'all', fType = 'all', fRes = 'all', isAdm = false, subOK = false, poll = null;
       let stCurIdx = 0, stTimer = null, rollIdx = 0, userScrolledBar = 0;
@@ -602,6 +631,16 @@
       const myName = () => isAdm ? 'Tipster Oficial' : (regUser ? regUser.name : '');
       const canSee = () => Boolean(regUser) || isAdm;
       const cleanPhone = p => String(p || '').replace(/\s+/g, '');
+      const escapeLike = s => String(s || '').replace(/[\%_]/g, '\\$&');
+      const msgTextOf = m => (m && (m.text ?? m.body ?? m.message ?? m.content)) || '';
+      const msgTimeOf = m => {
+        if (m && m.hour_text) return m.hour_text;
+        if (m && m.created_at) {
+          const d = new Date(m.created_at);
+          if (!isNaN(d.getTime())) return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        }
+        return '';
+      };
 
       // Atualiza texto do formulário consoante Ficha Física ou Online
       function updateTypeLabels() {
@@ -652,6 +691,7 @@
       document.querySelectorAll('.copy-val').forEach(b => { const orig = b.textContent; b.onclick = () => doCopy(b.dataset.v, b, orig); });
 
       function dataUrlToBlobUrl(dataUrl) {
+        if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.includes(',')) return dataUrl || '';
         try {
           const parts = dataUrl.split(','), mime = (parts[0].match(/:(.*?);/) || [])[1] || 'application/pdf';
           const bin = atob(parts[1]), arr = new Uint8Array(bin.length);
@@ -854,7 +894,7 @@
           if (isAdm) renderOnline();
         })
         .on('broadcast', { event: 'typing' }, ({ payload: p }) => { if (!p || p.sessKey === sessKey) return; if (p.stop) typing.delete(p.sessKey); else typing.set(p.sessKey, { name: p.name, exp: Date.now() + 3200 }); drawTyping(); })
-        .on('broadcast', { event: 'new_msg' }, ({ payload: p }) => { if (!p) return; typing.delete(p.sessKey); drawTyping(); if (!msgs.some(m => m.id && p.id && m.id === p.id)) { msgs.push(p); renderChat(); } })
+        .on('broadcast', { event: 'new_msg' }, ({ payload: p }) => { if (!p) return; typing.delete(p.sessKey); drawTyping(); if (!msgs.some(m => m.id && p.id && m.id === p.id)) { msgs.push(p); lastMCnt = msgs.length; renderChat(); } })
         .on('broadcast', { event: 'react' }, ({ payload: p }) => { if (!p) return; msgs = msgs.map(m => m.id === p.id ? { ...m, reactions: p.reactions } : m); renderChat(); })
         .on('broadcast', { event: 'sync_c' }, loadMsgs).on('broadcast', { event: 'sync_b' }, loadBets)
         .on('broadcast', { event: 'sync_st' }, loadStories)
@@ -893,8 +933,9 @@
 
       async function openComp(c) {
         let expAt = c.expires_at;
-        if (!c.viewed_at) {
+        if (!c.viewed_at || !expAt) {
           const nowIso = new Date().toISOString(); expAt = new Date(Date.now() + 86400000).toISOString();
+          c.viewed_at = nowIso; c.expires_at = expAt;
           await sb.from('comprovativos').update({ viewed_at: nowIso, expires_at: expAt }).eq('id', c.id); loadComps();
         }
         if (activeBlobUrl && activeBlobUrl.startsWith('blob:')) { try { URL.revokeObjectURL(activeBlobUrl); } catch (_) {} }
@@ -951,6 +992,175 @@
         });
       }
 
+      const SLIP_SPLIT_RATIO = 1.65;
+      const SLIP_MAX_PARTS = 8;
+      const slipCache = new Map();
+      let zState = { fullUrl: '', parts: [], idx: 0, viewAll: false };
+
+      function computeSlicesFromImg(im) {
+        const w = im.naturalWidth || im.width || 0;
+        const h = im.naturalHeight || im.height || 0;
+        if (!w || !h || (h / w) <= SLIP_SPLIT_RATIO) return { split: false, parts: [], w, h };
+
+        let sliceH = Math.round(w * 1.15);
+        let overlap = Math.round(sliceH * 0.06);
+        let step = Math.max(80, sliceH - overlap);
+        let count = Math.ceil((h - overlap) / step);
+
+        if (count > SLIP_MAX_PARTS) {
+          count = SLIP_MAX_PARTS;
+          overlap = Math.round(h * 0.02);
+          sliceH = Math.ceil((h + overlap * (count - 1)) / count);
+          step = Math.max(80, sliceH - overlap);
+        }
+
+        const parts = [];
+        try {
+          for (let i = 0; i < count; i++) {
+            const sy = count <= 1 ? 0 : Math.round((i * Math.max(0, h - sliceH)) / (count - 1));
+            const sh = Math.min(sliceH, h - sy);
+            const cv = mk('canvas');
+            cv.width = w;
+            cv.height = sh;
+            const ctx = cv.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, sh);
+            ctx.drawImage(im, 0, sy, w, sh, 0, 0, w, sh);
+            parts.push(cv.toDataURL('image/jpeg', 0.82));
+          }
+          return { split: parts.length > 1, parts, w, h, fallbackFull: false };
+        } catch (_) {
+          return { split: true, parts: [], w, h, count, fallbackFull: true };
+        }
+      }
+
+      function getSlipSlices(url) {
+        if (!url) return Promise.resolve({ split: false, parts: [] });
+        if (slipCache.has(url)) return slipCache.get(url);
+        const p = new Promise(resolve => {
+          const im = new Image();
+          im.crossOrigin = 'anonymous';
+          im.onload = () => resolve(computeSlicesFromImg(im));
+          im.onerror = () => resolve({ split: false, parts: [] });
+          im.src = url;
+        });
+        if (slipCache.size > 30) slipCache.delete(slipCache.keys().next().value);
+        slipCache.set(url, p);
+        return p;
+      }
+
+      function renderZoomState() {
+        const ctrl = $('zoomCtrl'), sc = $('zoomScroll'), im = $('zoomImg');
+        const hasParts = zState.parts && zState.parts.length > 1;
+        ctrl.classList.toggle('vis', hasParts);
+        sc.classList.toggle('full', hasParts && zState.viewAll);
+        if (hasParts && !zState.viewAll) {
+          im.src = zState.parts[zState.idx];
+          $('zoomInfo').textContent = `✂️ Parte ${zState.idx + 1} de ${zState.parts.length}`;
+          $('zoomPrev').disabled = zState.idx <= 0;
+          $('zoomNext').disabled = zState.idx >= zState.parts.length - 1;
+          $('zoomPrev').style.display = 'inline-block';
+          $('zoomNext').style.display = 'inline-block';
+          $('zoomMode').textContent = 'Ver inteira';
+        } else {
+          im.src = zState.fullUrl;
+          $('zoomInfo').textContent = hasParts ? `📄 Ficha inteira (${zState.parts.length} partes)` : '';
+          $('zoomPrev').style.display = 'none';
+          $('zoomNext').style.display = 'none';
+          $('zoomMode').textContent = 'Por partes';
+        }
+        sc.scrollTop = 0;
+      }
+
+      function openSlipZoom(fullUrl, parts = [], startIdx = 0, viewAll = false) {
+        zState = { fullUrl, parts: parts || [], idx: startIdx, viewAll };
+        renderZoomState();
+        $('zoomMod').classList.add('vis');
+      }
+
+      $('zoomPrev').onclick = () => { if (zState.idx > 0) { zState.idx--; renderZoomState(); } };
+      $('zoomNext').onclick = () => { if (zState.idx < zState.parts.length - 1) { zState.idx++; renderZoomState(); } };
+      $('zoomMode').onclick = () => { zState.viewAll = !zState.viewAll; renderZoomState(); };
+
+      function attachSlipPhoto(card, url) {
+        const pw = mk('div', 'pwrap');
+        const stage = mk('div', 'slip-stage');
+        const img = mk('img');
+        img.src = url;
+        img.alt = 'Foto da Ficha';
+        const hint = mk('span', 'zhint', '🔍 Tocar p/ ampliar');
+        stage.append(img, hint);
+        stage.onclick = () => openSlipZoom(url, [], 0, false);
+        pw.appendChild(stage);
+        card.appendChild(pw);
+
+        getSlipSlices(url).then(info => {
+          if (!pw.isConnected || !info || !info.split) return;
+          pw.classList.add('split');
+
+          if (info.fallbackFull || !info.parts.length) {
+            stage.classList.add('full');
+            const bar = mk('div', 'slip-bar');
+            bar.appendChild(mk('span', 'slip-info', '📜 Ficha comprida — desliza para baixo'));
+            pw.insertBefore(bar, stage);
+            stage.onclick = () => openSlipZoom(url, [], 0, true);
+            return;
+          }
+
+          const parts = info.parts;
+          let curIdx = 0, viewAll = false;
+
+          const bar = mk('div', 'slip-bar');
+          const lbl = mk('span', 'slip-info', `✂️ Ficha dividida • Parte 1/${parts.length}`);
+          const nav = mk('div', 'slip-nav');
+          const prevB = mk('button', 'slip-arrow', '◀'); prevB.type = 'button'; prevB.title = 'Parte anterior';
+          const nextB = mk('button', 'slip-arrow', '▶'); nextB.type = 'button'; nextB.title = 'Próxima parte';
+          nav.append(prevB, nextB);
+          bar.append(lbl, nav);
+
+          const tabs = mk('div', 'slip-tabs');
+          const tabBtns = [];
+          parts.forEach((_, i) => {
+            const tb = mk('button', 'slip-tab', `Parte ${i + 1}`);
+            tb.type = 'button';
+            tb.onclick = e => { e.stopPropagation(); viewAll = false; curIdx = i; paint(); };
+            tabs.appendChild(tb);
+            tabBtns.push(tb);
+          });
+          const allBtn = mk('button', 'slip-tab', 'Tudo');
+          allBtn.type = 'button';
+          allBtn.onclick = e => { e.stopPropagation(); viewAll = true; paint(); };
+          tabs.appendChild(allBtn);
+
+          function paint() {
+            tabBtns.forEach((tb, i) => tb.classList.toggle('act', !viewAll && i === curIdx));
+            allBtn.classList.toggle('act', viewAll);
+            stage.classList.toggle('full', viewAll);
+            if (viewAll) {
+              img.src = url;
+              lbl.textContent = `📄 Ficha inteira (${parts.length} partes)`;
+              prevB.disabled = true;
+              nextB.disabled = true;
+              stage.scrollTop = 0;
+            } else {
+              img.src = parts[curIdx];
+              lbl.textContent = `✂️ Parte ${curIdx + 1} de ${parts.length}`;
+              prevB.disabled = curIdx <= 0;
+              nextB.disabled = curIdx >= parts.length - 1;
+              if (tabBtns[curIdx]) tabBtns[curIdx].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+          }
+
+          prevB.onclick = e => { e.stopPropagation(); if (!viewAll && curIdx > 0) { curIdx--; paint(); } };
+          nextB.onclick = e => { e.stopPropagation(); if (!viewAll && curIdx < parts.length - 1) { curIdx++; paint(); } };
+          stage.onclick = () => openSlipZoom(url, parts, curIdx, viewAll);
+
+          pw.insertBefore(bar, stage);
+          pw.insertBefore(tabs, stage);
+          paint();
+        });
+      }
+
       function makeCard(b) {
         const ul = canSee(), card = mk('div', `card ${b.house}`);
         const stype = b.slip_type === 'online' ? 'online' : 'fisica';
@@ -966,11 +1176,7 @@
         if (b.title) card.appendChild(mk('div', 'ctitle', b.title));
         if (b.descr) card.appendChild(mk('div', 'cdesc', b.descr));
         if (b.photo_url) {
-          const pw = mk('div', 'pwrap'), img = mk('img');
-          img.src = b.photo_url; img.alt = 'Foto da Ficha';
-          pw.onclick = () => { $('zoomImg').src = b.photo_url; $('zoomMod').classList.add('vis'); };
-          pw.append(img, mk('span', 'zhint', '🔍 Tocar p/ ampliar'));
-          card.appendChild(pw);
+          attachSlipPhoto(card, b.photo_url);
         }
         const meta = mk('div', 'cmeta');
         meta.append(b.odd ? mk('span', 'odd', `Odd: ${b.odd}`) : mk('span'), mk('span', 'tm', fmtDay(b.date_key || dayKey(0), b.hour_text || '12:00')));
@@ -1059,11 +1265,12 @@
             im.onload = () => {
               let w = im.width, h = im.height;
               if (w > 900) { h = Math.round(h * 900 / w); w = 900; }
+              if (h > 12000) { w = Math.max(400, Math.round(w * 12000 / h)); h = 12000; }
               const cv = mk('canvas'); cv.width = w; cv.height = h;
               const ctx = cv.getContext('2d');
               ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
               ctx.drawImage(im, 0, 0, w, h);
-              res(cv.toDataURL('image/jpeg', 0.72));
+              res(cv.toDataURL('image/jpeg', (h / w) > 1.65 ? 0.78 : 0.72));
             };
             im.src = ev.target.result;
           }; rd.readAsDataURL(file);
@@ -1107,17 +1314,30 @@
       $('bFile').onchange = async e => {
         const f = e.target.files?.[0]; if (!f) return;
         $('pickBtn').textContent = '⏳ A comprimir foto...';
-        try { photoUrl = await compressImg(f); $('prevImg').src = photoUrl; $('prevBox').classList.add('vis'); $('pickBtn').textContent = '📸 Trocar Foto da Ficha'; }
-        catch { alert('Erro ao ler a imagem.'); updateTypeLabels(); }
+        try {
+          photoUrl = await compressImg(f);
+          $('prevImg').src = photoUrl;
+          $('prevBox').classList.add('vis');
+          $('pickBtn').textContent = '📸 Trocar Foto da Ficha';
+          const note = $('prevSplitNote');
+          note.classList.remove('vis');
+          note.textContent = '';
+          getSlipSlices(photoUrl).then(info => {
+            if (info && info.split && info.parts.length > 1) {
+              note.textContent = `✂️ Ficha comprida detetada! Será dividida automaticamente em ${info.parts.length} partes numa única aba.`;
+              note.classList.add('vis');
+            }
+          });
+        } catch { alert('Erro ao ler a imagem.'); updateTypeLabels(); }
       };
-      $('rmImgBtn').onclick = () => { photoUrl = ''; $('bFile').value = ''; $('prevImg').src = ''; $('prevBox').classList.remove('vis'); updateTypeLabels(); };
+      $('rmImgBtn').onclick = () => { photoUrl = ''; $('bFile').value = ''; $('prevImg').src = ''; $('prevBox').classList.remove('vis'); $('prevSplitNote').classList.remove('vis'); $('prevSplitNote').textContent = ''; updateTypeLabels(); };
       $('zoomClose').onclick = () => $('zoomMod').classList.remove('vis');
       $('zoomMod').onclick = e => { if (e.target === $('zoomMod')) $('zoomMod').classList.remove('vis'); };
 
       $('mixPickBtn').onclick = () => $('mixFile').click();
       $('mixFile').onchange = async e => {
         const f = e.target.files?.[0]; if (!f) return;
-        if (f.size > 2.5 * 1024 * 1024 && f.type.includes('pdf')) { alert('O PDF é muito grande (máx 2.5 MB).'); $('mixFile').value = ''; return; }
+        if (f.size > 2.5 * 1024 * 1024 && (f.type.includes('pdf') || (f.name || '').toLowerCase().endsWith('.pdf'))) { alert('O PDF é muito grande (máx 2.5 MB).'); $('mixFile').value = ''; return; }
         $('mixPickBtn').textContent = '⏳ A carregar ficheiro...';
         try {
           let dataUrl = '';
@@ -1168,7 +1388,8 @@
         const raw = $('lIdent').value.trim(), identClean = cleanPhone(raw), pin = $('lPin').value.trim();
         const btn = $('loginSubBtn'); btn.disabled = true; btn.textContent = '⏳ A verificar...';
         let { data, error } = await sb.from('registered_users').select('*').eq('phone', identClean).maybeSingle();
-        if (!data && !error) ({ data, error } = await sb.from('registered_users').select('*').ilike('name', raw).maybeSingle());
+        if (!data && !error) ({ data, error } = await sb.from('registered_users').select('*').eq('name_lower', raw.toLowerCase()).maybeSingle());
+        if (!data && (!error || String(error.message || '').includes('name_lower'))) ({ data, error } = await sb.from('registered_users').select('*').ilike('name', escapeLike(raw)).maybeSingle());
         btn.disabled = false; btn.textContent = '🔓 Entrar na Minha Conta';
         if (error) { setAuthErr('Erro ao ligar: ' + error.message); return; }
         if (!data) { setAuthErr('Conta não encontrada! Confirma o número/nome ou vai em "📝 Criar Conta".'); return; }
@@ -1188,7 +1409,8 @@
         const btn = $('regSubBtn'); btn.disabled = true; btn.textContent = '⏳ A verificar dados...';
         const { data: exPhone } = await sb.from('registered_users').select('id').eq('phone', phone).maybeSingle();
         if (exPhone) { btn.disabled = false; btn.textContent = '✅ Criar Conta e Desbloquear'; setAuthErr('Este número já tem uma conta! Clica em "🔑 Já tenho conta" para entrar.'); return; }
-        const { data: exName } = await sb.from('registered_users').select('id').ilike('name', name).maybeSingle();
+        let { data: exName, error: exNameErr } = await sb.from('registered_users').select('id').eq('name_lower', name.toLowerCase()).maybeSingle();
+        if (exNameErr && String(exNameErr.message || '').includes('name_lower')) ({ data: exName } = await sb.from('registered_users').select('id').ilike('name', escapeLike(name)).maybeSingle());
         if (exName) { btn.disabled = false; btn.textContent = '✅ Criar Conta e Desbloquear'; setAuthErr('Este nome já está a ser usado! Escolhe outro nome.'); return; }
         const { data, error } = await sb.from('registered_users').insert({ name, phone, pin, name_lower: name.toLowerCase() }).select().single();
         btn.disabled = false; btn.textContent = '✅ Criar Conta e Desbloquear';
@@ -1258,16 +1480,6 @@
         });
         mm.classList.add('vis');
       }
-
-      const msgTextOf = m => (m && (m.text ?? m.body ?? m.message ?? m.content)) || '';
-      const msgTimeOf = m => {
-        if (m && m.hour_text) return m.hour_text;
-        if (m && m.created_at) {
-          const d = new Date(m.created_at);
-          if (!isNaN(d.getTime())) return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-        }
-        return '';
-      };
 
       function appendTextWithMentions(el, text) {
         const str = String(text || '');
@@ -1481,4 +1693,3 @@
   </script>
 </body>
 </html>
-          
